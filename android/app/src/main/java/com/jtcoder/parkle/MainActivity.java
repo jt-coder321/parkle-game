@@ -44,7 +44,12 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    // tell the game it went to the background so it pauses and goes quiet, even on phones where
+    // the page does not get its own visibility event from the WebView
+    void tellGame(boolean away) {
+        try { web.evaluateJavascript("window.parklePause&&window.parklePause(" + away + ")", null); } catch (Exception e) { }
+    }
+    @Override protected void onPause() { tellGame(true); super.onPause(); web.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); tellGame(false); }
     @Override public void onBackPressed() { moveTaskToBack(true); }
 }
