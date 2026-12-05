@@ -174,6 +174,14 @@ body.noglow .btn.primary,body.noglow .now,body.noglow .coinchip{animation:none!i
 .mtag.ch{border-color:#8b4ee0}
 .tag.chal{background:#8b4ee0!important;color:#fff!important}
 .tag.combo{background:#2c66e0!important;color:#fff!important}
+.tag.hard{background:#e8484b!important;color:#fff!important}
+.tag.flv{background:#2f9e6b!important;color:#fff!important}
+.starwhy{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px;font-weight:800;font-size:14px}.starwhy .ok{color:#2f9e6b}.starwhy .no{color:#9a9aa5}
+.tease{background:#fff6dc;color:#5a3d00;border:2px solid #f5b82e;border-radius:14px;padding:8px 12px;margin:0 0 12px;font-size:14px;line-height:1.35}
+.lclose{font-weight:900;font-size:18px;margin:0 0 4px}
+.lturn{background:#fdecec;color:#7a1f21;border:2px solid #e8484b;border-radius:14px;padding:8px 12px;margin:4px 0 12px;font-size:14px;line-height:1.35}.lturn .btn{margin-top:8px;width:100%}
+.map .node.hard{box-shadow:0 0 0 4px #e8484b!important}
+.mtag.hd{border-color:#e8484b;color:#b3262a}
 .btn.primary2{background:#f5b82e;color:#5a3d00}
 #bdList{max-height:44vh;overflow:auto;margin-bottom:8px}
 .bdrow{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:14px;padding:9px 12px;margin-bottom:6px;font-weight:800;text-align:left}
@@ -585,6 +593,8 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
  <h2 id="wTitle">Lot cleared!</h2>
  <div class="stars" id="wStars"></div>
  <p id="wText"></p>
+ <div id="wStarWhy" class="starwhy" hidden></div>
+ <div id="wTease" class="tease" hidden></div>
  <div id="wLoot"></div>
  <button class="btn primary" id="wNext">Next level</button>
  <div class="row"><button class="btn" id="wReplay">Replay</button><button class="btn" id="wShare">Share</button><button class="btn" id="wMenu">Menu</button></div>
@@ -592,7 +602,9 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 
 <div class="ov" id="ovLose" hidden><div class="card">
  <h2 id="lTitle">Stops jammed</h2>
+ <p id="lClose" class="lclose" hidden></p>
  <p id="lText"></p>
+ <div id="lTurn" class="lturn" hidden></div>
  <p id="lBonus" class="lbonus" hidden></p>
  <button class="btn primary" id="lUndo">Undo last move</button>
  <div class="row"><button class="btn" id="lRetry">Retry</button><button class="btn" id="lHint">Undo + hint</button></div>
@@ -710,6 +722,40 @@ const districtOf=n=>Math.floor((Math.max(1,n)-1)/25);
 const CHALLENGES={noundo:{title:'No undos',text:'Undo and hints are switched off. Plan every move.'},nopower:{title:'No power-ups',text:'Power-ups are switched off for this lot.'},fourstops:{title:'Only 4 stops',text:'One stop is closed and Extra Stop is off.'}};
 function challengeOf(n){if(FEATURES.some(f=>f.at===n))return null;if(n<15||n%5!==0||n%10===0||n%25===0)return null;return['noundo','nopower','fourstops'][(n/5)%3]}
 
+// ---- level flavors: every normal level gets its own twist so neighbours never feel alike ----
+const FLAVORS=[
+ {k:'pocket',name:'Pocket lot',text:'A tiny, packed lot. Every car counts.',min:6},
+ {k:'mega',name:'Mega lot',text:'The biggest lot there is. Lots of cars, lots of room to plan.',min:12},
+ {k:'street',name:'Long street',text:'A long, narrow lot. Cars wait nose to tail.',min:6},
+ {k:'plaza',name:'Wide plaza',text:'A wide, short lot with exits on every side.',min:8},
+ {k:'cross',name:'Crosstown',text:'Every car points left or right.',min:6},
+ {k:'updown',name:'Up and down',text:'Every car points up or down.',min:7},
+ {k:'depot',name:'Bus depot',text:'Mostly buses and big vans. Big seats, big jams.',min:9},
+ {k:'taxis',name:'Taxi rank',text:'Lots of tiny taxis with only 2 or 3 seats.',min:28},
+ {k:'duo',name:'Two colors',text:'Only two colors of riders, so every car matches someone. Watch your stops.',min:10},
+ {k:'carnival',name:'Color carnival',text:'All 8 colors at once.',min:13},
+ {k:'packed',name:'Packed lot',text:'Barely a free space. Find the first car out.',min:15},
+ {k:'pure',name:'Pure puzzle',text:'No tricks. Just cars, riders and stops.',min:16},
+ {k:'spot',name:'Spotlight',text:'',min:19},
+ {k:'three',name:'Three stops',text:'Only 3 stops are open. Plan the order.',min:22}];
+const isNormalLvl=n=>n>=6&&!FEATURES.some(f=>f.at===n)&&n%10!==0&&n%25!==0&&!challengeOf(n)&&!isComboLvl(n);
+const _flv=[];
+function flavorOf(n){
+ if(!isNormalLvl(n))return null;if(_flv[n]!==undefined)return _flv[n];
+ for(let m=6;m<=n;m++){if(_flv[m]!==undefined)continue;if(!isNormalLvl(m)){_flv[m]=null;continue}
+  const recent=new Set();for(let j=m-1;j>=Math.max(6,m-7);j--)if(_flv[j])recent.add(_flv[j].k);
+  const pos=m%10,easyPos=pos===1||pos===2||pos===8,hardPos=pos===6||pos===7||pos===9;
+  const c=FLAVORS.filter(f=>f.min<=m&&!recent.has(f.k)&&!(hardPos&&(f.k==='duo'||f.k==='pocket'))&&!(easyPos&&(f.k==='packed'||f.k==='three'||f.k==='mega')));const h=(Math.imul(m,2246822519)^0x5bd1e995)>>>0;
+  _flv[m]=c.length?c[h%c.length]:null}
+ return _flv[n];
+}
+// boarding circle: how many riders at the front can board, by chapter
+const ringFor=n=>!n||n<=40?30:n<=120?16:n<=300?12:n<=600?10:8;
+// difficulty rhythm: target share of "no thinking" runs that win, by place in each block of 10
+const RHYTHM=[0.10,0.70,0.65,0.50,0.45,0.40,0.30,0.25,0.60,0.15];
+const isHardLvl=n=>n>=19&&n%10===9&&!FEATURES.some(f=>f.at===n);
+function rhythmTarget(n){if(n<11)return null;const ch=Math.floor((n-1)/100);let t=RHYTHM[n%10]*(1-0.04*ch);
+ if(n%10===1&&n>11)t=Math.max(t,0.6);if(FEATURES.some(f=>f.at===n))t=Math.max(t,0.55);return Math.max(0.04,t)}
 function paramsFor(n,r,daily){
  const boss=!daily&&(n%10===0||n%25===0),chal=daily?null:challengeOf(n);
  const intro=daily?null:(FEATURES.find(f=>f.at===n)||null);const combo=daily||boss?null:comboOf(n);
@@ -735,7 +781,31 @@ function paramsFor(n,r,daily){
  const sharp=1+Math.min(3.5,t/8);
  // most a "no thinking" player (taps any car matching the next rider) may win
  const maxGreedy=t<3?1:Math.max(boss?0.08:0.15,0.85-(t-3)*0.06);
- return {n,w,h,colors,density,bays,mix,feats,boss,intro,sharp,maxGreedy,chal,combo,daily:!!daily};
+ const P={n,w,h,colors,density,bays,mix,feats,boss,intro,sharp,maxGreedy,chal,combo,daily:!!daily};
+ if(!daily){const tg=rhythmTarget(n);if(tg!=null){P.target=tg;P.maxGreedy=null}P.hard=isHardLvl(n);P.ring=ringFor(n);
+  const fl=flavorOf(n);if(fl)applyFlavor(P,fl,n,r)}
+ return P;
+}
+function applyFlavor(P,fl,n,r){
+ P.flavor={k:fl.k,name:fl.name,text:fl.text};
+ switch(fl.k){
+  case'pocket':P.w=Math.max(4,P.w-2);P.h=Math.max(5,P.h-3);P.density=Math.min(0.86,P.density+0.08);break;
+  case'mega':P.w=8;P.h=10;P.density*=0.92;break;
+  case'street':P.w=4+(r()<0.5?1:0);P.h=10;break;
+  case'plaza':P.w=8;P.h=Math.min(P.h,6);break;
+  case'cross':P.dirs=[1,3];break;
+  case'updown':P.dirs=[0,2];break;
+  case'depot':P.density=Math.min(P.density,0.68);P.feats.add('bus');if(n>=82)P.feats.add('bendy');P.lenW={1:0,2:0.7,3:3.2,4:1.4};break;
+  case'taxis':P.feats.add('taxi');P.lenW={1:4};break;
+  case'duo':P.colors=2;break;
+  case'carnival':P.colors=8;break;
+  case'packed':P.density=0.86;break;
+  case'pure':P.feats.clear();P.sharp+=1;break;
+  case'spot':{const pool=FEATURES.filter(f=>f.at<=n&&!['bus','taxi','rush','ferry','bendy','vip','rainbow','mystery','towzone','fog'].includes(f.k));
+   const f=pool[Math.floor(r()*pool.length)];P.feats.clear();P.feats.add(f.k);if(f.k==='plow'||f.k==='ramp')P.feats.add('cones');if(f.k==='lowbridge'||f.k==='buslane')P.feats.add('bus');
+   P.spot=f.k;P.flavor.name='Spotlight: '+f.title;P.flavor.text='Only one trick today, and twice as much of it.';break}
+  case'three':P.bays=3;break;
+ }
 }
 
 function cellsOf(c){const a=[];for(let i=0;i<c.len;i++)a.push([c.x-i*DX[c.d],c.y-i*DY[c.d]]);return a}
@@ -781,37 +851,37 @@ const VCAP={bendy:16,ferry:14,taxi:2,bubble:2,mini:3,sport:2,beetle:3,sedan:4,ha
 const VBYLEN={1:[['taxi',3],['bubble',1],['mini',2]],2:[['sedan',4],['hatch',3],['sport',1.5],['beetle',1.5],['jeep',1.5],['pickup',1.5],['van',2]],3:[['bus',4],['coach',2],['tram',1.5],['camper',1.5],['limo',1]],4:[['bendy',1]]};
 function pickVariant(len,r){const a=VBYLEN[len];let t=0;for(const x of a)t+=x[1];let u=r()*t;for(const x of a){u-=x[1];if(u<=0)return x[0]}return a[0][0]}
 function tryBuild(p,r){
- const {w,h}=p,W=w*h;
+ const {w,h}=p,W=w*h;const X2=k=>p.spot===k?2:1;
  const wall=new Uint8Array(W),arrow=new Int8Array(W).fill(-1),gate=new Int8Array(W).fill(-1),water=new Uint8Array(W);
  const ferry=p.feats.has('ferry');let canal=-1;
  if(ferry){canal=r()<0.5?0:w-1;for(let y=0;y<h;y++)water[y*w+canal]=1}
  const rc0=()=>ri(r,0,W-1),rc=()=>{for(let k=0;k<50;k++){const i=rc0();if(!water[i])return i}return rc0()};
- if(p.feats.has('cones')){let k=Math.max(1,Math.round(W*0.05));while(k--)wall[rc()]=1}
- if(p.feats.has('arrows')){let k=ri(r,2,Math.min(5,1+Math.floor(W/14)));while(k--){const i=rc();if(!wall[i])arrow[i]=ri(r,0,3)}}
- if(p.feats.has('gates')){let k=ri(r,2,4);while(k--){const i=rc();if(!wall[i]&&arrow[i]<0)gate[i]=ri(r,0,1)}}
+ if(p.feats.has('cones')){let k=Math.max(1,Math.round(W*0.05))*X2('cones');while(k--)wall[rc()]=1}
+ if(p.feats.has('arrows')){let k=ri(r,2,Math.min(5,1+Math.floor(W/14)))*X2('arrows');while(k--){const i=rc();if(!wall[i])arrow[i]=ri(r,0,3)}}
+ if(p.feats.has('gates')){let k=ri(r,2,4)*X2('gates');while(k--){const i=rc();if(!wall[i]&&arrow[i]<0)gate[i]=ri(r,0,1)}}
  const portal=new Int16Array(W).fill(-1);
  if(p.feats.has('tunnel')){for(let t=0;t<40;t++){const a=rc(),b=rc();const ax=a%w,ay=(a/w)|0,bx=b%w,by=(b/w)|0;if(a===b||wall[a]||wall[b]||arrow[a]>=0||arrow[b]>=0||gate[a]>=0||gate[b]>=0||Math.abs(ax-bx)+Math.abs(ay-by)<3)continue;portal[a]=b;portal[b]=a;break}}
  let rail=-1;if(p.feats.has('train')&&h>=6){rail=ri(r,2,h-3)}
  const turn=new Int8Array(W).fill(-1);
- if(p.feats.has('turntable')){let k=ri(r,1,2);while(k--){const i=rc();if(!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&((i/w)|0)!==rail)turn[i]=ri(r,0,3)}}
+ if(p.feats.has('turntable')){let k=ri(r,1,2)*X2('turntable');while(k--){const i=rc();if(!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&((i/w)|0)!==rail)turn[i]=ri(r,0,3)}}
  const round=new Uint8Array(W),noent=new Int8Array(W).fill(-1),lowb=new Uint8Array(W),works=new Int16Array(W).fill(-1),light=new Int8Array(W).fill(-1),oil=new Uint8Array(W),dbr=new Int16Array(W).fill(-1),blane=new Uint8Array(W),ramp=new Uint8Array(W);
  const tileFree=i=>!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&turn[i]<0&&!water[i]&&((i/w)|0)!==rail&&!round[i]&&noent[i]<0&&!lowb[i]&&works[i]<0&&light[i]<0&&!oil[i]&&dbr[i]<0&&!blane[i]&&!ramp[i];
  const place=(k,fn)=>{for(let t=0;t<k*12&&k>0;t++){const i=rc();if(tileFree(i)){fn(i);k--}}};
- if(p.feats.has('round'))place(ri(r,1,3),i=>round[i]=1);
- if(p.feats.has('noentry'))place(ri(r,2,4),i=>noent[i]=ri(r,0,3));
- if(p.feats.has('lowbridge'))place(ri(r,2,3),i=>lowb[i]=1);
- if(p.feats.has('works'))place(ri(r,1,3),i=>works[i]=ri(r,2,9));
- if(p.feats.has('lights'))place(ri(r,2,3),i=>light[i]=ri(r,0,2));
- if(p.feats.has('oil'))place(ri(r,1,2),i=>oil[i]=1);
- if(p.feats.has('drawbridge'))place(ri(r,1,2),i=>dbr[i]=ri(r,2,7));
+ if(p.feats.has('round'))place(ri(r,1,3)*X2('round'),i=>round[i]=1);
+ if(p.feats.has('noentry'))place(ri(r,2,4)*X2('noentry'),i=>noent[i]=ri(r,0,3));
+ if(p.feats.has('lowbridge'))place(ri(r,2,3)*X2('lowbridge'),i=>lowb[i]=1);
+ if(p.feats.has('works'))place(ri(r,1,3)*X2('works'),i=>works[i]=ri(r,2,9));
+ if(p.feats.has('lights'))place(ri(r,2,3)*X2('lights'),i=>light[i]=ri(r,0,2));
+ if(p.feats.has('oil'))place(ri(r,1,2)*X2('oil'),i=>oil[i]=1);
+ if(p.feats.has('drawbridge'))place(ri(r,1,2)*X2('drawbridge'),i=>dbr[i]=ri(r,2,7));
  if(p.feats.has('buslane')){// a short painted strip of 2 or 3 squares
   for(let t=0;t<30;t++){const i=rc(),hz=r()<0.5,n=ri(r,2,3),cs=[];for(let k=0;k<n;k++){const x=(i%w)+(hz?k:0),y=((i/w)|0)+(hz?0:k);if(x>=w||y>=h)break;cs.push(y*w+x)}if(cs.length===n&&cs.every(tileFree)){cs.forEach(j=>blane[j]=1);break}}}
- if(p.feats.has('ramp'))place(ri(r,1,2),i=>ramp[i]=1);
+ if(p.feats.has('ramp'))place(ri(r,1,2)*X2('ramp'),i=>ramp[i]=1);
  let parade=null;if(p.feats.has('parade')){const a=ri(r,1,6);parade={x:ri(r,1,w-2),a,b:a+3}}
  const wash=new Int8Array(W).fill(-1);
- if(p.feats.has('wash')){let k=ri(r,1,2);while(k--){const i=rc();if(tileFree(i))wash[i]=ri(r,0,7)}}
+ if(p.feats.has('wash')){let k=ri(r,1,2)*X2('wash');while(k--){const i=rc();if(tileFree(i))wash[i]=ri(r,0,7)}}
  const blocked=i=>dbr[i]>=0||blane[i]||ramp[i]||round[i]||noent[i]>=0||lowb[i]||works[i]>=0||light[i]>=0||oil[i]||turn[i]>=0||wall[i]||arrow[i]>=0||gate[i]>=0||water[i]||wash[i]>=0||portal[i]>=0||((i/w)|0)===rail;
- const lw={1:p.feats.has('taxi')?0.9:0,2:3,3:p.feats.has('bus')?1.6:0,4:p.feats.has('bendy')?1.1:0};const LENS=p.feats.has('bendy')?[1,2,3,4]:[1,2,3];
+ const lw={1:p.feats.has('taxi')?0.9:0,2:3,3:p.feats.has('bus')?1.6:0,4:p.feats.has('bendy')?1.1:0};const LENS=p.feats.has('bendy')?[1,2,3,4]:[1,2,3];if(p.lenW)for(const k in p.lenW)if(lw[k]||p.lenW[k]&&(+k!==4||p.feats.has('bendy')))lw[k]=p.lenW[k];
  let free=0;for(let i=0;i<W;i++)if(!blocked(i))free++;
  const N=Math.max(3,Math.round(free*p.density/2.1));
 let nLift=0;
@@ -821,7 +891,7 @@ let nLift=0;
  for(let j=0;j<N;j++){
   const rIdx=N-1-j;
   const cands=[];let tw=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=0;d<4;d++)for(const len of LENS){
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=0;d<4;d++)for(const len of LENS){if(p.dirs&&!p.dirs.includes(d)&&!(ferry&&x===canal))continue;
    const fer=x===canal;
    if(fer?(len!==3||d%2===1||nFerry>=2):!lw[len])continue;
    let okc=true;const cells=[];
@@ -912,10 +982,10 @@ function genQueue(L,order,p,r){
 }
 
 // ---- state ----
-function initState(L){return{gone:new Uint8Array(L.cars.length),bays:Array(L.bays).fill(null),qi:0,dep:0,rev:new Uint8Array(L.cars.length),q:L.queue.slice(),qid:L.queue.map((_,i)=>i),flip:{},paint:{},fl:{},tzc:0,brk:{},wGone:{}}}
+function initState(L){return{gone:new Uint8Array(L.cars.length),bays:Array(L.bays).fill(null),qi:0,dep:0,rev:new Uint8Array(L.cars.length),q:L.queue.slice(),qid:L.queue.map((_,i)=>i),flip:{},paint:{},fl:{},tzc:0,brk:{},wGone:{},peak:0,waste:0}}
 function colorOf(L,S,id){const p=S.paint&&S.paint[id];return p!=null?p:L.cars[id].color}
 function effCar(L,S,c){if(!S.flip||!S.flip[c.id])return c;const cs=L.cells[c.id],t=cs[cs.length-1];return{id:c.id,x:t[0],y:t[1],d:(c.d+2)%4,len:c.len,ferry:c.ferry}}
-function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone)}}
+function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone),peak:S.peak||0,waste:S.waste||0}}
 function occOf(L,S){const o=new Int16Array(L.w*L.h).fill(-1);for(const c of L.cars)if(!S.gone[c.id])for(const[x,y]of L.cells[c.id])o[y*L.w+x]=c.id;return o}
 function tarpOn(L,S,c){if(!c.tarp||(S&&S.unTarp))return false;const nb=L.nb&&L.nb[c.id];if(!nb)return false;for(const o of nb)if(S.gone[o])return false;return true}
 function asleepOk(L,S,c){const nb=L.nb&&L.nb[c.id];if(!nb)return true;for(const o of nb)if(S.gone[o])return true;return false}
@@ -944,12 +1014,12 @@ function rebalance(L,S,ev){
  let changed=false;
  for(let guard=0;guard<50;guard++){
   const{R,T,rb}=tally(L,S);let did=false;
-  for(const c in R){const ex=R[c]-(T[c]||0);if(ex>0){dropRiders(S,x=>x===+c,ex);ev&&ev.push({t:'home',col:+c,n:ex});did=true}}
+  for(const c in R){const ex=R[c]-(T[c]||0);if(ex>0){dropRiders(S,x=>x===+c,ex);S.waste=(S.waste||0)+ex;ev&&ev.push({t:'home',col:+c,n:ex});did=true}}
   if(did){changed=true;continue}
   let spare=0;for(const c in T)spare+=Math.max(0,T[c]-(R[c]||0));
-  if(rb>spare){const n=dropRiders(S,x=>x<0,rb-spare);ev&&ev.push({t:'home',col:-1,n});changed=true;continue}
+  if(rb>spare){const n=dropRiders(S,x=>x<0,rb-spare);S.waste=(S.waste||0)+n;ev&&ev.push({t:'home',col:-1,n});changed=true;continue}
   for(let k=0;k<S.bays.length;k++){const B=S.bays[k];if(!B)continue;const c=colorOf(L,S,B.car),need=L.cars[B.car].cap-B.n,deficit=(T[c]||0)-((R[c]||0)+rb);
-   if(deficit>=need&&need>0){S.bays[k]=null;ev&&ev.push({t:'leave',b:k,car:B.car,early:true});did=true;break}}
+   if(deficit>=need&&need>0){S.bays[k]=null;S.waste=(S.waste||0)+1;ev&&ev.push({t:'leave',b:k,car:B.car,early:true});did=true;break}}
   if(did){changed=true;continue}
   break;
  }
@@ -980,7 +1050,7 @@ function applyTap(L,S,id,ev,tr){
  const tb=L.towBay;
  if(tb>=0&&S.bays[tb]){S.tzc--;if(S.tzc<=0){const B=S.bays[tb];S.bays[tb]=null;ev&&ev.push({t:'leave',b:tb,car:B.car,early:true,tow:true})}}
  if(L.crack||L.cars[id].plow){const c=L.cars[id];const t3=tr||tracePath(L,occOf(L,S),effCar(L,S,c),S.dep,S);for(const[x,y]of(t3.path||[])){const i=y*L.w+x;if(L.crack&&L.crack[i]){S.brk[i]=1;ev&&ev.push({t:'crack',i})}if(c.plow&&L.wall[i]&&!S.wGone[i]){S.wGone[i]=1;ev&&ev.push({t:'plow',i})}}}
- S.gone[id]=1;S.dep++;const b=S.bays.indexOf(null);S.bays[b]={car:id,n:0};if(b===tb)S.tzc=3;
+ S.gone[id]=1;S.dep++;const b=S.bays.indexOf(null);S.bays[b]={car:id,n:0};if(b===tb)S.tzc=3;{let u=0;for(const x of S.bays)if(x)u++;if(u>(S.peak||0))S.peak=u}
  ev&&ev.push({t:'exit',car:id,b,tr});board(L,S,ev);
 }
 
@@ -1022,7 +1092,7 @@ function solve(L,S0,opt){
   for(const c of L.cars){if(S.gone[c.id])continue;const w=why(L,S,occ,c);if(w.k==='ok')moves.push(c.id)}
   if(!moves.length)return null;
   const pr=moves.map(m=>[m,prio(S,m)]);pr.sort((a,b)=>a[1]-b[1]);
-  for(const[m]of pr){const S2=cloneS(S);applyTap(L,S2,m,null,null);const res=rec(S2);if(res){res.unshift(m);return res}if(timedOut)return null}
+  for(const[m]of pr){const S2=cloneS(S);applyTap(L,S2,m,null,null);if(opt.clean&&S2.waste)continue;const res=rec(S2);if(res){res.unshift(m);return res}if(timedOut)return null}
   return null;
  }
  const sol=rec(cloneS(S0));
@@ -1055,6 +1125,14 @@ function genPack(pk,i){
  L.n=0;L.daily=null;L.pack={pk,i};L.p={w:P.w,h:P.h,colors:P.colors,bays:2,intro:null};return L;
 }
 const PACK_SEEDS=/*SEEDS*/[[1460,1969,3777,3950,4131,4910,4913,5622,6123,6337,6366,6986,8951,11143,11594,12189,12545,13107,13415,3753,8415,9220,4630,7211,7547,3447,2265,3111,11619,12629,5663,3229,10252,12382,3638,7910,10626,13402,3526,6660,8158,9524,9930,3966,9575,4667,8648,3203,1144,10011],[1159,1189,3302,8743,9388,9849,12619,16825,17449,19293,20624,22075,34292,35283,43245,45372,18694,42402,11856,38605,28403,5138,13619,24262,10626,18275,31071,2363,33387,29942,4725,9209,29458,8222,30546,2405,16106,41733,43194,15235,46312,31948,36461,44647,5689,27327,39124,3799,20496,35874],[72697,84927,183806,191220,217967,227393,248482,274867,268829,209347,139035,299318,83517,182987,251344,24037,81014,73425,123357,312196,63671,7371,89067,229329,259063,99336,6337,62062,114010,208431,222403,235156,283396,109069,135463,137672,113365,29572,62191,155131,314635,48650,49400,56457,109694,130725,141683,181461,266276,318590],[23402,85765,20013796,20043070,30044377,20024122,10027029,10011311,20013327,10039783,30045327,10037032,30037101,10035459,19569,10022359,10043560,10011587,30042134,30024020,30051080,67230,10041852,20015703,30001055,74151,16319,20001173,20005059,41294,20030739,20005536,30048192,7446,10058724,20034008,10018863,30023701,39874,10027751,20046434,21747,36468,48271,92101,10010263,20021837,20037285,30023057,30029691]];
+function parOf(L,budget){
+ budget=budget||12000;const ri_=[];(L.sol||L.order).forEach((id,k)=>ri_[id]=k);let clean=false,min=0;
+ for(let k=1;k<=L.bays;k++){const L2=Object.assign({},L,{bays:k,towBay:L.towBay>=0?k-1:-1});
+  let v=solve(L2,initState(L2),{budget,prio:(S,id)=>ri_[id],clean:true});if(!v.sol)v=solve(L2,initState(L2),{budget,prio:needPrio(L2),clean:true});
+  if(v.sol){clean=true;min=k;break}}
+ if(!clean)return{par:L.bays,clean:false};
+ return{par:Math.min(L.bays,min+1),clean:true};
+}
 function needPrio(L){
  return(S,id)=>{const col=colorOf(L,S,id);for(let j=S.qi;j<S.q.length;j++){if(S.q[j]===col)return j*100+id}return 1e7+id};
 }
@@ -1087,16 +1165,24 @@ function greedyRate(L,r,T){
  }
  return w/T;
 }
-const RING=30; // riders walking in the boarding circle
+const RING=30; // riders walking in the boarding circle (levels use ringFor)
+// par stops for levels 1-1000, worked out ahead of time by tools/par.js: '1'-'5' = par, 'a'-'e' = par where perfect boarding is not possible
+const PAR_TABLE=/*PAR*/'2222222222222222222222222222222222222222323222232e22222222232222d32332223223342e2323222222322222322222222222232222222232222232342333223232332243322233322223233423233222333322333234223323323333334223333333223222333222222332223342232e22d3232222322233342222222333322222434ee2322233242232222323322223222323222222233323334332233324232422223422352233233223224d23222342223222242423232343333332253342342323243423233343222423324322233223432233222324322222223342323322332424333224323432333423333344422422322335232232333323222333243322323224232224233333233d3322232523323333334333453232322223342323333332322232322343334533234233233523233432233332323533332432323232333242443334333333343333443432433334d442324332454e4323323333422334332243333333222234333332222332333242e4333332323332533333323334343322333522343333433424323234332324345434333223333324343233233243233e322332334333244334453334322324233334324425323343533322334234222332323323433343333332232e43323443343333222324443333334245224243332344233433333222343433';
 function buildFrom(p,r,n,daily){
- let best=null,bestRate=2;
+ let best=null,bestRate=2,tries=0;const TRY_MAX=24;
  const goal=p.maxGreedy==null?1:p.maxGreedy;
  for(let a=0;a<80;a++){
-  if(a&&a%16===0){p.density*=0.95;p.sharp=Math.max(1,p.sharp-0.3)}
-  const L=tryBuild(p,r);if(!L)continue;L.ring=RING;
+  if((p.target==null||!best)&&a&&a%(best?16:8)===0){p.density*=best?0.95:0.9;p.sharp=Math.max(1,p.sharp-0.3)}
+  const L=tryBuild(p,r);if(!L)continue;L.ring=p.ring||RING;
   const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);
   const v=solve(L,initState(L),{budget:15000,prio:(S,id)=>ri_[id]});
   if(v.sol){L.sol=v.sol;
+   if(p.target!=null){// aim for this level's place in the difficulty rhythm
+    const gr=greedyRate(L,mulberry32((r()*4294967296)>>>0),24);L.greedy=gr;const dist=Math.abs(gr-p.target);
+    if(dist<=0.1)return fin(L);if(!best||dist<bestRate){best=L;bestRate=dist}
+    if(tries>=TRY_MAX)return fin(best);tries++;
+    if(tries%6===0){if(best.greedy<p.target){p.density*=0.93;p.sharp=Math.max(1,p.sharp-0.4)}else{p.density=Math.min(0.86,p.density*1.05);p.sharp=Math.min(5,p.sharp+0.4)}}
+    continue}
    if(goal<1){const gr=greedyRate(L,mulberry32((r()*4294967296)>>>0),40);L.greedy=gr;
     if(gr>goal){if(gr<bestRate){best=L;bestRate=gr}if(a<60)continue;if(best)return fin(best)}
    }
@@ -1104,12 +1190,12 @@ function buildFrom(p,r,n,daily){
   }
  }
  if(best)return fin(best);
- function fin(L){L.n=n;L.daily=daily||null;L.p={w:p.w,h:p.h,colors:p.colors,bays:p.bays,intro:p.intro&&p.intro.k};return L}
+ function fin(L){L.n=n;L.daily=daily||null;L.p={w:p.w,h:p.h,colors:p.colors,bays:p.bays,intro:p.intro&&p.intro.k};L.flavor=p.flavor||null;L.hard=!!p.hard;L.target=p.target;if(n>0&&!daily){const pt=PAR_TABLE.charCodeAt(n-1);if(pt>=49&&pt<=53){L.par=pt-48;L.cleanOk=true}else if(pt>=97&&pt<=101){L.par=pt-96;L.cleanOk=false}else{const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}}return L}
  // fallback: tiny classic lot
  const p2=paramsFor(3,r,null);p2.feats=new Set();
- for(;;){const L=tryBuild(p2,r);if(!L)continue;L.ring=RING;const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);const v=solve(L,initState(L),{budget:15000,prio:(S,id)=>ri_[id]});if(v.sol){L.sol=v.sol;L.n=n;L.daily=daily||null;L.p={intro:null};return L}}
+ for(;;){const L=tryBuild(p2,r);if(!L)continue;L.ring=RING;const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);const v=solve(L,initState(L),{budget:15000,prio:(S,id)=>ri_[id]});if(v.sol){L.sol=v.sol;L.n=n;L.daily=daily||null;L.p={intro:null};if(n>0&&!daily){const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}return L}}
 }
-if(typeof module!=='undefined')module.exports={comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
+if(typeof module!=='undefined')module.exports={parOf,flavorOf,FLAVORS,ringFor,rhythmTarget,isHardLvl,PAR_TABLE,comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
 
 </script>
 <script>
@@ -1704,13 +1790,16 @@ function startPack(pk,i){mode={type:'pack',pk,i};L=genPack(pk,i);beginPlay()}
 function startDaily(k){k=k||todayKey();mode={type:'daily',date:k};L=genLevel(0,k);beginPlay()}
 function beginPlay(){
  applyTheme();rushOn=L.feats.includes('rush');rushLeft=Math.round(L.cars.length*6+20);timeUp=false;
- S=initState(L);hist=[];redo=[];undos=0;hints=0;shield=0;pwUsedLevel=0;pwCapped=0;target=null;ended=false;endToken++;resetView();reveal(L,S);makeDecor();layout();updateHUD();hideAll();introT0=now()+0.15;stamp=null;setTimeout(()=>sfx('drop'),250);
+ S=initState(L);hist=[];redo=[];undos=0;hints=0;shield=0;timeBuys=0;overParSaid=false;wasteSaid=false;tpUsed=false;pwUsedLevel=0;pwCapped=0;target=null;ended=false;endToken++;resetView();reveal(L,S);makeDecor();layout();updateHUD();hideAll();introT0=now()+0.15;stamp=null;setTimeout(()=>sfx('drop'),250);
  const intro=mode.type==='level'&&L.p&&L.p.intro?FEATURES.find(f=>f.k===L.p.intro):null;
  if(intro&&!save.seen[intro.k])showIntro(intro.title,intro.text,intro.k,'New');
  else if(mode.type==='pack'&&!save.seen.packs)showIntro('Puzzle packs','Every puzzle here has exactly one winning order. You get 2 stops and no power-ups, so plan each move. Hold a car to preview its path.','packs','New');
  else if(L.boss&&mode.type==='level'&&!save.seen['boss'+mode.n]){const B=mode.n%25===0?DISTRICT_BOSS:BOSS_INFO;showIntro(B.title,B.text,'boss','Level '+mode.n)}
  else if(L.chal&&mode.type==='level'&&!save.seen['ch'+mode.n])showIntro('Challenge: '+CHALLENGES[L.chal].title,CHALLENGES[L.chal].text+' Clear it for 2 bonus power-ups and a medal.','chal'+L.chal,'Level '+mode.n);
  else if(mode.type==='level'&&mode.n>1&&(mode.n-1)%25===0&&!save.seen['d'+districtOf(mode.n)]){const d_=districtOf(mode.n),I_=SC[DISTRICTS[d_%DISTRICTS.length].theme];showIntro('Welcome to '+districtName(d_),'District '+(d_+1)+' has its own look, music, animals and weather. Spot the '+I_.lm.toLowerCase()+'! Beat the district boss at level '+((d_+1)*25)+' to earn its postcard.','scene:'+d_,'New district')}
+ else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also stay at or under par. Par is the most stops you should have in use at once, shown at the top. Tip: glowing cars can fill right away. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
+ else if(L.flavor&&mode.type==='level'&&!save.seen['fl_'+L.flavor.k])showIntro(L.flavor.name,L.flavor.text+' Each level has its own twist like this.',FLV_ICON[L.flavor.k]||(L.feats[0]||'packs'),'New lot type','fl_'+L.flavor.k);
+ else if(L.flavor&&mode.type==='level')setTimeout(()=>{if(L&&L.flavor&&!anyOverlay())toast(L.flavor.name+': '+L.flavor.text)},500);
  tut=null;tutShow();if(mode.type==='level'&&mode.n===1&&!save.seen.tut)setTimeout(()=>{if(mode.type==='level'&&mode.n===1&&!tut)tutStart()},700);
 }
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1721,8 +1810,8 @@ function resetView(){
 }
 function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
- $('lvlName').innerHTML=levelLabel()+(L.boss&&mode.type==='level'?'<span class="tag">'+(mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'');
- const bits=[left+' riders waiting'];if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
+ $('lvlName').innerHTML=levelLabel()+(L.boss&&mode.type==='level'?'<span class="tag">'+(mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
+ const bits=[left+' riders waiting'];if(parMode())bits.unshift(parOk()?'Par '+L.par+' stop'+(L.par>1?'s':''):'Over par ('+S.peak+' of '+L.par+')');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
  {const n=invTotal?invTotal():0;const el=$('bBoostN');if(el)el.textContent=n}
  if(rushOn)bits.unshift('\u23F1 '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'));if(L.fog)bits.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!bits.includes(wl))bits.push(wl)}if(L.feats.includes('frozen')&&!bits.includes('Snow'))bits.push('Snow');
  $('lvlSub').textContent=bits.join(' · ');
@@ -1848,6 +1937,8 @@ function tapCar(id){
  if(!S.bays.includes(null)){toast('Every stop is taken. Wait for a car to fill up.');shakeBays=t+0.4;shake(3,0.2);sfx('bump');buzz(15);return}
  hist.push(cloneS(S));if(hist.length>200)hist.shift();redo=[];
  const ev=[];applyTap(L,S,id,ev,w.tr);reveal(L,S);playEvents(ev);sfx('tap');buzz(8);hintCar=-1;updateHUD();checkEnd();saveResume();
+ if(parMode()&&!ended){if(!wasteSaid&&L.cleanOk&&S.waste>0){wasteSaid=true;toast('A seat went to waste. Perfect boarding is off for this try, so 1 star is the most now.');}
+  else if(!overParSaid&&!parOk()){overParSaid=true;toast('Over par: '+S.peak+' stops in use. 3 stars need '+L.par+' or fewer at once.')}}
  if(tut&&(tut.step===0||tut.step===2))tutNext();
 }
 function wiggle(id){anims[id]={type:'wiggle',t0:now(),dur:0.35}}
@@ -1922,9 +2013,14 @@ function streakNow(){if(save.lastPlay===undefined&&save.lastDaily)save.lastPlay=
 function bumpStreak(){const today=streakDay(0);if(save.lastPlay===undefined&&save.lastDaily)save.lastPlay=save.lastDaily;if(save.lastPlay===today)return;save.streak=(save.lastPlay===streakDay(-1)?(save.streak||0):0)+1;save.lastPlay=today}
 // coins for a win: paid for new stars only, so replays can't be farmed; bigger levels pay a little more
 const STAR_COINS=[0,10,18,28];
+const FREE_UNDOS=3,UNDO_COST=3;let timeBuys=0,overParSaid=false,wasteSaid=false,tpUsed=false;
+const parMode=()=>mode.type==='level'&&L&&L.par>0;
+const perfectOk=()=>!L.cleanOk||!(S.waste>0);
+const parOk=()=>!(L.par>0)||(S.peak||0)<=L.par;
+function levelStars(){if(!parMode())return undos===0?3:undos<=3?2:1;let st=1;if(perfectOk()){st=2;if(parOk())st=3}if(timeBuys)st=Math.min(st,2);return st}
 function winCoins(stars,prev,lv){const prog=Math.floor((lv||1)/25)*2,pay=x=>x?STAR_COINS[x]+prog:0;const c=pay(stars)-pay(prev);return prev?(c>0?c:2):c}
 function recordWin(){bumpStreak();
- const assists=undos,stars=assists===0?3:assists<=3?2:1;lastStars=stars;
+ const stars=levelStars();lastStars=stars;
  const prev=mode.type==='level'?(save.stars[mode.n]||0):mode.type==='pack'?(((save.packs[mode.pk]||[])[mode.i])||0):mode.type==='daily'?(save.daily[mode.date]||0):0,first=!prev;
  if(mode.type==='level'){const n=mode.n;save.stars[n]=Math.max(save.stars[n]||0,stars);if(save.unlocked<=n)save.unlocked=n+1;save.cur=Math.max(save.cur,n+1)}if(mode.type==='level'&&typeof submitLeader==='function')submitLeader(true);if(mode.type==='level')cardWin(mode.n);
  else if(mode.type==='pack'){const a=save.packs[mode.pk]=save.packs[mode.pk]||[];a[mode.i]=Math.max(a[mode.i]||0,stars);stat('packs')}
@@ -1950,8 +2046,10 @@ function celebrate(){
  stamp={t0:now(),txt:L.boss&&mode.type==='level'?'BOSS CLEARED!':mode.type==='daily'?'DAILY DONE!':'LOT CLEARED!'};
  for(let i=0;i<9;i++)setTimeout(()=>{const x=lotX+Math.random()*L.w*cell,y=lotY+Math.random()*L.h*cell*0.85;const col=COL[Math.floor(Math.random()*8)].c;burst(x,y,col,40);ring(x,y,col,cell*2.2);sparks(x,y,10);sfx('pop',i)},120+i*140);
 }
-function doUndo(){if(L.chal==='noundo'&&mode.type==='level'){toast('No undos on this challenge level. Retry instead.');return}if(!hist.length)return;redo.push(cloneS(S));S=hist.pop();target=null;if(shield>0)shield--;else undos++;ended=false;endToken++;resetView();reveal(L,S);layout();updateHUD();hideOv('ovLose');sfx('ui')}
-function doRestart(){timeUp=false;redo=[];rushLeft=Math.round(L.cars.length*6+20);S=initState(L);hist=[];undos=0;hints=0;target=null;layout();ended=false;endToken++;resetView();reveal(L,S);updateHUD();hideAll();introT0=now();stamp=null;sfx('drop')}
+function doUndo(){if(L.chal==='noundo'&&mode.type==='level'){toast('No undos on this challenge level. Retry instead.');return}if(!hist.length)return;
+ if(parMode()&&shield<=0&&undos>=FREE_UNDOS){if((save.coins||0)<UNDO_COST){toast('Your '+FREE_UNDOS+' free undos are used up. Retry the level, or win a level for more coins.');sfx('bump');return}save.coins-=UNDO_COST;persist();toast('Undo: '+UNDO_COST+' coins. '+save.coins+' left.')}
+ else if(parMode()&&shield<=0){const left=FREE_UNDOS-undos-1;if(left<=1)toast(left>0?'1 free undo left on this level.':'That was your last free undo. More cost '+UNDO_COST+' coins.')}redo.push(cloneS(S));S=hist.pop();target=null;if(shield>0)shield--;else undos++;ended=false;endToken++;resetView();reveal(L,S);layout();updateHUD();hideOv('ovLose');sfx('ui')}
+function doRestart(){timeUp=false;redo=[];timeBuys=0;overParSaid=false;wasteSaid=false;rushLeft=Math.round(L.cars.length*6+20);S=initState(L);hist=[];undos=0;hints=0;target=null;layout();ended=false;endToken++;resetView();reveal(L,S);updateHUD();hideAll();introT0=now();stamp=null;sfx('drop')}
 function hintWords(sol){const id=sol[0],c=L.cars[id],cc=ccol(c),f=S.q[S.qi];const nm=k=>COL[k]?COL[k].n:'rainbow';
  let run=0;for(let j=S.qi;j<S.q.length&&run<40;j++){if(S.q[j]===cc)run++;else if(run)break;else if(j-S.qi>8)break}
  if(f===cc){let n=0;for(let j=S.qi;j<S.q.length&&S.q[j]===cc;j++)n++;return'Tap the glowing '+nm(cc)+' car. The next '+n+' rider'+(n>1?'s are ':' is ')+nm(cc)+'.'}
@@ -1987,10 +2085,12 @@ function showWin(){
  $('wTitle').textContent=L.boss&&mode.type==='level'?'Boss lot cleared!':'Lot cleared!';
  $('wStars').innerHTML=[0,1,2].map(i=>starSvg(i<stars,i)).join('');
  const bits=[label,L.cars.length+' cars',L.queue.length+' riders'];
- if(stars<3&&undos)bits.push(undos+' undo'+(undos===1?'':'s'));
+ if(!parMode()&&stars<3&&undos)bits.push(undos+' undo'+(undos===1?'':'s'));
  if(mode.type==='daily')bits.push('Streak '+streakNow());
  if(lastCoins)bits.push('+'+lastCoins+' coins');
  $('wText').textContent=bits.join(' · ');
+ {const st=$('wStarWhy');if(st){if(parMode()){const pb=perfectOk(),po=parOk();st.innerHTML='<span class="'+(pb?'ok':'no')+'">'+(pb?'✔':'✖')+' Perfect boarding'+(L.cleanOk?'':' (free on this lot)')+'</span><span class="'+(pb&&po?'ok':'no')+'">'+(pb&&po?'✔':'✖')+' Par '+L.par+' stop'+(L.par>1?'s':'')+' (you used '+(S.peak||0)+')</span>'+(timeBuys?'<span class="no">✖ Extra time bought</span>':'');st.hidden=false}else st.hidden=true}}
+ {const t=$('wTease');if(t){const x=mode.type==='level'?teaserFor(mode.n):'';t.innerHTML=x;t.hidden=!x}}
  $('wNext').textContent=mode.type==='daily'?'Back to levels':mode.type==='pack'?(mode.i<PACK_LEN-1?'Next puzzle':'Back to packs'):'Next level';
  $('wLoot').innerHTML=lastLoot.length?'<div class="lbl" style="text-align:center">Power-ups earned</div><div class="loot">'+lastLoot.map((k,i)=>'<span class="lootc" style="animation-delay:'+(0.7+i*0.15)+'s"><img src="'+pwIcon(k,96)+'" alt="">'+PW[k].n+'</span>').join('')+'</div>':'';
  showOv('ovWin');{const ov=$('ovWin');let c2=$('wConf');if(!c2){c2=document.createElement('canvas');c2.id='wConf';c2.className='wconf';ov.appendChild(c2)}setTimeout(()=>{if(!ov.hidden)confettiBurst(c2)},350)}
@@ -1998,6 +2098,15 @@ function showWin(){
  const th=Object.entries(THEMES).find(([k,v])=>mode.type==='level'&&v.unlock===mode.n+1);
  if(th)setTimeout(()=>toast(th[1].name+' theme unlocked! Pick it in Settings.'),900);
 }
+// one line on the win screen about what comes next
+function teaserFor(n){
+ for(let k=1;k<=3;k++){const f=FEATURES.find(f_=>f_.at===n+k);if(f)return'<b>'+(k===1?'Next level':'In '+k+' levels')+':</b> new trick, '+f.title;}
+ const nb=Math.ceil((n+1)/10)*10,bk=nb-n,BN=nb%25===0?'District boss lot':'Boss lot';if(bk<=3)return bk===1?'<b>Next level:</b> '+BN:'<b>'+BN+' in '+bk+' levels.</b> Get ready.';
+ if(isHardLvl(n+1))return'<b>Next level:</b> Hard level. Plan before you tap.';
+ const fl=flavorOf(n+1);if(fl)return'<b>Next level:</b> '+(fl.k==='spot'?'a Spotlight lot, one trick and lots of it':fl.name+'. '+fl.text);
+ const ch=challengeOf(n+1);if(ch)return'<b>Next level:</b> Challenge, '+CHALLENGES[ch].title.toLowerCase();
+ if(isComboLvl(n+1))return'<b>Next level:</b> Combo lot, '+(comboOf(n+1)||{name:''}).name;
+ return'';}
 // private fail log: stays on this device and in the backup code, never sent anywhere
 function failName(){return mode.type==='level'?'Level '+mode.n:mode.type==='daily'?'Daily '+mode.date:mode.type==='pack'?levelLabel():'Endless'}
 function logFail(why){if(logFail.tok===endToken)return;logFail.tok=endToken;const k=failName();const F=save.fails=save.fails||{n:{},list:[]};F.n[k]=(F.n[k]||0)+1;
@@ -2011,15 +2120,34 @@ function failLogText(){const F=save.fails;if(!F||!F.list.length)return'Parkle fa
 function showLose(){
  const occ=occOf(L,S);const any=L.cars.some(c=>!S.gone[c.id]&&why(L,S,occ,c).k==='ok');
  const mo=meterOut(L,S),dm=mo?null:doomed(L,S);$('lTitle').textContent=timeUp?'Time\u2019s up':mo?'Meter ran out':dm?'No seats left':'Stops jammed';
- $('lUndo').textContent=timeUp?'Add 30 seconds (costs stars)':'Undo last move';$('lUndo').hidden=!timeUp&&L.chal==='noundo';$('lHint').hidden=timeUp||L.chal==='noundo';
+ $('lUndo').textContent=timeUp?(parMode()?'Add 30 seconds (best is 2 stars)':'Add 30 seconds (costs stars)'):'Undo last move';$('lUndo').hidden=!timeUp&&L.chal==='noundo';$('lHint').hidden=timeUp||L.chal==='noundo';
  $('lText').textContent=timeUp?'The clock ran out with '+(S.q.length-S.qi)+' riders still waiting.':mo?'A car with a parking meter was still parked when its time ran out. Undo and get it out sooner.':dm?(dm.extra+' '+COL[dm.col].n+' rider'+(dm.extra>1?'s have':' has')+' no seat left in any '+COL[dm.col].n+' car.'+(L.feats.includes('rainbow')?' A rainbow rider took one of those seats.':'')+' Undo and try another order.'):!S.bays.includes(null)?'All stops are full and nobody at the front of the line fits. Undo and free a different car.':'No car can move right now and the line is stuck. Undo and try another order.';
+ {const cl=$('lClose'),tp=$('lTurn');cl.hidden=true;tp.hidden=true;
+  if(mode.type==='level'&&!timeUp){const carsLeft=L.cars.length-S.dep;cl.textContent=(carsLeft<=3?'So close! Only ':'')+carsLeft+' car'+(carsLeft===1?'':'s')+' left of '+L.cars.length+'.';cl.hidden=false;
+   const tok=endToken;setTimeout(()=>{if(tok!==endToken||$('ovLose').hidden)return;const t=findTurn();if(!t)return;lastTurn=t;
+    const c=L.cars[t.car],nm=(COL[c.color]?COL[c.color].n:'')+' '+(c.variant==='bendy'?'bendy bus':c.variant);
+    tp.innerHTML='<div>Move '+(t.i+1)+' was the turning point: tapping the '+nm+' made this lot unwinnable.</div>'+(L.chal==='noundo'||tpUsed?'':'<button class="btn primary" id="lTry">Try from there (free)</button>');tp.hidden=false;
+    const b=$('lTry');if(b)b.onclick=()=>{sfx('ui');tryFromTurn()}},60)}}
  if(mode.type==='endless'){const b=save.best[mode.key];$('lText').textContent+=' Run so far: '+mode.cars+' cars, wave '+mode.wave+'.'+(b?' Best: '+b.cars+' cars.':'')}
  $('lRetry').textContent=mode.type==='endless'?'End run':'Retry';$('lBoost').hidden=!invTotal();
  logFail($('lTitle').textContent);{const fb=$('lBonus');fb.hidden=true;if(mode.type==='level'&&showLose.tok!==endToken){showLose.tok=endToken;const f=save.failRun=(save.failRun&&save.failRun.n===mode.n)?save.failRun:{n:mode.n,c:0};f.c++;if(f.c%3===0){save.coins=(save.coins||0)+10;persist();updateHUD();if(typeof updateHintBtn==='function')updateHintBtn();showLose.bonus=endToken}else persist()}
   if(showLose.bonus===endToken){fb.textContent='Nice try! Here are 10 bonus coins \u{1FA99} to help you out.';fb.hidden=false}}
  showOv('ovLose');sfx('lose');buzz(60);shake(5,0.3);flashT=now();flashCol='232,72,75';
 }
-function showIntro(title,text,k,lbl){$('iTitle').textContent=title;$('iText').textContent=text;$('iLbl').textContent=lbl;drawIntroIcon(k);$('ovIntro').hidden=false;$('iOk').onclick=()=>{save.seen[k==='boss'?'boss'+mode.n:k.startsWith('chal')?'ch'+mode.n:k==='district'?'d'+districtOf(mode.n):k]=1;persist();hideOv('ovIntro');sfx('ui')}}
+const FLV_ICON={cross:'arrows',updown:'arrows',depot:'bus',taxis:'taxi',duo:'rainbow',carnival:'rainbow',three:'towzone',pocket:'packs',mega:'packs',street:'packs',plaza:'packs',packed:'packs',pure:'packs'};
+// turning point: the last earlier position from which the level could still be won
+let lastTurn=null;
+function findTurn(){
+ if(!hist.length)return null;const t0=performance.now();
+ const sol0=L.sol||[];const ri_=[];sol0.forEach((id,k)=>ri_[id]=k);
+ for(let i=hist.length-1;i>=0&&performance.now()-t0<1500;i--){const H=hist[i];
+  let r=solve(L,H,{budget:3000,prio:needPrio(L)});if(!r.sol&&r.timedOut)r=solve(L,H,{budget:3000,prio:(s,id)=>ri_[id]==null?99:ri_[id]});
+  if(r.sol||r.timedOut){const nx=i+1<hist.length?hist[i+1]:S;let car=-1;for(let k=0;k<L.cars.length;k++)if(nx.gone[k]&&!H.gone[k]){car=k;break}if(car<0)return null;return{i:H.dep,idx:i,car}}}
+ return null}
+function tryFromTurn(){const t=lastTurn;if(!t)return;
+ tpUsed=true;redo=[];S=hist[t.idx];hist.length=t.idx;target=null;ended=false;endToken++;resetView();reveal(L,S);layout();updateHUD();hideOv('ovLose');sfx('ui');
+ const c=L.cars[t.car];flash[t.car]=now()+1.6;toast('Back to move '+(t.i+1)+'. Try a different car than the '+(COL[c.color]?COL[c.color].n:'')+' one.')}
+function showIntro(title,text,k,lbl,seenK){$('iTitle').textContent=title;$('iText').textContent=text;$('iLbl').textContent=lbl;drawIntroIcon(k);$('ovIntro').hidden=false;$('iOk').onclick=()=>{save.seen[seenK?seenK:k==='boss'?'boss'+mode.n:k.startsWith('chal')?'ch'+mode.n:k==='district'?'d'+districtOf(mode.n):k]=1;persist();hideOv('ovIntro');sfx('ui')}}
 function showMenu(){
  const logo=$('logo');logo.innerHTML='Parkle'.split('').map((ch,i)=>'<span style="color:'+COL[[0,1,2,3,4,7][i]].c+';animation-delay:'+(i*0.12)+'s">'+ch+'</span>').join('');
  const resumable=!ended&&!(mode.type==='level'&&mode.n===save.cur);
@@ -2126,9 +2254,9 @@ function showLevels(){
  let pts='';for(let n=1;n<=max;n++)pts+=X(n)+','+Y(n)+' ';
  let h='<div class="map" style="height:'+H+'px"><svg class="road" viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+pts+'" /><polyline class="dash" points="'+pts+'" /></svg>';
  for(let n=1;n<=max;n++){const st=save.stars[n]||0,lock=n>save.unlocked,boss=n%10===0,f=FEATURES.find(f_=>f_.at===n);
-  h+='<button class="node'+(boss?' boss':'')+(n===save.cur?' cur':'')+(lock?' lock':'')+(st?' done':'')+'" data-n="'+n+'" style="left:'+X(n)+'%;top:'+Y(n)+'px"'+(lock?' disabled':'')+'>'+(boss?'<i class="crown">♛</i>':'')+n+'<span class="s">'+(st?'★'.repeat(st)+'<em>'+'★'.repeat(3-st)+'</em>':'')+'</span></button>';
+  h+='<button class="node'+(boss?' boss':'')+(isHardLvl(n)?' hard':'')+(n===save.cur?' cur':'')+(lock?' lock':'')+(st?' done':'')+'" data-n="'+n+'" style="left:'+X(n)+'%;top:'+Y(n)+'px"'+(lock?' disabled':'')+'>'+(boss?'<i class="crown">♛</i>':'')+n+'<span class="s">'+(st?'★'.repeat(st)+'<em>'+'★'.repeat(3-st)+'</em>':'')+'</span></button>';
   const ch=challengeOf(n),med=save.medals&&save.medals[n];
-  if(f||boss||ch)h+='<span class="mtag'+(X(n)>50?' l':'')+(ch?' ch':'')+'" style="left:'+X(n)+'%;top:'+Y(n)+'px">'+(f?'New: '+f.title:boss?(n%25===0?'District boss':'Boss lot'):(med?'\u{1F3C5} ':'')+'Challenge: '+CHALLENGES[ch].title)+'</span>';
+  if(f||boss||ch||isHardLvl(n))h+='<span class="mtag'+(X(n)>50?' l':'')+(ch?' ch':'')+(!f&&!boss&&!ch?' hd':'')+'" style="left:'+X(n)+'%;top:'+Y(n)+'px">'+(f?'New: '+f.title:(!boss&&!ch)?'Hard level':boss?(n%25===0?'District boss':'Boss lot'):(med?'\u{1F3C5} ':'')+'Challenge: '+CHALLENGES[ch].title)+'</span>';
   if((n-1)%25===0){h+='<div class="dhead" style="top:'+(Y(n)+40)+'px">District '+(districtOf(n)+1)+' \u00b7 '+districtName(districtOf(n))+'</div>'}
   if(n%10===5){const c_=save.mchest&&save.mchest[n],open_=n<save.unlocked;h+='<button class="mchest'+(c_?' got':open_?' ready':'')+'" data-c="'+n+'" style="left:'+(X(n)>50?Math.min(93,X(n)+19):Math.max(7,X(n)-19))+'%;top:'+Y(n)+'px">'+(c_?'\u2705':'\u{1F381}')+'</button>'}}
  for(let d=0;d<=districtOf(max);d++){const a=d*25+1,b=Math.min(d*25+25,max),T_=seasonOf(d)?seasoned(DISTRICTS[d%DISTRICTS.length].theme,seasonOf(d)):THEMES[DISTRICTS[d%DISTRICTS.length].theme];h+='<div class="dband" style="top:'+(Y(b)-SP/2)+'px;height:'+(Y(a)-Y(b)+SP)+'px;background:linear-gradient(180deg,'+T_.grass+','+T_.grass2+')"></div>'}
@@ -2211,7 +2339,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612010058';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612050309';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -2245,7 +2373,7 @@ $('lvBack').onclick=()=>{sfx('ui');showMenu()};
 $('wNext').onclick=()=>{ensureAudio();sfx('ui');if(mode.type==='daily')startLevel(save.cur);else if(mode.type==='pack'){if(mode.i<PACK_LEN-1)startPack(mode.pk,mode.i+1);else showPacks()}else startLevel(mode.n+1)};
 $('wReplay').onclick=()=>{sfx('ui');doRestart()};
 $('wMenu').onclick=()=>{sfx('ui');showMenu()};
-$('lUndo').onclick=()=>{if(timeUp){timeUp=false;rushLeft+=30;undos+=3;ended=false;endToken++;hideOv('ovLose');updateHUD();toast('+30 seconds. Go!');return}doUndo()};
+$('lUndo').onclick=()=>{if(timeUp){timeUp=false;rushLeft+=30;if(parMode())timeBuys++;else undos+=3;ended=false;endToken++;hideOv('ovLose');updateHUD();toast('+30 seconds. Go!');return}doUndo()};
 $('lRetry').onclick=()=>{timeUp=false;if(mode.type==='endless')endRun();else doRestart()};
 $('lBoost').onclick=()=>{sfx('ui');showBoosts()};
 $('bBoost').onclick=()=>{ensureAudio();sfx('ui');if(target){target=null;toast('Power-up cancelled.');return}showBoosts()};
