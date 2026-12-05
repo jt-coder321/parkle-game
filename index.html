@@ -380,13 +380,13 @@ body.easyvis .btn.primary{background:linear-gradient(180deg,#ffa04d 0%,#c75400 1
 body.easyvis .card{border:0;box-shadow:0 8px 0 rgba(23,50,92,.18),0 20px 40px rgba(0,0,0,.2)}
 body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 #lvLoad{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,24,40,.45)}#lvLoad[hidden]{display:none}#lvLoad>div{background:#fff;border-radius:22px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;font:800 18px Nunito,system-ui,sans-serif;color:#2b2440;box-shadow:0 10px 30px rgba(0,0,0,.25)}#lvLoad i{width:40px;height:40px;border-radius:50%;border:5px solid #ffd23f;border-top-color:#e8484b;animation:lvspin .7s linear infinite}@keyframes lvspin{to{transform:rotate(360deg)}}
-#bonusChip{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
+#bonusChip{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#comboChip{position:fixed;left:50%;transform:translateX(-50%);top:100px;z-index:5;white-space:nowrap;background:rgba(34,40,58,.82);color:#fff;font:900 13px Nunito,system-ui,sans-serif;padding:3px 12px;border-radius:99px;pointer-events:none;display:flex;gap:10px;align-items:center}#comboChip .pip{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);margin-left:3px}#comboChip .pip.on{background:#ffd23f;box-shadow:0 0 6px #ffd23f}#comboChip .gd{color:#ffd23f}#comboChip.pop{animation:cpop .35s ease-out}@keyframes cpop{0%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
 .townbox{max-height:62vh;overflow:auto;border-radius:16px;margin:8px 0;background:#8a919e}.townbox canvas{display:block;margin:0 auto}.wtown{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:8px 10px;border:0;border-radius:16px;background:#eef7e8;text-align:left;font:inherit;color:inherit;cursor:pointer}.wtown canvas{flex:none;border-radius:8px}.wtown span{display:flex;flex-direction:column;gap:2px}.wtown b{font-weight:900;font-size:14.5px}.wtown small{font-size:12.5px;color:var(--muted);font-weight:700}
 .upnext{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:72vw}.upnext big{font:900 30px var(--display,Nunito),system-ui,sans-serif;color:#2b2440}.upnext small{font-size:13px;color:#7a7f93;font-weight:800}.upnext em{font-style:normal;font-size:14.5px;font-weight:800;color:#2b2440;background:#fff4c8;border-radius:12px;padding:6px 10px}
 </style>
 
 <div id="app">
- <div id="bonusChip" hidden></div>
+ <div id="bonusChip" hidden></div><div id="comboChip" hidden></div>
  <header id="hud">
   <button class="icon" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="lvl"><div id="lvlName">Level 1</div><div id="lvlSub">Riders waiting</div><div class="pbar"><i id="lvlBar"></i></div></div>
@@ -1087,10 +1087,10 @@ function genQueue(L,order,p,r){
 }
 
 // ---- state ----
-function initState(L){return{gone:new Uint8Array(L.cars.length),bays:Array(L.bays).fill(null),qi:0,dep:0,rev:new Uint8Array(L.cars.length),q:L.queue.slice(),qid:L.queue.map((_,i)=>i),flip:{},paint:{},fl:{},tzc:0,brk:{},wGone:{},peak:0,waste:0,chain:0,cpay:0}}
+function initState(L){return{gone:new Uint8Array(L.cars.length),bays:Array(L.bays).fill(null),qi:0,dep:0,rev:new Uint8Array(L.cars.length),q:L.queue.slice(),qid:L.queue.map((_,i)=>i),flip:{},paint:{},fl:{},tzc:0,brk:{},wGone:{},peak:0,waste:0,chain:0,cpay:0,cb:0,tc:0,tb:{},gg:{},gm:{}}}
 function colorOf(L,S,id){const p=S.paint&&S.paint[id];return p!=null?p:L.cars[id].color}
 function effCar(L,S,c){if(!S.flip||!S.flip[c.id])return c;const cs=L.cells[c.id],t=cs[cs.length-1];return{id:c.id,x:t[0],y:t[1],d:(c.d+2)%4,len:c.len,ferry:c.ferry}}
-function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone),peak:S.peak||0,waste:S.waste||0,chain:S.chain||0,cpay:S.cpay||0,bc:S.bc?S.bc.slice():null,pk:S.pk|0,fp:S.fp?Object.assign({},S.fp):null,pkc:S.pkc|0}}
+function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone),peak:S.peak||0,waste:S.waste||0,chain:S.chain||0,cpay:S.cpay||0,bc:S.bc?S.bc.slice():null,pk:S.pk|0,fp:S.fp?Object.assign({},S.fp):null,pkc:S.pkc|0,cb:S.cb|0,tc:S.tc|0,tb:Object.assign({},S.tb),gg:Object.assign({},S.gg),gm:Object.assign({},S.gm)}}
 function occOf(L,S){const o=new Int16Array(L.w*L.h).fill(-1);for(const c of L.cars)if(!S.gone[c.id])for(const[x,y]of L.cells[c.id])o[y*L.w+x]=c.id;return o}
 function tarpOn(L,S,c){if(!c.tarp||(S&&S.unTarp))return false;const nb=L.nb&&L.nb[c.id];if(!nb)return false;for(const o of nb)if(S.gone[o])return false;return true}
 function asleepOk(L,S,c){const nb=L.nb&&L.nb[c.id];if(!nb)return true;for(const o of nb)if(S.gone[o])return true;return false}
@@ -1281,6 +1281,20 @@ function greedyRate(L,r,T){
 const RING=30; // riders walking in the boarding circle (levels use ringFor)
 // par stops for levels 1-1000, worked out ahead of time by tools/par.js: '1'-'5' = par, 'a'-'e' = par where perfect boarding is not possible
 const PAR_TABLE=/*PAR*/'2222222222222222222222222222222222222222322c2e43233222222223232223232222232324432222232222222323323233222232322222223233222223242e3233222223222222322332323322432323222222232233223332222222333422223234423422323323322223222323223e222322242223322222332e22232224332222222332333233222e2222223232223224224334223332c33323242223334332233322332323252223322333234232224333d233423323232333232242423433334323233322333332443223333233222333225332522d43332233332335333333233e332333332242242343342234334232232322233432232323242423324233233333332333d333223554223322232222222223434233435433324222335425343333332332223234333334332323e23323322333233332424325234323334434534333324433323224333333325424324424342522333323343343343245333233433442423443442223333d252242334335323233233524332234343342453e342343234422433433224233433333255322222345332433333533e52533354433334333d433442e334233432345333e2233332222244343242c233332232234342322233235222334523432342232354223343434352d322334342342323245433335244333223433353332233344';
+// gold riders: a few riders carry a tip for being picked up in time. The deadline comes from the solver's own winning order, so every tip can be won.
+const GOLD_FROM=9;
+function goldFor(L,n){
+ if(n<GOLD_FROM||!L.sol||L.boss&&n%25===0)return;
+ const want=Math.min(4,1+hashN(n,91)%3+(n>300&&hashN(n,92)%2?1:0)),slack=n<120?3:n<400?2:1;
+ const S=initState(L),bd={};
+ for(const id of L.sol){const ev=[];applyTap(L,S,id,ev,null);for(const e of ev)if(e.t==='board'){const q=S.qid[e.q];if(q!=null&&bd[q]==null)bd[q]=S.dep}}
+ const N=L.cars.length,cand=[];
+ for(const k in bd){const q=+k,d=bd[q];if(d<3||d>N-2)continue;if(L.famG&&L.famG[q]>=0)continue;if(L.imp&&L.imp[q]!=null)continue;if(L.cham&&L.cham[q])continue;if(L.vipSet&&L.vipSet.has(q))continue;if(L.lateFrom>=0&&q>=L.lateFrom)continue;cand.push(q)}
+ if(!cand.length)return;cand.sort((a,b)=>bd[a]-bd[b]||a-b);
+ const out={},used=new Set();
+ for(let i=0;i<want;i++){const lo=Math.floor(cand.length*i/want),hi=Math.max(lo+1,Math.floor(cand.length*(i+1)/want));const q=cand[lo+hashN(n,100+i)%(hi-lo)];if(q==null||used.has(bd[q]))continue;used.add(bd[q]);out[q]=Math.min(N,bd[q]+slack)}
+ if(Object.keys(out).length)L.gold=out;
+}
 function buildFrom(p,r,n,daily){
  let best=null,bestRate=2,tries=0;const TRY_MAX=24;
  const goal=p.maxGreedy==null?1:p.maxGreedy;
@@ -1304,12 +1318,12 @@ function buildFrom(p,r,n,daily){
   }
  }
  if(best)return fin(best);
- function fin(L){L.n=n;L.daily=daily||null;L.p={w:p.w,h:p.h,colors:p.colors,bays:p.bays,intro:p.intro&&p.intro.k};L.flavor=p.flavor||null;L.hard=!!p.hard;L.target=p.target;if(n>0&&!daily){const pt=PAR_TABLE.charCodeAt(n-1);if(pt>=49&&pt<=53){L.par=pt-48;L.cleanOk=true}else if(pt>=97&&pt<=101){L.par=pt-96;L.cleanOk=false}else{const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}}return L}
+ function fin(L){L.n=n;L.daily=daily||null;L.p={w:p.w,h:p.h,colors:p.colors,bays:p.bays,intro:p.intro&&p.intro.k};L.flavor=p.flavor||null;L.hard=!!p.hard;L.target=p.target;if(n>0&&!daily)goldFor(L,n);if(n>0&&!daily){const pt=PAR_TABLE.charCodeAt(n-1);if(pt>=49&&pt<=53){L.par=pt-48;L.cleanOk=true}else if(pt>=97&&pt<=101){L.par=pt-96;L.cleanOk=false}else{const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}}return L}
  // fallback: tiny classic lot
  const p2=paramsFor(3,r,null);p2.feats=new Set();
  for(;;){const L=tryBuild(p2,r);if(!L)continue;L.ring=RING;const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);const v=solve(L,initState(L),{budget:15000,prio:(S,id)=>ri_[id]});if(v.sol){L.sol=v.sol;L.n=n;L.daily=daily||null;L.p={intro:null};if(n>0&&!daily){const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}return L}}
 }
-if(typeof module!=='undefined')module.exports={canPark,bayFor,bayOpen,isHidden,famOf,CHAPTERS,chapterOf,isFinale,styleOf,shapeFor,SHAPES,LOT_STYLES,parOf,flavorOf,FLAVORS,ringFor,rhythmTarget,isHardLvl,PAR_TABLE,comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
+if(typeof module!=='undefined')module.exports={goldFor,GOLD_FROM,canPark,bayFor,bayOpen,isHidden,famOf,CHAPTERS,chapterOf,isFinale,styleOf,shapeFor,SHAPES,LOT_STYLES,parOf,flavorOf,FLAVORS,ringFor,rhythmTarget,isHardLvl,PAR_TABLE,comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
 
 </script>
 <script>
@@ -1988,7 +2002,9 @@ function beginPlay(){
  else if(L.boss&&mode.type==='level'&&!save.seen['boss'+mode.n]){if(isFinale(mode.n)){const C_=CHAPTERS[chapterOf(mode.n)];showIntro('Finale: '+C_.finale,C_.ftext+' The biggest lot of the '+C_.name+' chapter.','boss','Level '+mode.n)}else{const B=mode.n%25===0?DISTRICT_BOSS:BOSS_INFO;showIntro(B.title,B.text,'boss','Level '+mode.n)}}
  else if(L.chal&&mode.type==='level'&&!save.seen['ch'+mode.n])showIntro('Challenge: '+CHALLENGES[L.chal].title,CHALLENGES[L.chal].text+' Clear it for 2 bonus power-ups and a medal.','chal'+L.chal,'Level '+mode.n);
  else if(mode.type==='level'&&mode.n>1&&(mode.n-1)%25===0&&!save.seen['d'+districtOf(mode.n)]){const d_=districtOf(mode.n),I_=SC[DISTRICTS[d_%DISTRICTS.length].theme];showIntro('Welcome to '+districtName(d_),'District '+(d_+1)+' has its own look, music, animals and weather. Spot the '+I_.lm.toLowerCase()+'! Beat the district boss at level '+((d_+1)*25)+' to earn its postcard.','scene:'+d_,'New district','d'+d_)}
- else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also stay at or under par. Par is the most stops you should have in use at once, shown at the top. Tip: glowing cars can fill right away. Fill cars in a row for a chain bonus. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
+ else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also stay at or under par. Par is the most stops you should have in use at once, shown at the top. Tip: glowing cars can fill right away. Build combos for coin bonuses. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
+ else if(mode.type==='level'&&mode.n>=TURBO_FROM&&!save.seen.turbo)showIntro('Combos and turbo cars','Send a full car off with every tap to build a combo. A tap that sends nothing ends it. Every '+TURBO_RUN+' in a row turns a stuck car into a turbo car with a lightning bolt. Tap a turbo car and it zooms out right over traffic. One tap that sends off two cars at once counts double.','turbo','New','turbo');
+ else if(mode.type==='level'&&L.gold&&!save.seen.gold)showIntro('Gold riders','Some riders carry a gold coin. The number is how many more cars you can send before they lose their tip. Get them into a car in time for +'+GOLD_TIP+' coins each, and a bonus if you get them all. Missing one never costs stars.','gold','New','gold');
  else if(L.flavor&&mode.type==='level'&&!save.seen['fl_'+L.flavor.k])showIntro(L.flavor.name,L.flavor.text+' Each level has its own twist like this.',FLV_ICON[L.flavor.k]||(L.feats[0]||'packs'),'New lot type','fl_'+L.flavor.k);
  else if(L.flavor&&mode.type==='level')setTimeout(()=>{if(L&&L.flavor&&!anyOverlay())toast(L.flavor.name+': '+L.flavor.text)},500);
  hotStartToast();
@@ -2003,10 +2019,10 @@ function resetView(){
 function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
  $('lvlName').innerHTML=levelLabel()+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
- const bits=[left+' riders waiting'];if(parMode()&&(S.chain||0)>=2)bits.unshift('Chain '+S.chain);if(parMode())bits.unshift(parOk()?'Par '+L.par+' stop'+(L.par>1?'s':''):'Over par ('+S.peak+' of '+L.par+')');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
+ const bits=[left+' riders waiting'];if(parMode())bits.unshift(parOk()?'Par '+L.par+' stop'+(L.par>1?'s':''):'Over par ('+S.peak+' of '+L.par+')');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
  {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}if(mode.type==='level'&&hotNew&&save.hot.n>0)bits.unshift('\u{1F525} '+save.hot.n+' in a row');
  if(rushOn)bits.unshift('\u23F1 '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'));if(L.fog)bits.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!bits.includes(wl))bits.push(wl)}if(L.feats.includes('frozen')&&!bits.includes('Snow'))bits.push('Snow');
- $('lvlSub').textContent=bits.join(' · ');updateBonusChip();
+ $('lvlSub').textContent=bits.join(' · ');updateBonusChip();updateComboChip();
  const u=$('bUndo');u.disabled=!hist.length||L.chal==='noundo';$('bRedo').hidden=!redo.length;$('bUndo').parentElement.classList.toggle('tight',!!redo.length);$('bHint').disabled=L.chal==='noundo';updateHintBtn();$('bBoost').disabled=L.chal==='nopower';
 }
 
@@ -2121,6 +2137,7 @@ function parkWhy(id){const c=L.cars[id],free=[];for(let k=0;k<S.bays.length;k++)
 function tapCar(id){
  const c=L.cars[id],occ=occOf(L,S),w=why(L,S,occ,c),t=now();
  if(!c||w.k==='gone'||ended)return;
+ if(S.tb&&S.tb[id]&&w.k!=='ok'&&w.k!=='lifted'){turboTap(id);return}
  if(w.k==='frozen'){toast('Frozen solid. '+(c.frozen-S.dep)+' more car'+(c.frozen-S.dep>1?'s':'')+' must leave first.');wiggle(id);sfx('bump');buzz(12);return}
  if(w.k==='sleep'){toast('Shh, this driver is asleep. Move a car parked right next to it to wake it up.');wiggle(id);for(const o of L.nb[id])if(!S.gone[o])flash[o]=t+0.9;sfx('bump');buzz(12);return}
  if(w.k==='lifted'){toast('This car is under a lift. Move the car on top first.');wiggle(id);flash[c.liftTop]=t+0.9;sfx('bump');buzz(12);return}
@@ -2135,7 +2152,7 @@ function tapCar(id){
   sfx('bump');buzz(15);return}
  if(!canPark(L,S,id)){toast(parkWhy(id));shakeBays=t+0.4;shake(3,0.2);sfx('bump');buzz(15);return}
  hist.push(cloneS(S));if(hist.length>200)hist.shift();redo=[];
- const ch0=S.chain||0;const ev=[];grabCoins(w.tr);applyTap(L,S,id,ev,w.tr);reveal(L,S);playEvents(ev);if(parMode())chainCheck(ch0);sfx('tap');buzz(8);hintCar=-1;updateHUD();checkEnd();saveResume();
+ const ev=[];grabCoins(w.tr);applyTap(L,S,id,ev,w.tr);reveal(L,S);playEvents(ev);afterTap(ev,id);sfx('tap');buzz(8);hintCar=-1;updateHUD();checkEnd();saveResume();
  if(parMode()&&!ended){if(!wasteSaid&&L.cleanOk&&S.waste>0){wasteSaid=true;toast('A seat went to waste. Perfect boarding is off for this try, so 1 star is the most now.');}
   else if(!overParSaid&&!parOk()){overParSaid=true;toast('Over par: '+S.peak+' stops in use. 3 stars need '+L.par+' or fewer at once.')}}
  if(tut&&(tut.step===0||tut.step===2))tutNext();
@@ -2181,15 +2198,15 @@ function onLeave(v){
  const t=v.leaveAt;combo=(t-lastLeave<2.4)?combo+1:1;lastLeave=t;statMax('combo',combo);if(mode.type==='endless')endlessCar();
  const[x,y]=bayCenter(v.bay),c=COL[ccol(L.cars[v.car])];
  burst(x,y,c.c,30+combo*8);ring(x,y,c.c,bayW*0.9);sparks(x,y,8);sfx('full');setTimeout(()=>sfx('honk'),120);
- if(combo<2){const PW_=['Vroom!','Zoom!','Beep beep!','Off we go!','Full!','Toot toot!'];floaters.push({x,y:y-bayH*0.55,t0:now(),txt:PW_[(Math.random()*PW_.length)|0],col:c.c,pow:true,dur:0.9})}
- if(combo>=2){const W=['','','Nice!','Great!','Awesome!','Amazing!','Unstoppable!'];floaters.push({x,y:y-bayH*0.3,t0:now(),txt:(W[Math.min(6,combo)])+' \u00d7'+combo,col:c.c,big:Math.min(1.6,1+combo*0.12)});sfx('combo',combo);shake(Math.min(9,1.5+combo*1.2),0.25);if(combo>=3){flashT=now();flashCol='255,255,255'}buzz([15,40,15,40,25].slice(0,Math.min(5,combo+1)))}else{shake(1.5,0.12);buzz(20)}
+ if(combo<2||turboOn()){const PW_=['Vroom!','Zoom!','Beep beep!','Off we go!','Full!','Toot toot!'];floaters.push({x,y:y-bayH*0.55,t0:now(),txt:PW_[(Math.random()*PW_.length)|0],col:c.c,pow:true,dur:0.9})}
+ if(combo>=2&&!turboOn()){const W=['','','Nice!','Great!','Awesome!','Amazing!','Unstoppable!'];floaters.push({x,y:y-bayH*0.3,t0:now(),txt:(W[Math.min(6,combo)])+' \u00d7'+combo,col:c.c,big:Math.min(1.6,1+combo*0.12)});sfx('combo',combo);shake(Math.min(9,1.5+combo*1.2),0.25);if(combo>=3){flashT=now();flashCol='255,255,255'}buzz([15,40,15,40,25].slice(0,Math.min(5,combo+1)))}else{shake(1.5,0.12);buzz(20)}
 }
 function burst(x,y,col,n){if(!fxOn('spark'))return;
  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)n=Math.floor(n/4);
  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:0.8+Math.random()*0.6,age:0,col:Math.random()<0.35?'#ffffff':(Math.random()<0.2?'#f5c445':col),s:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-0.5)*12})}
 }
 function animsDone(){let m=qClock;for(const v of visits){if(v.arriveAt>m)m=v.arriveAt;if(v.leaveAt!==Infinity&&v.leaveAt+0.5>m)m=v.leaveAt+0.5}for(const k in anims){const a=anims[k];if(a.driveEnd&&a.driveEnd>m)m=a.driveEnd}return m}
-let lastStars=0,lastPerkCoins=0;
+let lastStars=0,lastPerkCoins=0,lastGold=0;
 // ---------- daily goals ----------
 const GOALS=[{k:'win',t:n=>'Clear '+n+' levels',n:[2,3,5]},{k:'three',t:n=>'Get 3 stars on '+n+' level'+(n>1?'s':''),n:[1,2,3]},{k:'nopwr',t:n=>'Win '+n+' level'+(n>1?'s':'')+' without power-ups',n:[1,2]},{k:'daily',t:()=>'Finish the daily puzzle',n:[1]},{k:'cars',t:n=>'Clear '+n+' cars in endless mode',n:[20,40,60]},{k:'riders',t:n=>'Seat '+n+' riders',n:[100,200,300]},{k:'pwr',t:n=>'Use '+n+' power-ups',n:[2,3]}];
 function goalsToday(){const k=todayKey();if(!save.goals||save.goals.date!==k){const r=mulberry32(hashStr('goals:'+k));const pool=shuffle(r,GOALS.slice()).slice(0,3);save.goals={date:k,bonus:false,list:pool.map(G=>({k:G.k,need:G.n[Math.floor(r()*G.n.length)],have:0,claimed:false}))};persist()}return save.goals}
@@ -2216,6 +2233,50 @@ const FREE_UNDOS=3,UNDO_COST=3;let lastChain=0,lastFlaw=false;let timeBuys=0,ove
 const parMode=()=>mode.type==='level'&&L&&L.par>0;
 const perfectOk=()=>!L.cleanOk||!(S.waste>0);
 const parOk=()=>!(L.par>0)||(S.peak||0)<=L.par;
+// ---------- combo and turbo cars: send a full car off on every tap in a row; 4 in a row turns a stuck car into a turbo car ----------
+const TURBO_FROM=5,TURBO_RUN=4,TURBO_MAX=2,COMBO_PAY=5;
+function turboOn(){return(mode.type==='level'&&mode.n>=TURBO_FROM)||mode.type==='daily'}
+function turboTap(id){const c=L.cars[id];if(!canPark(L,S,id)){toast(parkWhy(id));shakeBays=now()+0.4;shake(3,0.2);sfx('bump');buzz(15);return}
+ hist.push(cloneS(S));if(hist.length>200)hist.shift();redo=[];
+ const ec=effCar(L,S,c);let x=ec.x,y=ec.y;const path=[];for(;;){x+=DX[ec.d];y+=DY[ec.d];if(x<0||y<0||x>=L.w||y>=L.h)break;path.push([x,y])}
+ const ev=[];delete S.tb[id];applyTap(L,S,id,ev,{ok:true,path,d:ec.d});reveal(L,S);playEvents(ev);if(anims[id])anims[id].ghost=true;
+ const m=L.cells[id][Math.floor(c.len/2)],X=gx(m[0]),Y=gy(m[1]);ring(X,Y,'#ffd23f',cell*2.2);sparks(X,Y,18,'#ffe28a');burst(X,Y,'#ffd23f',24);sfx('combo',6);buzz([20,30,20]);shake(4,0.2);
+ floaters.push({x:X,y:Y-cell*0.6,t0:now(),txt:'TURBO!',col:'#f5b82e',big:1.4,dur:1.1});
+ afterTap(ev,id);sfx('tap');hintCar=-1;updateHUD();checkEnd();saveResume()}
+function updateComboChip(){const el=$('comboChip');if(!el)return;const on=turboOn()&&S&&!ended,g=goldN();if(!on&&!g){el.hidden=true;return}
+ let h='';if(on){const tc=S.tc|0;h+='<span>\u26A1 Combo '+(S.cb>=2?'×'+S.cb:'')+'</span><span>';for(let i=0;i<TURBO_RUN;i++)h+='<i class="pip'+(i<tc?' on':'')+'"></i>';h+='</span>'}
+ if(g)h+='<span class="gd">\u{1FA99} Gold '+goldGot()+'/'+g+'</span>';
+ const key=h;if(el.dataset.k!==key){if(el.dataset.k&&!el.hidden){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.dataset.k=key;el.innerHTML=h}
+ const bc=$('bonusChip'),hd=$('hud');const r=bc&&!bc.hidden?bc.getBoundingClientRect():hd?hd.getBoundingClientRect():null;el.style.top=((r?r.bottom:64)+6)+'px';el.hidden=false}
+function sentOf(ev){let k=0;for(const e of ev)if(e.t==='leave'&&!e.early)k++;return k}
+function afterTap(ev,id){goldCheck(ev);if(!turboOn())return;const k=sentOf(ev),ch0=S.cb|0;
+ if(!k){if(ch0>=2){const[x,y]=bayCenter(Math.max(0,S.bays.length>>1));floaters.push({x,y:y-bayH*0.9,t0:animsDone(),txt:'Combo ended',col:'#8a93a8',small:true,dur:0.9})}S.cb=0;S.tc=0;return}
+ S.cb=ch0+k;S.tc=(S.tc|0)+k;const cb=S.cb;let made=0;
+ while(S.tc>=TURBO_RUN){S.tc-=TURBO_RUN;const t_=pickTurbo();if(t_>=0){S.tb[t_]=1;made++}}
+ if(parMode())for(let m=ch0+1;m<=cb;m++)if(m%5===0)S.cpay=(S.cpay||0)+COMBO_PAY;
+ const at=animsDone()-0.25;fx.push({at,fn:()=>{const[x,y]=bayCenter(Math.max(0,S.bays.length>>1));
+  if(k>=2){floaters.push({x,y:y-bayH*1.3,t0:now(),txt:(k>=3?'Triple!':'Double!')+' ×'+cb,col:'#ff7a2f',big:1.6,dur:1.4});shake(6,0.3);flashT=now();flashCol='255,235,180';for(let i=0;i<k;i++){const[bx,by]=bayCenter(Math.floor(Math.random()*S.bays.length));burst(bx,by,'#ffd23f',26)}}
+  else if(cb>=2){const W=['','','Nice','Great','Awesome','Amazing','Super','Unstoppable'];floaters.push({x,y:y-bayH*1.1,t0:now(),txt:W[Math.min(7,cb)]+'! Combo ×'+cb,col:'#f5b82e',big:Math.min(1.6,1+cb*0.08),dur:1.1})}
+  if(cb>=2)sfx('combo',Math.min(8,cb+1));if(parMode()&&Math.floor(cb/5)>Math.floor(ch0/5))floaters.push({x,y:y-bayH*0.6,t0:now()+0.3,txt:'+'+COMBO_PAY+' coins',col:'#f5b82e',dur:1.2});
+  if(made)turboPop()}})}
+function pickTurbo(){let n=0;for(const k in S.tb)if(!S.gone[k])n++;if(n>=TURBO_MAX)return-1;
+ const occ=occOf(L,S),want={};const Wn=Math.min(L.ring||8,S.q.length-S.qi);for(let j=S.qi;j<S.qi+Wn;j++)want[S.q[j]]=(want[S.q[j]]||0)+1;
+ let best=-1,bs=-1;for(const c of L.cars){if(S.gone[c.id]||S.tb[c.id])continue;const w=why(L,S,occ,c).k;if(w==='ok'||w==='lifted'||w==='gone')continue;const sc=(want[colorOf(L,S,c.id)]||0)*10+(c.cap||0);if(sc>bs){bs=sc;best=c.id}}return best}
+function turboPop(){let fx_=null;for(const k in S.tb){const id=+k;if(S.gone[id])continue;const c=L.cars[id],m=L.cells[id][Math.floor(c.len/2)],X=gx(m[0]),Y=gy(m[1]);ring(X,Y,'#ffd23f',cell*1.8);sparks(X,Y,14,'#ffe28a');flash[id]=now()+0.5;fx_=[X,Y]}
+ if(fx_)floaters.push({x:Math.min(cw-cell*2.5,Math.max(cell*2.5,fx_[0])),y:fx_[1]-cell*0.9,t0:now()+0.3,txt:'Turbo car!',col:'#ffd23f',big:1.2,dur:1.4});sfx('star',3);buzz([15,25,15])}
+function drawTurboMark(c,pts,t){if(!S.tb||!S.tb[c.id]||S.gone[c.id])return;const m=pts[Math.floor(pts.length/2)]||pts[0];let X=(pts[0][0]+pts[pts.length-1][0])/2,Y=(pts[0][1]+pts[pts.length-1][1])/2;
+ late(()=>{cx.save();let r=Math.max(9,cell*0.26);if(V3.on){const P=V3.toScreen(X,Y),Q=V3.toScreen(X+cell,Y),k=Math.max(0.4,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell),od=Math.min(2,window.devicePixelRatio||1);cx.setTransform(od,0,0,od,0,0);r=Math.max(9,cell*k*0.26);X=P[0];Y=P[1]-cell*k*0.55}
+  const pul=1+0.12*Math.sin(t*7);cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.arc(X,Y,r*1.7*pul,0,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(X,Y,r*pul,0,7);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2.5;cx.stroke();
+  boltPath(X,Y,r*0.95);cx.fillStyle='#ffffff';cx.fill();cx.strokeStyle='#8a5a00';cx.lineWidth=Math.max(1.5,r*0.12);cx.stroke();cx.restore()})}
+function boltPath(x,y,r){cx.beginPath();cx.moveTo(x+r*0.15,y-r*0.85);cx.lineTo(x-r*0.45,y+r*0.1);cx.lineTo(x-r*0.02,y+r*0.1);cx.lineTo(x-r*0.18,y+r*0.85);cx.lineTo(x+r*0.45,y-r*0.12);cx.lineTo(x+r*0.02,y-r*0.12);cx.closePath()}
+// ---------- gold riders: pick them up before their count runs out for a tip ----------
+const GOLD_TIP=5;
+function goldLeft(rid){return L.gold&&L.gold[rid]!=null?L.gold[rid]-S.dep:null}
+function goldCheck(ev){if(!L.gold)return;S.gg=S.gg||{};S.gm=S.gm||{};
+ for(const e of ev)if(e.t==='board'){const q=S.qid[e.q];if(q!=null&&L.gold[q]!=null&&!S.gg[q]&&!S.gm[q]&&S.dep<=L.gold[q]){S.gg[q]=1;const b=e.b;fx.push({at:animsDone()-0.2,fn:()=>{const[x,y]=bayCenter(Math.min(b,S.bays.length-1));for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-0.5)*260,vy:-180-Math.random()*220,life:1,age:0,col:'#ffd23f',s:5,r:0,vr:6});floaters.push({x,y:y-bayH*0.8,t0:now(),txt:'Gold rider! +'+GOLD_TIP,col:'#f5b82e',big:1.25,dur:1.3});sfx('star',4);buzz([10,20,10])}})}}
+ for(const k in L.gold){if(!S.gg[k]&&!S.gm[k]&&S.dep>=L.gold[k]){let on=false;for(let j=S.qi;j<S.q.length;j++)if(S.qid[j]==k){on=true;break}if(on)S.gm[k]=1}}}
+function goldGot(){return S&&S.gg?Object.keys(S.gg).length:0}
+function goldN(){return L&&L.gold?Object.keys(L.gold).length:0}
 // chains: cars in a row that leave full while you stay at or under par; every 5 pays coins on a win
 const chainPay=k=>k>=15?15:k>=10?10:5;
 function chainCheck(ch0){const c=S.chain||0;if(c>ch0){for(let k=ch0+1;k<=c;k++)if(k%5===0){S.cpay=(S.cpay||0)+chainPay(k);const at=animsDone();fx.push({at,fn:()=>{const[x,y]=bayCenter(Math.max(0,S.bays.length>>1));floaters.push({x,y:y-bayH*0.9,t0:now(),txt:'Chain ×'+k+'! +'+chainPay(k)+' coins',col:'#f5b82e',big:1.35,dur:1.6});sfx('combo',Math.min(8,k/5+2));buzz([15,30,15])}})}}
@@ -2234,13 +2295,14 @@ function recordWin(){bumpStreak();hotWin();townWinCard.prev=mode.type==='level'?
  if(L.chal&&mode.type==='level'){save.medals=save.medals||{};save.medals[mode.n]=1}
  lastBonus=null;if(bonus&&mode.type==='level'){save.bonus=save.bonus||{};const ok=bonusWon(),fresh=ok&&!save.bonus[mode.n];if(ok)save.bonus[mode.n]=1;if(fresh){save.coins+=BONUS_PAY;lastCoins+=BONUS_PAY}lastBonus={ok,fresh,txt:bonusText(bonus)}}
  lastChain=0;lastFlaw=false;if(parMode()){if(prev<3&&S.cpay){lastChain=S.cpay;save.coins+=S.cpay;lastCoins+=S.cpay}if(stars===3&&!undos&&!hints&&!pwUsedLevel&&!timeBuys){save.flaw=save.flaw||{};lastFlaw=!save.flaw[mode.n];save.flaw[mode.n]=1}}
+ lastGold=0;if(goldGot()&&(mode.type==='level'||mode.type==='daily')){lastGold=goldGot()*GOLD_TIP+(goldGot()===goldN()&&goldN()>1?GOLD_TIP:0);save.coins+=lastGold;lastCoins+=lastGold}
  lastPerkCoins=0;if(S.pkc&&mode.type==='level'){lastPerkCoins=S.pkc;save.coins+=S.pkc;lastCoins+=S.pkc}
  stat('wins');if(stars===3)stat('three');if(!pwUsedLevel&&!undos)stat('clean');if(L.boss&&mode.type==='level')stat('bosses');if(L.chal&&mode.type==='level')stat('chals');if(mode.type==='daily')stat('dailies');
  goalBump('win');if(stars===3)goalBump('three');if(!pwUsedLevel)goalBump('nopwr');if(mode.type==='daily')goalBump('daily');goalBump('riders',S.qi);
  persist();
 }
 function checkEnd(){
- const st=status(L,S);if(st==='play'){maybePerk();return}ended=true;const tok=++endToken;
+ const st=status(L,S);if(st==='play')return;ended=true;const tok=++endToken;
  if(st==='win'&&mode.type==='endless'){const at=animsDone()+0.15;fx.push({at,fn:()=>{if(tok!==endToken)return;shake(6,0.3);sfx('win');stamp={t0:now(),txt:'WAVE '+mode.wave+' CLEARED!'};for(let i=0;i<5;i++)setTimeout(()=>{const x=lotX+Math.random()*L.w*cell,y=lotY+Math.random()*L.h*cell*0.8;burst(x,y,COL[i].c,30);ring(x,y,COL[i].c,cell*2)},i*140)}});fx.push({at:at+1.8,fn:()=>{if(tok!==endToken)return;nextWave()}});return}
  if(st==='win')recordWin();
  const at=animsDone()+(st==='win'?0.15:0.35);
@@ -2296,7 +2358,7 @@ function showWin(){
  if(lastCoins)bits.push('+'+lastCoins+' coins');
  $('wText').textContent=bits.join(' · ');
  {const st=$('wStarWhy');if(st){if(parMode()){const pb=perfectOk(),po=parOk();st.innerHTML='<span class="'+(pb?'ok':'no')+'">'+(pb?'✔':'✖')+' Perfect boarding'+(L.cleanOk?'':' (free on this lot)')+'</span><span class="'+(pb&&po?'ok':'no')+'">'+(pb&&po?'✔':'✖')+' Par '+L.par+' stop'+(L.par>1?'s':'')+' (you used '+(S.peak||0)+')</span>'+(timeBuys?'<span class="no">✖ Extra time bought</span>':'');st.hidden=false}else st.hidden=true}}
- {const st=$('wStarWhy');if(st&&parMode()&&(lastChain||lastFlaw)){st.innerHTML+=(lastChain?'<span class="ok">\u26d3 Chain bonus +'+lastChain+' coins</span>':'')+(lastFlaw?'<span class="ok">\u{1F48E} Flawless! No undo, hint or power-up</span>':'')}}
+ {const st=$('wStarWhy');if(st&&lastGold)st.innerHTML+='<span class="ok">\u{1FA99} Gold riders '+goldGot()+' of '+goldN()+' +'+lastGold+' coins</span>';if(st&&parMode()&&(lastChain||lastFlaw)){st.innerHTML+=(lastChain?'<span class="ok">\u26a1 Combo bonus +'+lastChain+' coins</span>':'')+(lastFlaw?'<span class="ok">\u{1F48E} Flawless! No undo, hint or power-up</span>':'')}}
  {const st=$('wStarWhy');if(st&&lastBonus){st.innerHTML+='<span class="'+(lastBonus.ok?'ok':'no')+'">'+(lastBonus.ok?'\u{1F3AF} Goal: ':'\u2716 Goal missed: ')+lastBonus.txt+(lastBonus.fresh?' +'+BONUS_PAY+' coins':lastBonus.ok?'':'. Replay to try again')+'</span>';st.hidden=false}}
  {const st=$('wStarWhy');if(st&&mode.type==='level'){let h='';if(lastPerkCoins)h+='<span class="ok">\u{1FA99} Banked perk coins +'+lastPerkCoins+'</span>';if(townWinCard.prev===0&&save.hot.n>0)h+='<span class="hot">\u{1F525} Hot streak '+save.hot.n+'. '+hotNextText(save.hot.n)+'</span>';if(h){st.innerHTML+=h;st.hidden=false}}}
  townWinCard();
@@ -2552,7 +2614,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612051920';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612052104';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -3101,7 +3163,9 @@ function frameInner(){
   const md=a&&(a.type==='bump'||a.type==='wiggle')?'worry':(c.frozen>S.dep&&!S.thaw)||(c.sleep&&!S.thaw&&!asleepOk(L,S,c))?'sleep':(hintOn&&hintCar===c.id)||(preview&&preview.id===c.id&&preview.ok)?'happy':(preview&&preview.id===c.id)?'worry':null;
   const bk=c.back&&!(S.flip&&S.flip[c.id]);if(bk)pts=pts.slice().reverse();
   if(di>=1&&!a&&rdy.has(c.id)&&!(hintOn&&hintCar===c.id)){cx.save();cx.lineCap='round';cx.lineJoin='round';const g=fxOn('glow')?0.45+0.3*Math.sin(t*4+c.id):0.6;strokePoly(pts,cell*0.98,'rgba(255,255,255,'+g.toFixed(3)+')');strokePoly(pts,cell*1.08,'rgba(255,225,90,'+(g*0.35).toFixed(3)+')');cx.restore()}
-  drawCar(c,pts,{glow:hintOn&&hintCar===c.id,flash:flash[c.id]>t&&(!fxOn('glow')||Math.sin(t*30)>0),dir:bk?[-DX[effD(c)],-DY[effD(c)]]:[DX[effD(c)],DY[effD(c)]],sq,alpha:al,mood:md,back:bk});
+  const tbo=S.tb&&S.tb[c.id];
+  drawCar(c,pts,{glow:(hintOn&&hintCar===c.id)||tbo,flash:flash[c.id]>t&&(!fxOn('glow')||Math.sin(t*30)>0),dir:bk?[-DX[effD(c)],-DY[effD(c)]]:[DX[effD(c)],DY[effD(c)]],sq,alpha:al,mood:md,back:bk});
+  if(tbo&&di>=1)drawTurboMark(c,pts,t);
  }
  if(trailP.length)drawTrails(t);
  for(const c of top){const a=anims[c.id];const dur=a.driveEnd-a.t0,el=t-a.t0,ant=Math.min(0.11,dur*0.35);let s,sq;
@@ -3286,6 +3350,7 @@ function drawLateSign(){if(!(L.lateFrom>=0)||S.dep>=L.lateAt||ended)return;let n
 function riderBadge(x,y,s,q){const rid=S.qid[q];if(rid==null)return;let kind=null,txt='',bg='';
  const fg=L.famG?L.famG[rid]:-1;
  if(fg>=0){const tour=L.tourG&&L.tourG.includes(fg);kind=tour?'tour':'fam';txt=String(L.famN[fg]);bg=tour?'#f08a24':'#e0508a'}
+ else if(L.gold&&L.gold[rid]!=null&&!(S.gm&&S.gm[rid])){const left=L.gold[rid]-S.dep;kind='gold';txt=String(Math.max(0,left));bg='#f5b82e'}
  else if(L.imp&&L.imp[rid]!=null){const left=L.imp[rid]-S.dep+1;kind='imp';txt=String(Math.max(0,left));bg=left<=1?'#e8484b':'#6b5bd6'}
  else if(L.cham&&L.cham[rid]){kind='cham'}
  if(!kind)return;
@@ -3294,6 +3359,7 @@ function riderBadge(x,y,s,q){const rid=S.qid[q];if(rid==null)return;let kind=nul
   else{cx.font='900 '+(r*1.25)+'px Nunito, system-ui, sans-serif';const w=Math.max(r*2,cx.measureText(txt).width+r*1.1);cx.fillStyle=bg;rr(bx-w/2,by-r,w,r*2,r);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();
    if(kind==='tour'){cx.fillStyle='#5b4520';cx.fillRect(bx-w/2-r*0.5,by-r*1.6,Math.max(1.5,r*0.18),r*2.4);cx.fillStyle='#f08a24';cx.beginPath();cx.moveTo(bx-w/2-r*0.4,by-r*1.6);cx.lineTo(bx-w/2+r*0.5,by-r*1.3);cx.lineTo(bx-w/2-r*0.4,by-r*1.0);cx.fill()}
    if(kind==='fam'){cx.fillStyle='#e0508a';const hx=bx-w/2-r*0.35,hy=by-r*0.9,hs=r*0.55;cx.beginPath();cx.moveTo(hx,hy+hs*0.9);cx.bezierCurveTo(hx-hs*1.4,hy,hx-hs*0.6,hy-hs*1.1,hx,hy-hs*0.3);cx.bezierCurveTo(hx+hs*0.6,hy-hs*1.1,hx+hs*1.4,hy,hx,hy+hs*0.9);cx.fill()}
+   if(kind==='gold'){cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(bx-w/2-r*0.25,by-r*0.85,r*0.55,0,7);cx.fill();cx.strokeStyle='#b07a00';cx.lineWidth=Math.max(1.2,r*0.15);cx.stroke();cx.fillStyle='#b07a00';cx.font='900 '+(r*0.7)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('$',bx-w/2-r*0.25,by-r*0.8);cx.font='900 '+(r*1.25)+'px Nunito, system-ui, sans-serif'}
    if(kind==='imp'){cx.strokeStyle=bg;cx.lineWidth=Math.max(1.5,r*0.2);cx.beginPath();cx.arc(bx-w/2-r*0.2,by-r*0.9,r*0.45,0,7);cx.fillStyle='#fff';cx.fill();cx.stroke()}
    cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,bx,by+1)}
   cx.restore()})}
@@ -3323,6 +3389,8 @@ function drawIntroIcon(k){
  const S0=S;S={dep:0,gone:[0],rev:[1]};try{
  if(k==='bus')drawCar(Object.assign({},fake,{len:3,color:2}),[[52,96],[140,96]],{th:46,col:COL[2],dir:[1,0]});
  else if(k==='cones'){drawCone(70,96,80);drawCone(124,96,80)}
+ else if(k==='turbo'){drawCar(Object.assign({},fake,{color:3}),[[56,110],[136,110]],{th:46,col:COL[3],dir:[1,0],glow:true});g.fillStyle='#ffd23f';g.beginPath();g.arc(96,62,30,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();boltPath(96,62,26);g.fillStyle='#fff';g.fill();g.strokeStyle='#8a5a00';g.lineWidth=3;g.stroke()}
+ else if(k==='gold'){drawPerson(86,120,110,4,0,false,3);g.fillStyle='#ffd23f';g.beginPath();g.arc(132,58,26,0,7);g.fill();g.strokeStyle='#b07a00';g.lineWidth=4;g.stroke();g.fillStyle='#b07a00';g.font='900 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('$',132,60)}
  else if(k==='frozen'){drawCar(Object.assign({},fake,{frozen:2}),[[64,96],[128,96]],{th:46,col:COL[1],dir:[1,0]})}
  else if(k==='fog'){L_fog_icon(g)}
  else if(k==='arrows'){drawArrow(96,96,110,1)}
@@ -3523,7 +3591,7 @@ function doPwr(k,arg){
  }
  if(k==='tow'||k==='sweep')for(let i=ev.length-1;i>=0;i--)if(ev[i].t==='home')ev.splice(i,1);
  hist.push(before);save.inv[k]--;persist();
- reveal(L,S);if(ev.length)playEvents(ev);if(k==='ghost'&&anims[arg])anims[arg].ghost=true;pwFx(k,fxAt&&fxAt[0],fxAt&&fxAt[1]);updateHUD();
+ reveal(L,S);if(ev.length)playEvents(ev);goldCheck(ev);if(k==='ghost'&&anims[arg])anims[arg].ghost=true;pwFx(k,fxAt&&fxAt[0],fxAt&&fxAt[1]);updateHUD();
  if(ended){ended=false;endToken++;hideOv('ovLose')}checkEnd();
 }
 // ---------- hot streak: new levels won in a row give free help at the start ----------
@@ -3554,7 +3622,7 @@ const PERKS=[
  {k:'time',n:'More time',d:'Adds 30 seconds to the clock right now.',ok:()=>rushOn,only:()=>rushOn},
  {k:'coins',n:'Bank coins',d:'',ok:()=>true},
 ];
-function perkOn(){return mode.type==='level'&&mode.n>=PERK_FROM&&L&&L.chal!=='nopower'}
+function perkOn(){return false}// the mid-level perk popup is retired: it broke up play
 let perkOffer=null;
 function perkChoices(due){const r=mulberry32((mode.n*7919+due*104729)>>>0),pool=PERKS.filter(p=>!p.ok||p.ok()),out=[];
  const must=pool.find(p=>p.only&&p.only());if(must)out.push(must);
@@ -3932,7 +4000,7 @@ function deserS(j){return JSON.parse(j,(k,v)=>v&&v.__u8?Uint8Array.from(v.__u8):
 function saveResume(){try{if(!L||ended||mode.type==='endless'||!S||S.dep===0){if(save.resume){save.resume=null;persist()}return}save.resume={mode:JSON.parse(JSON.stringify(mode)),S:serS(S),undos,hints,sig:lotSig()};persist()}catch(e){}}
 function tryResume(){const r=save.resume;if(!r||!r.mode)return false;try{const m=r.mode;if(m.type==='level')startLevel(m.n);else if(m.type==='daily')startDaily(m.date);else if(m.type==='pack')startPack(m.pk,m.i);else return false;
   if(r.sig!==lotSig()){save.resume=null;persist();return true}
-  S=deserS(r.S);if(!S.brk)S.brk={};if(!S.wGone)S.wGone={};undos=r.undos||0;hints=r.hints||0;hist=[];resetView();reveal(L,S);updateHUD();hideAll();toast('Welcome back! Picking up where you left off.');return true}catch(e){save.resume=null;return false}}
+  S=deserS(r.S);if(!S.brk)S.brk={};if(!S.tb)S.tb={};if(!S.gg)S.gg={};if(!S.gm)S.gm={};if(!S.wGone)S.wGone={};undos=r.undos||0;hints=r.hints||0;hist=[];resetView();reveal(L,S);updateHUD();hideAll();toast('Welcome back! Picking up where you left off.');return true}catch(e){save.resume=null;return false}}
 window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
 
 // ---- boarding circle: riders walk around it, and any of them can hop into a matching car ----
