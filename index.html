@@ -756,11 +756,34 @@ const RHYTHM=[0.10,0.70,0.65,0.50,0.45,0.40,0.30,0.25,0.60,0.15];
 const isHardLvl=n=>n>=19&&n%10===9&&!FEATURES.some(f=>f.at===n);
 function rhythmTarget(n){if(n<11)return null;const ch=Math.floor((n-1)/100);let t=RHYTHM[n%10]*(1-0.04*ch);
  if(n%10===1&&n>11)t=Math.max(t,0.6);if(FEATURES.some(f=>f.at===n))t=Math.max(t,0.55);return Math.max(0.04,t)}
+// ---- lot shapes and styles: planters cut the lot into new shapes, and the floor look changes level to level ----
+const SHAPES=['notch','island','lshape','ushape','twonotch','plus','round','divider','tee','pillars'];
+const LOT_STYLES=['asphalt','concrete','tiles','stalls','brick','painted','dots','pavers'];
+const hashN=(n,s)=>{let h=Math.imul(n+0x9e3779b9,2654435761)^Math.imul(s+1,0x85ebca6b);h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return h>>>0};
+function styleOf(n){if(!n)return'asphalt';let k=hashN(n,77)%LOT_STYLES.length;if(n>1&&k===hashN(n-1,77)%LOT_STYLES.length)k=(k+1)%LOT_STYLES.length;return LOT_STYLES[k]}
+function shapeFor(n){if(n<8)return null;const roll=hashN(n,13)%100;if(roll<10)return null;let k=hashN(n,31)%SHAPES.length;const prev=n>8?SHAPES[hashN(n-1,31)%SHAPES.length]:'';if(SHAPES[k]===prev)k=(k+1)%SHAPES.length;return SHAPES[k]}
+function shapeMask(k,w,h,r){
+ const m=new Uint8Array(w*h),set=(x,y)=>{if(x>=0&&y>=0&&x<w&&y<h)m[y*w+x]=1},box=(x0,y0,bw,bh)=>{for(let y=y0;y<y0+bh;y++)for(let x=x0;x<x0+bw;x++)set(x,y)};
+ const cw=w>=7?2:1,ch=h>=8?2:1,side=r()<0.5,top=r()<0.5;
+ switch(k){
+  case'notch':box(side?0:w-cw,top?0:h-ch,cw,ch);break;
+  case'twonotch':box(0,top?0:h-ch,cw,ch);box(w-cw,top?h-ch:0,cw,ch);break;
+  case'plus':box(0,0,cw,ch);box(w-cw,0,cw,ch);box(0,h-ch,cw,ch);box(w-cw,h-ch,cw,ch);break;
+  case'round':set(0,0);set(w-1,0);set(0,h-1);set(w-1,h-1);break;
+  case'island':{const bw=w>=7?2:1,bh=h>=8?2:1;box(((w-bw)/2)|0,((h-bh)/2)|0,bw,bh);break}
+  case'lshape':box(side?0:w-Math.ceil(w/3),top?0:h-Math.ceil(h/3),Math.ceil(w/3),Math.ceil(h/3));break;
+  case'ushape':box(((w-cw)/2)|0,top?0:h-ch-1,cw,ch+1);break;
+  case'tee':box(0,h-ch,Math.max(1,((w-2)/2)|0),ch);box(w-Math.max(1,((w-2)/2)|0),h-ch,Math.max(1,((w-2)/2)|0),ch);break;
+  case'divider':{if(h>=8){const y=(h/2)|0,gap=ri(r,1,w-2);for(let x=0;x<w;x++)if(x!==gap&&x!==gap-1)set(x,y)}else{const x=(w/2)|0,gap=ri(r,1,h-2);for(let y=0;y<h;y++)if(y!==gap&&y!==gap-1)set(x,y)}break}
+  case'pillars':{for(let y=2;y<h-1;y+=3)for(let x=2;x<w-1;x+=3)set(x,y);break}
+ }
+ let n=0;for(const v of m)n+=v;return n&&n<=w*h*0.26?m:null;
+}
 function paramsFor(n,r,daily){
  const boss=!daily&&(n%10===0||n%25===0),chal=daily?null:challengeOf(n);
  const intro=daily?null:(FEATURES.find(f=>f.at===n)||null);const combo=daily||boss?null:comboOf(n);
  const t=intro?Math.max(1,n-5):n;
- let w=Math.min(7,4+Math.floor(t/6)),h=Math.min(9,5+Math.floor(t/4));
+ let w=Math.min(7,4+Math.floor(t/6)),h=Math.min(9,5+Math.floor(t/4));if(!daily&&n>=8&&!intro){const j=hashN(n,5);w=Math.max(4,w-(j%3===0?1:0));h=Math.max(5,h-((j>>3)%3===0?2:(j>>3)%3===1?1:0))}
  if(t>=70){if(r()<0.5)w=8;if(r()<0.5)h=10}
  if(boss){w=Math.min(8,w+1);h=Math.min(10,h+1)}
  const colors=Math.min(NCOLORS,(t<3?2:3)+Math.floor(t/3)+(boss?1:0));
@@ -782,20 +805,20 @@ function paramsFor(n,r,daily){
  // most a "no thinking" player (taps any car matching the next rider) may win
  const maxGreedy=t<3?1:Math.max(boss?0.08:0.15,0.85-(t-3)*0.06);
  const P={n,w,h,colors,density,bays,mix,feats,boss,intro,sharp,maxGreedy,chal,combo,daily:!!daily};
- if(!daily){const tg=rhythmTarget(n);if(tg!=null){P.target=tg;P.maxGreedy=null}P.hard=isHardLvl(n);P.ring=ringFor(n);
+ if(!daily){P.shape=shapeFor(n);P.style=styleOf(n);const tg=rhythmTarget(n);if(tg!=null){P.target=tg;P.maxGreedy=null}P.hard=isHardLvl(n);P.ring=ringFor(n);
   const fl=flavorOf(n);if(fl)applyFlavor(P,fl,n,r)}
  return P;
 }
 function applyFlavor(P,fl,n,r){
  P.flavor={k:fl.k,name:fl.name,text:fl.text};
  switch(fl.k){
-  case'pocket':P.w=Math.max(4,P.w-2);P.h=Math.max(5,P.h-3);P.density=Math.min(0.86,P.density+0.08);break;
+  case'pocket':P.w=Math.max(5,P.w-2);P.h=Math.max(6,P.h-3);P.density=Math.min(0.86,P.density+0.08);P.shape=null;break;
   case'mega':P.w=8;P.h=10;P.density*=0.92;break;
-  case'street':P.w=4+(r()<0.5?1:0);P.h=10;break;
+  case'street':P.w=4+(r()<0.5?1:0);P.h=10;if(P.shape!=='pillars'&&P.shape!=='round')P.shape=null;break;
   case'plaza':P.w=8;P.h=Math.min(P.h,6);break;
   case'cross':P.dirs=[1,3];break;
   case'updown':P.dirs=[0,2];break;
-  case'depot':P.density=Math.min(P.density,0.68);P.feats.add('bus');if(n>=82)P.feats.add('bendy');P.lenW={1:0,2:0.7,3:3.2,4:1.4};break;
+  case'depot':P.density=Math.min(P.density,0.68);if(P.shape==='pillars'||P.shape==='divider')P.shape='round';P.feats.add('bus');if(n>=82)P.feats.add('bendy');P.lenW={1:0,2:0.7,3:3.2,4:1.4};break;
   case'taxis':P.feats.add('taxi');P.lenW={1:4};break;
   case'duo':P.colors=2;break;
   case'carnival':P.colors=8;break;
@@ -820,6 +843,7 @@ function tracePath(L,occ,c,dep,S){
   if(nx<0||ny<0||nx>=w||ny>=h)return{ok:true,path,d};
   const i=ny*w+nx;
   if(hop){hop=false;landed=true;x=nx;y=ny;continue} // in the air over this square
+  if(L.hole&&L.hole[i])return{ok:false,path,d,block:{k:'hole',i}};
   if(!noG&&L.dbr&&L.dbr[i]>=0&&dep<L.dbr[i])return{ok:false,path,d,block:{k:'bridge',i}};
   if(L.blane&&L.blane[i]&&c.len<3&&!c.ferry)return{ok:false,path,d,block:{k:'buslane',i}};
   if(L.wall[i]&&!noW&&!c.plow&&!(S&&S.wGone&&S.wGone[i]))return{ok:false,path,d,block:{k:'wall',i}};
@@ -855,7 +879,8 @@ function tryBuild(p,r){
  const wall=new Uint8Array(W),arrow=new Int8Array(W).fill(-1),gate=new Int8Array(W).fill(-1),water=new Uint8Array(W);
  const ferry=p.feats.has('ferry');let canal=-1;
  if(ferry){canal=r()<0.5?0:w-1;for(let y=0;y<h;y++)water[y*w+canal]=1}
- const rc0=()=>ri(r,0,W-1),rc=()=>{for(let k=0;k<50;k++){const i=rc0();if(!water[i])return i}return rc0()};
+ let hole=p.shape?shapeMask(p.shape,w,h,r):null;if(hole&&ferry){for(let i=0;i<W;i++)if(water[i])hole[i]=0;if(!hole.some(v=>v))hole=null}
+ const rc0=()=>ri(r,0,W-1),rc=()=>{for(let k=0;k<50;k++){const i=rc0();if(!water[i]&&!(hole&&hole[i]))return i}return rc0()};
  if(p.feats.has('cones')){let k=Math.max(1,Math.round(W*0.05))*X2('cones');while(k--)wall[rc()]=1}
  if(p.feats.has('arrows')){let k=ri(r,2,Math.min(5,1+Math.floor(W/14)))*X2('arrows');while(k--){const i=rc();if(!wall[i])arrow[i]=ri(r,0,3)}}
  if(p.feats.has('gates')){let k=ri(r,2,4)*X2('gates');while(k--){const i=rc();if(!wall[i]&&arrow[i]<0)gate[i]=ri(r,0,1)}}
@@ -865,7 +890,7 @@ function tryBuild(p,r){
  const turn=new Int8Array(W).fill(-1);
  if(p.feats.has('turntable')){let k=ri(r,1,2)*X2('turntable');while(k--){const i=rc();if(!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&((i/w)|0)!==rail)turn[i]=ri(r,0,3)}}
  const round=new Uint8Array(W),noent=new Int8Array(W).fill(-1),lowb=new Uint8Array(W),works=new Int16Array(W).fill(-1),light=new Int8Array(W).fill(-1),oil=new Uint8Array(W),dbr=new Int16Array(W).fill(-1),blane=new Uint8Array(W),ramp=new Uint8Array(W);
- const tileFree=i=>!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&turn[i]<0&&!water[i]&&((i/w)|0)!==rail&&!round[i]&&noent[i]<0&&!lowb[i]&&works[i]<0&&light[i]<0&&!oil[i]&&dbr[i]<0&&!blane[i]&&!ramp[i];
+ const tileFree=i=>!(hole&&hole[i])&&!wall[i]&&arrow[i]<0&&gate[i]<0&&portal[i]<0&&turn[i]<0&&!water[i]&&((i/w)|0)!==rail&&!round[i]&&noent[i]<0&&!lowb[i]&&works[i]<0&&light[i]<0&&!oil[i]&&dbr[i]<0&&!blane[i]&&!ramp[i];
  const place=(k,fn)=>{for(let t=0;t<k*12&&k>0;t++){const i=rc();if(tileFree(i)){fn(i);k--}}};
  if(p.feats.has('round'))place(ri(r,1,3)*X2('round'),i=>round[i]=1);
  if(p.feats.has('noentry'))place(ri(r,2,4)*X2('noentry'),i=>noent[i]=ri(r,0,3));
@@ -880,12 +905,12 @@ function tryBuild(p,r){
  let parade=null;if(p.feats.has('parade')){const a=ri(r,1,6);parade={x:ri(r,1,w-2),a,b:a+3}}
  const wash=new Int8Array(W).fill(-1);
  if(p.feats.has('wash')){let k=ri(r,1,2)*X2('wash');while(k--){const i=rc();if(tileFree(i))wash[i]=ri(r,0,7)}}
- const blocked=i=>dbr[i]>=0||blane[i]||ramp[i]||round[i]||noent[i]>=0||lowb[i]||works[i]>=0||light[i]>=0||oil[i]||turn[i]>=0||wall[i]||arrow[i]>=0||gate[i]>=0||water[i]||wash[i]>=0||portal[i]>=0||((i/w)|0)===rail;
+ const blocked=i=>(hole&&hole[i])||dbr[i]>=0||blane[i]||ramp[i]||round[i]||noent[i]>=0||lowb[i]||works[i]>=0||light[i]>=0||oil[i]||turn[i]>=0||wall[i]||arrow[i]>=0||gate[i]>=0||water[i]||wash[i]>=0||portal[i]>=0||((i/w)|0)===rail;
  const lw={1:p.feats.has('taxi')?0.9:0,2:3,3:p.feats.has('bus')?1.6:0,4:p.feats.has('bendy')?1.1:0};const LENS=p.feats.has('bendy')?[1,2,3,4]:[1,2,3];if(p.lenW)for(const k in p.lenW)if(lw[k]||p.lenW[k]&&(+k!==4||p.feats.has('bendy')))lw[k]=p.lenW[k];
  let free=0;for(let i=0;i<W;i++)if(!blocked(i))free++;
  const N=Math.max(3,Math.round(free*p.density/2.1));
 let nLift=0;
- const L={w,h,wall,arrow,gate,water:ferry?water:null,wash:p.feats.has('wash')?wash:null,portal:portal.some(v=>v>=0)?portal:null,turn:turn.some(v=>v>=0)?turn:null,round:round.some(v=>v)?round:null,noent:noent.some(v=>v>=0)?noent:null,lowb:lowb.some(v=>v)?lowb:null,works:works.some(v=>v>=0)?works:null,light:light.some(v=>v>=0)?light:null,oil:oil.some(v=>v)?oil:null,dbr:dbr.some(v=>v>=0)?dbr:null,blane:blane.some(v=>v)?blane:null,ramp:ramp.some(v=>v)?ramp:null,parade,rail,cars:[]};let nFerry=0;
+ const L={hole,shape:hole?p.shape:null,style:p.style||null,w,h,wall,arrow,gate,water:ferry?water:null,wash:p.feats.has('wash')?wash:null,portal:portal.some(v=>v>=0)?portal:null,turn:turn.some(v=>v>=0)?turn:null,round:round.some(v=>v)?round:null,noent:noent.some(v=>v>=0)?noent:null,lowb:lowb.some(v=>v)?lowb:null,works:works.some(v=>v>=0)?works:null,light:light.some(v=>v>=0)?light:null,oil:oil.some(v=>v)?oil:null,dbr:dbr.some(v=>v>=0)?dbr:null,blane:blane.some(v=>v)?blane:null,ramp:ramp.some(v=>v)?ramp:null,parade,rail,cars:[]};let nFerry=0;
  const occ=new Int16Array(W).fill(-1);
  const paths=[];
  for(let j=0;j<N;j++){
@@ -1167,11 +1192,12 @@ function greedyRate(L,r,T){
 }
 const RING=30; // riders walking in the boarding circle (levels use ringFor)
 // par stops for levels 1-1000, worked out ahead of time by tools/par.js: '1'-'5' = par, 'a'-'e' = par where perfect boarding is not possible
-const PAR_TABLE=/*PAR*/'2222222222222222222222222222222222222222323222232e22222222232222d32332223223342e2323222222322222322222222222232222222232222232342333223232332243322233322223233423233222333322333234223323323333334223333333223222333222222332223342232e22d3232222322233342222222333322222434ee2322233242232222323322223222323222222233323334332233324232422223422352233233223224d23222342223222242423232343333332253342342323243423233343222423324322233223432233222324322222223342323322332424333224323432333423333344422422322335232232333323222333243322323224232224233333233d3322232523323333334333453232322223342323333332322232322343334533234233233523233432233332323533332432323232333242443334333333343333443432433334d442324332454e4323323333422334332243333333222234333332222332333242e4333332323332533333323334343322333522343333433424323234332324345434333223333324343233233243233e322332334333244334453334322324233334324425323343533322334234222332323323433343333332232e43323443343333222324443333334245224243332344233433333222343433';
+const PAR_TABLE=/*PAR*/'2222222222222222222222222222222222222222322c2e43233223222223232223232222232324432222232222322323323232223222233222223232223332242e3233423223222332322432322332422233222233333233323222232222443322323323323223422233222332d433243332242e2223332232233333222222322434322223332322222223323233223323233223323e222232332433223333232333343233222233222e233223322423322222334322323233242333333323322225324233232334233342233e2233233233223233324322322223243323222243423c23233243233322343235343332333322323222224223352423323332232232442332222342252222242342332324222423233333223332322234323242223333233323423233243232344342334223223333342223323323333233353432342334233243322244232233434342323434334233325444433242233522333332d353422324332323332343233344334e33423333233243542333344233323333d2324335244222333333343334342323223333332243343333333222433333344333333333333232d3443333322233343342544233232432343343253322423333223242233334333223244333223333322334343234333343233223243433224332342233e4423242342433333232343434';
 function buildFrom(p,r,n,daily){
  let best=null,bestRate=2,tries=0;const TRY_MAX=24;
  const goal=p.maxGreedy==null?1:p.maxGreedy;
  for(let a=0;a<80;a++){
+  if(a===40&&!best&&p.shape)p.shape=null;// a shaped lot that will not build: fall back to a plain one
   if((p.target==null||!best)&&a&&a%(best?16:8)===0){p.density*=best?0.95:0.9;p.sharp=Math.max(1,p.sharp-0.3)}
   const L=tryBuild(p,r);if(!L)continue;L.ring=p.ring||RING;
   const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);
@@ -1195,7 +1221,7 @@ function buildFrom(p,r,n,daily){
  const p2=paramsFor(3,r,null);p2.feats=new Set();
  for(;;){const L=tryBuild(p2,r);if(!L)continue;L.ring=RING;const ri_=[];L.order.forEach((id,k)=>ri_[id]=k);const v=solve(L,initState(L),{budget:15000,prio:(S,id)=>ri_[id]});if(v.sol){L.sol=v.sol;L.n=n;L.daily=daily||null;L.p={intro:null};if(n>0&&!daily){const o=parOf(L);L.par=o.par;L.cleanOk=o.clean}return L}}
 }
-if(typeof module!=='undefined')module.exports={parOf,flavorOf,FLAVORS,ringFor,rhythmTarget,isHardLvl,PAR_TABLE,comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
+if(typeof module!=='undefined')module.exports={styleOf,shapeFor,SHAPES,LOT_STYLES,parOf,flavorOf,FLAVORS,ringFor,rhythmTarget,isHardLvl,PAR_TABLE,comboOf,COMBOS,tarpOn,meterOut,asleepOk,packTry,tryBuild,mulberry32,countSolutions,PACKS,PACK_LEN,genPack,trainOn,DISTRICTS,districtOf,CHALLENGES,challengeOf,DISTRICT_BOSS,tally,rebalance,board,doomed,greedyRate,VCAP,genCustom,colorOf,effCar,genLevel,initState,cloneS,occOf,why,applyTap,status,isWin,solve,needPrio,FEATURES,reveal,tracePath};
 
 </script>
 <script>
@@ -1930,7 +1956,7 @@ function tapCar(id){
   const poly=buildPoly(c,w.tr.path,0);
   anims[id]={type:'bump',t0:t,dur:0.22+0.05*w.tr.path.length,poly,s0:c.len-1,peak:c.len-1+w.tr.path.length+0.3};
   const b=w.tr.block;if(b.k==='train')toast('A train is crossing. It passes after the next car leaves.');
-  else{const BT={low:'Too tall! Buses can’t fit under a low bridge.',works:'Road works closed that square for good.',light:'Red light. It changes each time a car leaves.',noentry:'No entry from this side. Follow the sign’s arrow.',parade:'The parade is marching through. Wait until it passes.',crack:'That cracked road already broke. Nothing can cross it now.',cgate:'This color gate only opens for cars of its own color.',bridge:'The drawbridge is still up. More cars need to leave first.',buslane:'Bus lane! Only buses and bendy buses may drive here.'};if(BT[b.k])toast(BT[b.k])}if(b.i!=null)blockMark={x:gx(b.i%L.w),y:gy((b.i/L.w)|0),t0:t+anims[id].dur*0.5};else if(b.k==='car')blockMark=null;else if(b.k==='loop')toast('That car would drive in circles. Clear a different path first.');
+  else{const BT={hole:'A planter is in the way. Cars can\u2019t drive through gardens.',low:'Too tall! Buses can’t fit under a low bridge.',works:'Road works closed that square for good.',light:'Red light. It changes each time a car leaves.',noentry:'No entry from this side. Follow the sign’s arrow.',parade:'The parade is marching through. Wait until it passes.',crack:'That cracked road already broke. Nothing can cross it now.',cgate:'This color gate only opens for cars of its own color.',bridge:'The drawbridge is still up. More cars need to leave first.',buslane:'Bus lane! Only buses and bendy buses may drive here.'};if(BT[b.k])toast(BT[b.k])}if(b.i!=null)blockMark={x:gx(b.i%L.w),y:gy((b.i/L.w)|0),t0:t+anims[id].dur*0.5};else if(b.k==='car')blockMark=null;else if(b.k==='loop')toast('That car would drive in circles. Clear a different path first.');
   if(b.k==='car'){flash[b.id]=t+0.6;setTimeout(()=>{if(!anims[b.id])wiggle(b.id);shake(2.5,0.12)},(anims[id].dur*500)|0)}
   const bp=w.tr.path.length?w.tr.path[w.tr.path.length-1]:[c.x,c.y];floaters.push({x:gx(bp[0]+DX[w.tr.d]*0.6),y:gy(bp[1]+DY[w.tr.d]*0.6),t0:t+anims[id].dur*0.5,txt:'!',col:'#e8484b',small:true});
   sfx('bump');buzz(15);return}
@@ -2339,7 +2365,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612050309';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612050336';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -2709,6 +2735,38 @@ function drawFace(hl,hw,Lp,W,mood,c){const t=now(),ex=hl-W*0.25,ey=W*0.21,er=W*0
  if(mood==='sleep'){cx.fillStyle='#ffffff';cx.font='900 '+(W*0.3)+'px Fredoka, Nunito, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.save();cx.translate(ex-W*0.1,-ey-W*0.35+Math.sin(t*2)*W*0.05);cx.rotate(Math.PI/2);cx.lineWidth=Math.max(2,W*0.06);cx.strokeStyle=INK;cx.strokeText('z',0,0);cx.fillText('z',0,0);cx.restore()}
  cx.restore()}
 
+// lot floor: one of several looks per level, plus planters where the lot shape is cut away
+function drawLotFloor(T){
+ const st=(mode.type==='level'&&!save.settings.easy&&L.style)||'asphalt',W_=L.w*cell,H_=L.h*cell,night=!!T.night;
+ const base=st==='concrete'?mixHex(T.lot,'#ffffff',night?0.1:0.24):st==='brick'?mixHex(T.lot,'#b0533a',0.34):st==='pavers'?mixHex(T.lot,'#c9a77c',0.3):st==='painted'?mixHex(T.lot,'#2c66e0',0.2):st==='asphalt'?mixHex(T.lot,'#000000',0.14):st==='dots'?mixHex(T.lot,'#2f9e6b',0.16):st==='stalls'?mixHex(T.lot,'#3a3f52',0.2):T.lot;
+ cx.fillStyle=base;rr(lotX,lotY,W_,H_,cell*0.18);cx.fill();
+ cx.save();rr(lotX,lotY,W_,H_,cell*0.18);cx.clip();
+ const line=T.line,lw=Math.max(1.5,cell*0.03);
+ if(st==='tiles'){cx.fillStyle='rgba(255,255,255,'+(night?0.06:0.12)+')';for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if((x+y)&1)cx.fillRect(lotX+x*cell,lotY+y*cell,cell,cell)}
+ if(st==='brick'||st==='pavers'){cx.strokeStyle='rgba(0,0,0,'+(night?0.22:0.16)+')';cx.lineWidth=1.2;const bh=cell/(st==='brick'?4:3),bw=cell/(st==='brick'?2:1.5);cx.beginPath();
+  for(let r_=0;r_*bh<H_;r_++){const y=lotY+r_*bh;cx.moveTo(lotX,y);cx.lineTo(lotX+W_,y);for(let x=(r_&1?bw/2:0);x<W_;x+=bw){cx.moveTo(lotX+x,y);cx.lineTo(lotX+x,y+bh)}}cx.stroke()}
+ if(st==='asphalt'||st==='brick'||st==='pavers'||st==='tiles'){cx.strokeStyle=line;cx.lineWidth=1.5;cx.setLineDash([cell*0.16,cell*0.12]);cx.beginPath();
+  for(let x=1;x<L.w;x++){cx.moveTo(lotX+x*cell,lotY+cell*0.1);cx.lineTo(lotX+x*cell,lotY+H_-cell*0.1)}
+  for(let y=1;y<L.h;y++){cx.moveTo(lotX+cell*0.1,lotY+y*cell);cx.lineTo(lotX+W_-cell*0.1,lotY+y*cell)}cx.stroke();cx.setLineDash([])}
+ if(st==='concrete'){cx.strokeStyle='rgba(0,0,0,'+(night?0.2:0.12)+')';cx.lineWidth=lw;cx.beginPath();for(let x=2;x<L.w;x+=2){cx.moveTo(lotX+x*cell,lotY);cx.lineTo(lotX+x*cell,lotY+H_)}for(let y=2;y<L.h;y+=2){cx.moveTo(lotX,lotY+y*cell);cx.lineTo(lotX+W_,lotY+y*cell)}cx.stroke()}
+ if(st==='stalls'){cx.strokeStyle='rgba(255,255,255,'+(night?0.28:0.42)+')';cx.lineWidth=lw;cx.beginPath();for(let x=1;x<L.w;x++)for(let y=0;y<L.h;y++){cx.moveTo(lotX+x*cell,lotY+y*cell+cell*0.12);cx.lineTo(lotX+x*cell,lotY+y*cell+cell*0.55)}cx.stroke()}
+ if(st==='painted'){cx.strokeStyle='rgba(245,184,46,'+(night?0.35:0.6)+')';cx.lineWidth=Math.max(2,cell*0.07);rr(lotX+cell*0.12,lotY+cell*0.12,W_-cell*0.24,H_-cell*0.24,cell*0.14);cx.stroke();
+  cx.strokeStyle=line;cx.lineWidth=1.5;cx.beginPath();for(let x=1;x<L.w;x++){cx.moveTo(lotX+x*cell,lotY+cell*0.3);cx.lineTo(lotX+x*cell,lotY+H_-cell*0.3)}cx.stroke()}
+ if(st==='dots'){cx.fillStyle=line;for(let x=1;x<L.w;x++)for(let y=1;y<L.h;y++){cx.beginPath();cx.arc(lotX+x*cell,lotY+y*cell,Math.max(1.5,cell*0.045),0,7);cx.fill()}}
+ cx.restore();
+ if(!L.hole)return;
+ // planters: grass with a curb and a shrub, drawn where the lot shape is cut away
+ const gr=night?'#2f5a3c':(themeKey&&themeKey()==='snow'?'#e8f1f8':'#86c26a'),gr2=night?'#24492f':(themeKey&&themeKey()==='snow'?'#d3e2ef':'#6fae55'),curb=T.curb||'#ece6d6',hl=(x,y)=>x>=0&&y>=0&&x<L.w&&y<L.h&&L.hole[y*L.w+x];
+ for(let i=0;i<L.w*L.h;i++){if(!L.hole[i])continue;const x=i%L.w,y=(i/L.w)|0,X=lotX+x*cell,Y=lotY+y*cell;
+  cx.fillStyle=T.road;cx.fillRect(X-0.5,Y-0.5,cell+1,cell+1);
+  const ins=cell*0.06,l=hl(x-1,y)?0:ins,r_=hl(x+1,y)?0:ins,t_=hl(x,y-1)?0:ins,b=hl(x,y+1)?0:ins;
+  cx.fillStyle=curb;cx.fillRect(X+l,Y+t_,cell-l-r_,cell-t_-b);
+  const c2=cell*0.07,l2=hl(x-1,y)?0:ins+c2,r2=hl(x+1,y)?0:ins+c2,t2=hl(x,y-1)?0:ins+c2,b2=hl(x,y+1)?0:ins+c2;
+  cx.fillStyle=gr;cx.fillRect(X+l2,Y+t2,cell-l2-r2,cell-t2-b2)}
+ for(let i=0;i<L.w*L.h;i++){if(!L.hole[i])continue;const x=i%L.w,y=(i/L.w)|0,X=lotX+(x+0.5)*cell,Y=lotY+(y+0.5)*cell,k=(i*7+L.n)%3;
+  cx.fillStyle=gr2;cx.beginPath();cx.arc(X-cell*0.12,Y+cell*0.05,cell*0.2,0,7);cx.arc(X+cell*0.14,Y-cell*0.04,cell*0.17,0,7);cx.fill();
+  if(k===0&&!night){const f=['#f5b82e','#e8484b','#ffffff'][(i+L.n)%3];cx.fillStyle=f;for(let q=0;q<3;q++){cx.beginPath();cx.arc(X+Math.cos(q*2.1+i)*cell*0.2,Y+Math.sin(q*2.1+i)*cell*0.17,cell*0.045,0,7);cx.fill()}}}
+}
 function drawCone(x,y,s){if(V3.rec&&cx===mainCx)return V3.cone(x,y,s);cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+s*0.34,s*0.36,s*0.1,0,0,7);cx.fill();cx.fillStyle='#ff8a2a';cx.beginPath();cx.moveTo(x,y-s*0.38);cx.lineTo(x+s*0.24,y+s*0.3);cx.lineTo(x-s*0.24,y+s*0.3);cx.closePath();cx.fill();cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(x-s*0.12,y-s*0.02);cx.lineTo(x+s*0.12,y-s*0.02);cx.lineTo(x+s*0.16,y+s*0.1);cx.lineTo(x-s*0.16,y+s*0.1);cx.closePath();cx.fill();cx.fillStyle='#e0661a';rr(x-s*0.34,y+s*0.26,s*0.68,s*0.1,s*0.04);cx.fill();cx.restore()}
 function drawArrow(x,y,s,d){cx.save();cx.translate(x,y);cx.rotate(d*Math.PI/2);cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.moveTo(0,-s*0.36);cx.lineTo(s*0.28,-s*0.04);cx.lineTo(s*0.1,-s*0.04);cx.lineTo(s*0.1,s*0.34);cx.lineTo(-s*0.1,s*0.34);cx.lineTo(-s*0.1,-s*0.04);cx.lineTo(-s*0.28,-s*0.04);cx.closePath();cx.fill();cx.restore()}
 function drawGate(x,y,s,closed,t){
@@ -2774,14 +2832,11 @@ function frameInner(){
  cx.fillStyle=T.walk;rr(Math.max(6,bayX0-cell*0.25),walkTop,Math.min(cw-12,cw-2*bayX0+cell*0.5),walkH,cell*0.35);cx.fill();
  // lot + road ring
  const pad=cell*0.55;
- {const key=[cw,ch,dpr,cell,lotX,lotY,L.w,L.h,T.road,T.lot,T.line].join('|');
+ {const key=[cw,ch,dpr,cell,lotX,lotY,L.w,L.h,T.road,T.lot,T.line,L.style,L.shape,L.n,L.cars.length].join('|');
   if(!lotC||lotC.key!==key){const m=8,X0=lotX-pad-m,Y0=lotY-pad-m,w=L.w*cell+pad*2+m*2,h=L.h*cell+pad*2+m*2,c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const g=c.getContext('2d'),old=cx;cx=g;g.setTransform(dpr,0,0,dpr,-X0*dpr,-Y0*dpr);
    try{cx.fillStyle=T.road;rr(lotX-pad,lotY-pad,L.w*cell+pad*2,L.h*cell+pad*2,cell*0.5);cx.fill();
    cx.strokeStyle=T.edge||INK;cx.lineWidth=Math.max(3,cell*0.08);cx.stroke();
-   cx.fillStyle=T.lot;rr(lotX,lotY,L.w*cell,L.h*cell,cell*0.18);cx.fill();
-   cx.strokeStyle=T.line;cx.lineWidth=1.5;cx.setLineDash([cell*0.16,cell*0.12]);cx.beginPath();
-   for(let x=1;x<L.w;x++){cx.moveTo(lotX+x*cell,lotY+cell*0.1);cx.lineTo(lotX+x*cell,lotY+L.h*cell-cell*0.1)}
-   for(let y=1;y<L.h;y++){cx.moveTo(lotX+cell*0.1,lotY+y*cell);cx.lineTo(lotX+L.w*cell-cell*0.1,lotY+y*cell)}cx.stroke();cx.setLineDash([])}finally{cx=old}
+   drawLotFloor(T)}finally{cx=old}
    lotC={key,c,X0,Y0,w,h}}
   cx.drawImage(lotC.c,lotC.X0,lotC.Y0,lotC.w,lotC.h)}
  // trees around
