@@ -335,6 +335,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.16) 2.5px,transparent 3p
 body.big #lvlName{font-size:26px}body.big #lvlSub{font-size:15px}body.big .card p,body.big .gdrow small{font-size:16px}body.big .btn{font-size:20px}body.big .tile b{font-size:15.5px}body.big #toast{font-size:17px}body.big .act{font-size:18px}
 body.calmui *,body.calmui *::before{animation:none!important;transition:none!important}
 .coinchip{display:flex;align-items:center;gap:3px;flex:none;background:#fff4c9;border:2.5px solid var(--ink);border-radius:99px;padding:3px 9px 3px 6px;font-family:var(--display);font-size:16px;box-shadow:0 2px 0 var(--line)}.coinchip b{font-weight:700;color:#6a4a00}.coinchip.pop{animation:cpop .4s}@keyframes cpop{50%{transform:scale(1.18)}}
+.lhot{background:#ffe6dc;border:2px solid #ff7a4c;border-radius:12px;padding:8px 10px;font-weight:800;color:#8a2f12;margin:4px 0 10px}.starwhy .hot{color:#e2572b}.pw .pkemo{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:30px;background:#fff4c9;border-radius:50%}
 .lbonus{background:#fff4c9;border:2px solid #f5b82e;border-radius:12px;padding:8px 10px;font-weight:800;color:#7a5600;margin:4px 0 10px}
 
 .shboost{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--chip);border:3px solid var(--ink);border-radius:18px;padding:8px 10px;text-align:left}
@@ -620,6 +621,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
  <p id="lText"></p>
  <div id="lTurn" class="lturn" hidden></div>
  <p id="lBonus" class="lbonus" hidden></p>
+ <p id="lHot" class="lhot" hidden></p>
  <button class="btn primary" id="lUndo">Undo last move</button>
  <div class="row"><button class="btn" id="lRetry">Retry</button><button class="btn" id="lHint">Undo + hint</button></div>
  <button class="btn" id="lBoost">Use a power-up</button>
@@ -640,7 +642,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 </div></div>
 
 <div class="ov" id="ovPick" hidden><div class="card">
- <h2 id="pkTitle">Pick a power-up</h2><p>Choose one to keep.</p>
+ <h2 id="pickTitle">Pick a power-up</h2><p id="pickSub">Choose one to keep.</p>
  <div class="pwgrid" id="pkGrid"></div>
 </div></div>
 
@@ -1088,7 +1090,7 @@ function genQueue(L,order,p,r){
 function initState(L){return{gone:new Uint8Array(L.cars.length),bays:Array(L.bays).fill(null),qi:0,dep:0,rev:new Uint8Array(L.cars.length),q:L.queue.slice(),qid:L.queue.map((_,i)=>i),flip:{},paint:{},fl:{},tzc:0,brk:{},wGone:{},peak:0,waste:0,chain:0,cpay:0}}
 function colorOf(L,S,id){const p=S.paint&&S.paint[id];return p!=null?p:L.cars[id].color}
 function effCar(L,S,c){if(!S.flip||!S.flip[c.id])return c;const cs=L.cells[c.id],t=cs[cs.length-1];return{id:c.id,x:t[0],y:t[1],d:(c.d+2)%4,len:c.len,ferry:c.ferry}}
-function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone),peak:S.peak||0,waste:S.waste||0,chain:S.chain||0,cpay:S.cpay||0,bc:S.bc?S.bc.slice():null}}
+function cloneS(S){return{gone:S.gone.slice(),bays:S.bays.map(b=>b&&{car:b.car,n:b.n}),qi:S.qi,dep:S.dep,rev:S.rev.slice(),q:S.q.slice(),qid:S.qid.slice(),flip:Object.assign({},S.flip),paint:Object.assign({},S.paint),fl:Object.assign({},S.fl),noCones:S.noCones,noArrows:S.noArrows,gatesOpen:S.gatesOpen,thaw:S.thaw,unlock:S.unlock,tzc:S.tzc,unTarp:S.unTarp,brk:Object.assign({},S.brk),wGone:Object.assign({},S.wGone),peak:S.peak||0,waste:S.waste||0,chain:S.chain||0,cpay:S.cpay||0,bc:S.bc?S.bc.slice():null,pk:S.pk|0,fp:S.fp?Object.assign({},S.fp):null,pkc:S.pkc|0}}
 function occOf(L,S){const o=new Int16Array(L.w*L.h).fill(-1);for(const c of L.cars)if(!S.gone[c.id])for(const[x,y]of L.cells[c.id])o[y*L.w+x]=c.id;return o}
 function tarpOn(L,S,c){if(!c.tarp||(S&&S.unTarp))return false;const nb=L.nb&&L.nb[c.id];if(!nb)return false;for(const o of nb)if(S.gone[o])return false;return true}
 function asleepOk(L,S,c){const nb=L.nb&&L.nb[c.id];if(!nb)return true;for(const o of nb)if(S.gone[o])return true;return false}
@@ -1978,7 +1980,7 @@ function startPack(pk,i){mode={type:'pack',pk,i};L=genPack(pk,i);beginPlay()}
 function startDaily(k){k=k||todayKey();mode={type:'daily',date:k};L=genLevel(0,k);beginPlay()}
 function beginPlay(){
  applyTheme();rushOn=L.feats.includes('rush');rushLeft=Math.round(L.cars.length*6+20);timeUp=false;
- S=initState(L);hist=[];redo=[];undos=0;hints=0;shield=0;timeBuys=0;overParSaid=false;wasteSaid=false;tpUsed=false;pwUsedLevel=0;pwCapped=0;target=null;ended=false;endToken++;resetView();reveal(L,S);makeDecor();layout();updateHUD();hideAll();introT0=now()+0.15;stamp=null;setupBonus();setTimeout(()=>sfx('drop'),250);
+ hotNew=mode.type==='level'&&!save.stars[mode.n];hotT=hotNew?hotTier(save.hot.n):0;hotLost=0;perkOffer=null;S=initState(L);applyHot();hist=[];redo=[];undos=0;hints=0;shield=0;timeBuys=0;overParSaid=false;wasteSaid=false;tpUsed=false;pwUsedLevel=0;pwCapped=0;target=null;ended=false;endToken++;resetView();reveal(L,S);makeDecor();layout();updateHUD();hideAll();introT0=now()+0.15;stamp=null;setupBonus();setTimeout(()=>sfx('drop'),250);
  const intro=mode.type==='level'&&L.p&&L.p.intro?FEATURES.find(f=>f.k===L.p.intro):null;
  if(intro&&!save.seen[intro.k])showIntro(intro.title,intro.text,intro.k,'New');
  else if(mode.type==='pack'&&!save.seen.packs)showIntro('Puzzle packs','Every puzzle here has exactly one winning order. You get 2 stops and no power-ups, so plan each move. Hold a car to preview its path.','packs','New');
@@ -1989,6 +1991,7 @@ function beginPlay(){
  else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also stay at or under par. Par is the most stops you should have in use at once, shown at the top. Tip: glowing cars can fill right away. Fill cars in a row for a chain bonus. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
  else if(L.flavor&&mode.type==='level'&&!save.seen['fl_'+L.flavor.k])showIntro(L.flavor.name,L.flavor.text+' Each level has its own twist like this.',FLV_ICON[L.flavor.k]||(L.feats[0]||'packs'),'New lot type','fl_'+L.flavor.k);
  else if(L.flavor&&mode.type==='level')setTimeout(()=>{if(L&&L.flavor&&!anyOverlay())toast(L.flavor.name+': '+L.flavor.text)},500);
+ hotStartToast();
  tut=null;tutShow();if(mode.type==='level'&&mode.n===1&&!save.seen.tut)setTimeout(()=>{if(mode.type==='level'&&mode.n===1&&!tut)tutStart()},700);
 }
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2001,7 +2004,7 @@ function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
  $('lvlName').innerHTML=levelLabel()+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
  const bits=[left+' riders waiting'];if(parMode()&&(S.chain||0)>=2)bits.unshift('Chain '+S.chain);if(parMode())bits.unshift(parOk()?'Par '+L.par+' stop'+(L.par>1?'s':''):'Over par ('+S.peak+' of '+L.par+')');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
- {const n=invTotal?invTotal():0;const el=$('bBoostN');if(el)el.textContent=n}
+ {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}if(mode.type==='level'&&hotNew&&save.hot.n>0)bits.unshift('\u{1F525} '+save.hot.n+' in a row');
  if(rushOn)bits.unshift('\u23F1 '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'));if(L.fog)bits.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!bits.includes(wl))bits.push(wl)}if(L.feats.includes('frozen')&&!bits.includes('Snow'))bits.push('Snow');
  $('lvlSub').textContent=bits.join(' · ');updateBonusChip();
  const u=$('bUndo');u.disabled=!hist.length||L.chal==='noundo';$('bRedo').hidden=!redo.length;$('bUndo').parentElement.classList.toggle('tight',!!redo.length);$('bHint').disabled=L.chal==='noundo';updateHintBtn();$('bBoost').disabled=L.chal==='nopower';
@@ -2186,7 +2189,7 @@ function burst(x,y,col,n){if(!fxOn('spark'))return;
  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=80+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:0.8+Math.random()*0.6,age:0,col:Math.random()<0.35?'#ffffff':(Math.random()<0.2?'#f5c445':col),s:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-0.5)*12})}
 }
 function animsDone(){let m=qClock;for(const v of visits){if(v.arriveAt>m)m=v.arriveAt;if(v.leaveAt!==Infinity&&v.leaveAt+0.5>m)m=v.leaveAt+0.5}for(const k in anims){const a=anims[k];if(a.driveEnd&&a.driveEnd>m)m=a.driveEnd}return m}
-let lastStars=0;
+let lastStars=0,lastPerkCoins=0;
 // ---------- daily goals ----------
 const GOALS=[{k:'win',t:n=>'Clear '+n+' levels',n:[2,3,5]},{k:'three',t:n=>'Get 3 stars on '+n+' level'+(n>1?'s':''),n:[1,2,3]},{k:'nopwr',t:n=>'Win '+n+' level'+(n>1?'s':'')+' without power-ups',n:[1,2]},{k:'daily',t:()=>'Finish the daily puzzle',n:[1]},{k:'cars',t:n=>'Clear '+n+' cars in endless mode',n:[20,40,60]},{k:'riders',t:n=>'Seat '+n+' riders',n:[100,200,300]},{k:'pwr',t:n=>'Use '+n+' power-ups',n:[2,3]}];
 function goalsToday(){const k=todayKey();if(!save.goals||save.goals.date!==k){const r=mulberry32(hashStr('goals:'+k));const pool=shuffle(r,GOALS.slice()).slice(0,3);save.goals={date:k,bonus:false,list:pool.map(G=>({k:G.k,need:G.n[Math.floor(r()*G.n.length)],have:0,claimed:false}))};persist()}return save.goals}
@@ -2219,7 +2222,7 @@ function chainCheck(ch0){const c=S.chain||0;if(c>ch0){for(let k=ch0+1;k<=c;k++)i
  else if(ch0>=3&&c===0)toast('Chain broken at '+ch0+'. Fill cars all the way and stay under par to build it again.')}
 function levelStars(){if(!parMode())return undos===0?3:undos<=3?2:1;let st=1;if(perfectOk()){st=2;if(parOk())st=3}if(timeBuys)st=Math.min(st,2);return st}
 function winCoins(stars,prev,lv){const prog=Math.floor((lv||1)/25)*2,pay=x=>x?STAR_COINS[x]+prog:0;const c=pay(stars)-pay(prev);return prev?(c>0?c:2):c}
-function recordWin(){bumpStreak();townWinCard.prev=mode.type==='level'?(save.stars[mode.n]||0):0;
+function recordWin(){bumpStreak();hotWin();townWinCard.prev=mode.type==='level'?(save.stars[mode.n]||0):0;
  const stars=levelStars();lastStars=stars;
  const prev=mode.type==='level'?(save.stars[mode.n]||0):mode.type==='pack'?(((save.packs[mode.pk]||[])[mode.i])||0):mode.type==='daily'?(save.daily[mode.date]||0):0,first=!prev;
  if(mode.type==='level'){const n=mode.n;save.stars[n]=Math.max(save.stars[n]||0,stars);if(save.unlocked<=n)save.unlocked=n+1;save.cur=Math.max(save.cur,n+1)}if(mode.type==='level'&&typeof submitLeader==='function')submitLeader(true);if(mode.type==='level')cardWin(mode.n);
@@ -2231,12 +2234,13 @@ function recordWin(){bumpStreak();townWinCard.prev=mode.type==='level'?(save.sta
  if(L.chal&&mode.type==='level'){save.medals=save.medals||{};save.medals[mode.n]=1}
  lastBonus=null;if(bonus&&mode.type==='level'){save.bonus=save.bonus||{};const ok=bonusWon(),fresh=ok&&!save.bonus[mode.n];if(ok)save.bonus[mode.n]=1;if(fresh){save.coins+=BONUS_PAY;lastCoins+=BONUS_PAY}lastBonus={ok,fresh,txt:bonusText(bonus)}}
  lastChain=0;lastFlaw=false;if(parMode()){if(prev<3&&S.cpay){lastChain=S.cpay;save.coins+=S.cpay;lastCoins+=S.cpay}if(stars===3&&!undos&&!hints&&!pwUsedLevel&&!timeBuys){save.flaw=save.flaw||{};lastFlaw=!save.flaw[mode.n];save.flaw[mode.n]=1}}
+ lastPerkCoins=0;if(S.pkc&&mode.type==='level'){lastPerkCoins=S.pkc;save.coins+=S.pkc;lastCoins+=S.pkc}
  stat('wins');if(stars===3)stat('three');if(!pwUsedLevel&&!undos)stat('clean');if(L.boss&&mode.type==='level')stat('bosses');if(L.chal&&mode.type==='level')stat('chals');if(mode.type==='daily')stat('dailies');
  goalBump('win');if(stars===3)goalBump('three');if(!pwUsedLevel)goalBump('nopwr');if(mode.type==='daily')goalBump('daily');goalBump('riders',S.qi);
  persist();
 }
 function checkEnd(){
- const st=status(L,S);if(st==='play')return;ended=true;const tok=++endToken;
+ const st=status(L,S);if(st==='play'){maybePerk();return}ended=true;const tok=++endToken;
  if(st==='win'&&mode.type==='endless'){const at=animsDone()+0.15;fx.push({at,fn:()=>{if(tok!==endToken)return;shake(6,0.3);sfx('win');stamp={t0:now(),txt:'WAVE '+mode.wave+' CLEARED!'};for(let i=0;i<5;i++)setTimeout(()=>{const x=lotX+Math.random()*L.w*cell,y=lotY+Math.random()*L.h*cell*0.8;burst(x,y,COL[i].c,30);ring(x,y,COL[i].c,cell*2)},i*140)}});fx.push({at:at+1.8,fn:()=>{if(tok!==endToken)return;nextWave()}});return}
  if(st==='win')recordWin();
  const at=animsDone()+(st==='win'?0.15:0.35);
@@ -2251,7 +2255,7 @@ function celebrate(){
 function doUndo(){if(L.chal==='noundo'&&mode.type==='level'){toast('No undos on this challenge level. Retry instead.');return}if(!hist.length)return;
  if(parMode()&&shield<=0&&undos>=FREE_UNDOS){if((save.coins||0)<UNDO_COST){toast('Your '+FREE_UNDOS+' free undos are used up. Retry the level, or win a level for more coins.');sfx('bump');return}save.coins-=UNDO_COST;persist();toast('Undo: '+UNDO_COST+' coins. '+save.coins+' left.')}
  else if(parMode()&&shield<=0){const left=FREE_UNDOS-undos-1;if(left<=1)toast(left>0?'1 free undo left on this level.':'That was your last free undo. More cost '+UNDO_COST+' coins.')}redo.push(cloneS(S));S=hist.pop();target=null;if(shield>0)shield--;else undos++;ended=false;endToken++;resetView();reveal(L,S);layout();updateHUD();hideOv('ovLose');sfx('ui')}
-function doRestart(){timeUp=false;redo=[];timeBuys=0;overParSaid=false;wasteSaid=false;rushLeft=Math.round(L.cars.length*6+20);S=initState(L);hist=[];undos=0;hints=0;target=null;layout();ended=false;endToken++;resetView();reveal(L,S);updateHUD();hideAll();introT0=now();stamp=null;sfx('drop')}
+function doRestart(){timeUp=false;redo=[];timeBuys=0;overParSaid=false;wasteSaid=false;rushLeft=Math.round(L.cars.length*6+20);S=initState(L);applyHot();hist=[];undos=0;hints=0;target=null;perkOffer=null;layout();ended=false;endToken++;resetView();reveal(L,S);updateHUD();hideAll();introT0=now();stamp=null;sfx('drop')}
 function hintWords(sol){const id=sol[0],c=L.cars[id],cc=ccol(c),f=S.q[S.qi];const nm=k=>COL[k]?COL[k].n:'rainbow';
  let run=0;for(let j=S.qi;j<S.q.length&&run<40;j++){if(S.q[j]===cc)run++;else if(run)break;else if(j-S.qi>8)break}
  if(f===cc){let n=0;for(let j=S.qi;j<S.q.length&&S.q[j]===cc;j++)n++;return'Tap the glowing '+nm(cc)+' car. The next '+n+' rider'+(n>1?'s are ':' is ')+nm(cc)+'.'}
@@ -2294,6 +2298,7 @@ function showWin(){
  {const st=$('wStarWhy');if(st){if(parMode()){const pb=perfectOk(),po=parOk();st.innerHTML='<span class="'+(pb?'ok':'no')+'">'+(pb?'✔':'✖')+' Perfect boarding'+(L.cleanOk?'':' (free on this lot)')+'</span><span class="'+(pb&&po?'ok':'no')+'">'+(pb&&po?'✔':'✖')+' Par '+L.par+' stop'+(L.par>1?'s':'')+' (you used '+(S.peak||0)+')</span>'+(timeBuys?'<span class="no">✖ Extra time bought</span>':'');st.hidden=false}else st.hidden=true}}
  {const st=$('wStarWhy');if(st&&parMode()&&(lastChain||lastFlaw)){st.innerHTML+=(lastChain?'<span class="ok">\u26d3 Chain bonus +'+lastChain+' coins</span>':'')+(lastFlaw?'<span class="ok">\u{1F48E} Flawless! No undo, hint or power-up</span>':'')}}
  {const st=$('wStarWhy');if(st&&lastBonus){st.innerHTML+='<span class="'+(lastBonus.ok?'ok':'no')+'">'+(lastBonus.ok?'\u{1F3AF} Goal: ':'\u2716 Goal missed: ')+lastBonus.txt+(lastBonus.fresh?' +'+BONUS_PAY+' coins':lastBonus.ok?'':'. Replay to try again')+'</span>';st.hidden=false}}
+ {const st=$('wStarWhy');if(st&&mode.type==='level'){let h='';if(lastPerkCoins)h+='<span class="ok">\u{1FA99} Banked perk coins +'+lastPerkCoins+'</span>';if(townWinCard.prev===0&&save.hot.n>0)h+='<span class="hot">\u{1F525} Hot streak '+save.hot.n+'. '+hotNextText(save.hot.n)+'</span>';if(h){st.innerHTML+=h;st.hidden=false}}}
  townWinCard();
  {const t=$('wTease');if(t){const x=mode.type==='level'?teaserFor(mode.n):'';t.innerHTML=x;t.hidden=!x}}
  $('wNext').textContent=mode.type==='daily'?'Back to levels':mode.type==='pack'?(mode.i<PACK_LEN-1?'Next puzzle':'Back to packs'):'Next level';
@@ -2323,6 +2328,7 @@ function failLogHTML(){const F=save.fails;if(!F||!F.list.length)return'<p class=
  +'<div class="flhead">Recent</div>'+F.list.slice(0,8).map(e=>'<div class="flrow"><b>'+e.k+'</b><span>'+e.w+' \u00b7 '+e.left+' left \u00b7 '+ago(e.t)+'</span></div>').join('')}
 function failLogText(){const F=save.fails;if(!F||!F.list.length)return'Parkle fail log: no fails yet.';return'Parkle fail log\nToughest: '+Object.entries(F.n).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,c])=>k+' x'+c).join(', ')+'\nRecent:\n'+F.list.slice(0,20).map(e=>e.k+' | '+e.w+' | '+e.left+' riders left | '+e.u+' undos | '+e.b+' boosts | '+new Date(e.t).toLocaleString()).join('\n')}
 function showLose(){
+ hotLose();
  const occ=occOf(L,S);const any=L.cars.some(c=>!S.gone[c.id]&&why(L,S,occ,c).k==='ok');
  const mo=meterOut(L,S),dm=mo?null:doomed(L,S);$('lTitle').textContent=timeUp?'Time\u2019s up':mo?'Meter ran out':dm?'No seats left':'Stops jammed';
  $('lUndo').textContent=timeUp?(parMode()?'Add 30 seconds (best is 2 stars)':'Add 30 seconds (costs stars)'):'Undo last move';$('lUndo').hidden=!timeUp&&L.chal==='noundo';$('lHint').hidden=timeUp||L.chal==='noundo';
@@ -2334,9 +2340,10 @@ function showLose(){
     tp.innerHTML='<div>Move '+(t.i+1)+' was the turning point: tapping the '+nm+' made this lot unwinnable.</div>'+(L.chal==='noundo'||tpUsed?'':'<button class="btn primary" id="lTry">Try from there (free)</button>');tp.hidden=false;
     const b=$('lTry');if(b)b.onclick=()=>{sfx('ui');tryFromTurn()}},60)}}
  if(mode.type==='endless'){const b=save.best[mode.key];$('lText').textContent+=' Run so far: '+mode.cars+' cars, wave '+mode.wave+'.'+(b?' Best: '+b.cars+' cars.':'')}
- $('lRetry').textContent=mode.type==='endless'?'End run':'Retry';$('lBoost').hidden=!invTotal();
+ $('lRetry').textContent=mode.type==='endless'?'End run':'Retry';$('lBoost').hidden=!invTotal()&&!tixTotal();
  logFail($('lTitle').textContent);{const fb=$('lBonus');fb.hidden=true;if(mode.type==='level'&&showLose.tok!==endToken){showLose.tok=endToken;const f=save.failRun=(save.failRun&&save.failRun.n===mode.n)?save.failRun:{n:mode.n,c:0};f.c++;if(f.c%3===0){save.coins=(save.coins||0)+10;persist();updateHUD();if(typeof updateHintBtn==='function')updateHintBtn();showLose.bonus=endToken}else persist()}
   if(showLose.bonus===endToken){fb.textContent='Nice try! Here are 10 bonus coins \u{1FA99} to help you out.';fb.hidden=false}}
+ {const hl=$('lHot');if(hl){hl.hidden=!(hotLost>0&&mode.type==='level');if(hotLost)hl.textContent='\u{1F525} Your hot streak of '+hotLost+' ended. Win new levels in a row to build it again.'}}
  showOv('ovLose');sfx('lose');buzz(60);shake(5,0.3);flashT=now();flashCol='232,72,75';
 }
 const FLV_ICON={cross:'arrows',updown:'arrows',depot:'bus',taxis:'taxi',duo:'rainbow',carnival:'rainbow',three:'towzone',pocket:'packs',mega:'packs',street:'packs',plaza:'packs',packed:'packs',pure:'packs'};
@@ -2545,7 +2552,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612050805';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612051920';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -3067,6 +3074,7 @@ function frameInner(){
   if(b===L.towBay){cx.save();cx.fillStyle='rgba(232,72,75,.2)';rr(x,y,bayW,bayH,cell*0.22);cx.fill();cx.strokeStyle='#e8484b';cx.lineWidth=3;cx.stroke();cx.font='900 '+Math.max(10,cell*0.2)+'px Nunito, system-ui, sans-serif';if(V3.on){cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#ffd9da';cx.font='900 '+Math.max(12,cell*0.3)+'px Nunito, system-ui, sans-serif';cx.fillText('TOW',x+bayW/2,y+bayH*0.5)}else{cx.textAlign='right';cx.textBaseline='top';cx.fillStyle='#c8202a';cx.fillText('TOW',x+bayW-5,y+4)}
    if(S.bays[b]&&S.tzc>0){const rx=x+bayW-cell*0.25,ry=y+bayH-cell*0.25,rr_=Math.max(9,cell*0.2);cx.fillStyle='#e8484b';cx.beginPath();cx.arc(rx,ry,rr_,0,7);cx.fill();cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.font='900 '+(rr_*1.2)+'px Nunito, system-ui, sans-serif';cx.fillText(String(S.tzc),rx,ry+1)}cx.restore()}
   drawBayRule(b,x,y);
+  if(b>=L.bays&&S.bays[b]==null){cx.save();cx.font='900 '+Math.max(10,cell*(V3.on?0.26:0.2))+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=V3.on||save.settings.easy?'#ffe28a':'#b26b00';cx.fillText('EXTRA',x+bayW/2,y+bayH*(V3.on?0.5:0.78));cx.restore()}
   if(save.equip.decor!=='none'&&!save.settings.easy)drawDecor(save.equip.decor,x,y,bayW,bayH,t,b);
   cx.fillStyle=T.bayLine;cx.font='800 '+Math.max(10,cell*0.22)+'px Nunito, system-ui, sans-serif';cx.textAlign='left';cx.textBaseline='top';cx.fillText(String(b+1),x+5,y+4)}
  drawBonusCoins(t);
@@ -3461,26 +3469,27 @@ function pwIcon(k,sz){const key=k+sz;if(iconCache[key])return iconCache[key];con
 function pwCard(P,n,why,cls){return'<button class="pw '+cls+'" data-k="'+P.k+'"'+(cls==='ready'||cls==='buy'?'':' disabled')+'><img src="'+pwIcon(P.k,96)+'" alt=""><span class="pwt"><b>'+P.n+'</b><small>'+P.d+'</small>'+(cls==='ready'&&P.how?'<i class="pwhow">'+P.how+'</i>':'')+(why?'<i class="pwwhy">'+why+'</i>':'')+'</span><span class="pwn">'+(cls==='buy'?P.cost+'\u{1FA99}':n?'×'+n:'0')+'</span></button>'}
 function showBoosts(){
  const lv=save.unlocked,ready=[],idle=[],none=[];
- for(const P of PWR){const n=invCount(P.k);if(!n){none.push(P);continue}const w=pwBlock(P.k);(w?idle:ready).push([P,w])}
+ for(const P of PWR){const n=haveN(P.k);if(!n){none.push(P);continue}const w=pwBlock(P.k);(w?idle:ready).push([P,w])}
  none.sort((a,b)=>(a.min||0)-(b.min||0));
  let h='';
- if(ready.length)h+='<div class="pwh">Ready to use</div>'+ready.map(([P])=>pwCard(P,invCount(P.k),'','ready')).join('');
- if(idle.length)h+='<div class="pwh">You have these, but not useful right now</div>'+idle.map(([P,w])=>pwCard(P,invCount(P.k),w,'idle')).join('');
+ if(ready.length)h+='<div class="pwh">Ready to use</div>'+ready.map(([P])=>pwCard(P,haveN(P.k),tix(P.k)?'Free on this level':'','ready')).join('');
+ if(idle.length)h+='<div class="pwh">You have these, but not useful right now</div>'+idle.map(([P,w])=>pwCard(P,haveN(P.k),w,'idle')).join('');
  if(none.length)h+='<div class="pwh">Buy with coins (you have '+save.coins+')</div>'+none.map(P=>(P.min||0)>lv?pwCard(P,0,'Unlocks at level '+P.min,'none'):pwCard(P,0,'','buy')).join('');
  $('pwGrid').innerHTML=h;
- $('pwSub').textContent=ready.length?'Tap one to use it. Boosts never cost you stars.':invTotal()?'None of yours help on this move. Keep them for later.':'You have none yet. Buy them with coins below or in the Shop.';
+ $('pwSub').textContent=ready.length?'Tap one to use it. Boosts never cost you stars.':invTotal()+tixTotal()?'None of yours help on this move. Keep them for later.':'You have none yet. Buy them with coins below or in the Shop.';
  $('pwGrid').scrollTop=0;
  showOv('ovBoost');
 }
 $('pwGrid').addEventListener('click',e=>{const b=e.target.closest('.pw');if(!b||b.disabled)return;sfx('ui');if(b.classList.contains('buy')){const k=b.dataset.k;if(b.dataset.arm!=='1'){document.querySelectorAll('#pwGrid .pw.buy').forEach(x=>x.dataset.arm='');b.dataset.arm='1';toast('Tap again to buy '+PW[k].n+' for '+PW[k].cost+' coins.');return}if(buyBoost(k,1))showBoosts();return}usePwr(b.dataset.k)});
-function usePwr(k){const P=PW[k];if(mode.type==='pack'){toast('Power-ups are off in puzzle packs. Each puzzle has one way to win.');return}if(L.chal==='nopower'&&mode.type==='level'){toast('Power-ups are off on this challenge level.');return}if(L.chal==='noundo'&&k==='rewind'){toast('No rewinds on this challenge level.');return}if(!invCount(k)){toast('You don’t have any of these yet.');return}
+function usePwr(k){const P=PW[k];if(mode.type==='pack'){toast('Power-ups are off in puzzle packs. Each puzzle has one way to win.');return}if(L.chal==='nopower'&&mode.type==='level'){toast('Power-ups are off on this challenge level.');return}if(L.chal==='noundo'&&k==='rewind'){toast('No rewinds on this challenge level.');return}if(!haveN(k)){toast('You don’t have any of these yet.');return}
  if(P.tgt){hideAll();target=k;toast(P.tip+' Tap empty space to cancel.');return}
  hideAll();doPwr(k,null)}
 function removeRiders(col,n){for(let pass=0;pass<2&&n>0;pass++)for(let j=S.q.length-1;j>=S.qi&&n>0;j--){if(S.q[j]===(pass?-1:col)){S.q.splice(j,1);S.qid.splice(j,1);n--}}}
 function parkedColors(){const s_=new Set();for(const b of S.bays)if(b)s_.add(ccol(L.cars[b.car]));return s_}
 function pwFx(k,x,y){const P=PW[k];x=x==null?cw/2:x;y=y==null?lotY+L.h*cell*0.4:y;ring(x,y,P.c,cell*2.2);ring(x,y,'#ffffff',cell*1.4);sparks(x,y,14,mixHex(P.c,'#ffffff',0.4));burst(x,y,P.c,26);floaters.push({x,y:y-cell*0.6,t0:now(),txt:P.n+'!',col:P.c,big:1.25,dur:1.3});sfx('combo',4);shake(4,0.25);buzz([20,30,40])}
 function doPwr(k,arg){
- {const inv0=invCount(k);setTimeout(()=>{if(invCount(k)<inv0){pwUsedLevel++;goalBump('pwr');stat('power')}},0)}
+ let lent=0;const fpRef=S&&S.fp;if(fpRef&&fpRef[k]>0){fpRef[k]--;save.inv[k]=(save.inv[k]||0)+1;lent=1}
+ {const inv0=invCount(k);setTimeout(()=>{if(invCount(k)<inv0){pwUsedLevel++;goalBump('pwr');stat('power')}else if(lent){save.inv[k]=Math.max(0,(save.inv[k]||0)-1);fpRef[k]=(fpRef[k]||0)+1;persist();updateHUD()}},0)}
  const t=now(),before=cloneS(S);let ok=true,fxAt=null;const ev=[];
  const carAt=id=>{const c=L.cars[id],m=L.cells[id][Math.floor(c.len/2)];return[gx(m[0]),gy(m[1])]};
  switch(k){
@@ -3517,6 +3526,57 @@ function doPwr(k,arg){
  reveal(L,S);if(ev.length)playEvents(ev);if(k==='ghost'&&anims[arg])anims[arg].ghost=true;pwFx(k,fxAt&&fxAt[0],fxAt&&fxAt[1]);updateHUD();
  if(ended){ended=false;endToken++;hideOv('ovLose')}checkEnd();
 }
+// ---------- hot streak: new levels won in a row give free help at the start ----------
+save.hot=save.hot||{n:0,best:0};
+let hotNew=false,hotT=0,hotLost=0;
+function hotTier(n){return n>=10?3:n>=5?2:n>=3?1:0}
+function hotStops(){return L.chal==='fourstops'?0:hotT===3?2:hotT?1:0}
+function applyHot(){if(!hotT||!S)return;S.fp=S.fp||{};for(let i=0;i<hotStops()&&S.bays.length<L.bays+2;i++)S.bays.push(null);
+ if(hotT>=2||(hotT&&!hotStops()))S.fp.hint=(S.fp.hint||0)+1;if(hotT>=3)S.fp.valet=(S.fp.valet||0)+1}
+function hotGiftText(t){const st=L&&L.chal==='fourstops'?0:t===3?2:t?1:0;const b=[];if(st)b.push(st===2?'2 extra stops':'an extra stop');if(t>=2||(t&&!st))b.push('a free hint');if(t>=3)b.push('a free valet');return b.length>1?b.slice(0,-1).join(', ')+' and '+b[b.length-1]:b[0]||''}
+function hotNextText(n){const now_=n>=3?'Your next new level starts with '+hotGiftText(hotTier(n))+'. ':'';if(n<3)return'Win '+(3-n)+' more new level'+(3-n>1?'s':'')+' in a row for a free extra stop.';if(n<5)return now_+'Win '+(5-n)+' more to add a free hint.';if(n<10)return now_+'Win '+(10-n)+' more for a super streak.';return now_+'Super streak! A loss resets it.'}
+function hotWin(){if(mode.type!=='level'||!hotNew)return;save.hot.n++;save.hot.best=Math.max(save.hot.best||0,save.hot.n);hotNew=false}
+function hotLose(){if(mode.type!=='level'||!hotNew||hotLose.tok===endToken)return;hotLose.tok=endToken;hotLost=save.hot.n;save.hot.n=0;persist()}
+function hotStartToast(){if(!hotT||mode.type!=='level')return;const n=save.hot.n,lv=mode.n;setTimeout(()=>{if(mode.type==='level'&&mode.n===lv&&!anyOverlay())toast('\u{1F525} Hot streak '+n+'! You start with '+hotGiftText(hotT)+'.')},1700)}
+// ---------- pick a perk: every few cars, choose 1 of 3 helps ----------
+const PERK_EVERY=6,PERK_FROM=12;
+function tix(k){return S&&S.fp&&S.fp[k]||0}
+function tixTotal(){return S&&S.fp?Object.values(S.fp).reduce((a,b)=>a+b,0):0}
+function haveN(k){return invCount(k)+tix(k)}
+function perkCoins(){return 10+2*Math.floor((mode.n||1)/100)}
+const PERKS=[
+ {k:'stop',n:'Extra stop',d:'One more stop opens now, for the rest of this level.',ok:()=>L.chal!=='fourstops'&&S.bays.length<L.bays+2},
+ {k:'tow',n:'Free tow truck',d:'Keep one to use any time this level. It lifts any car away.'},
+ {k:'sweep',n:'Free send off',d:'Keep one to use any time this level. A parked car leaves now.'},
+ {k:'uturn',n:'Free U-turn',d:'Keep one to use any time this level. Turns any car around.'},
+ {k:'hint',n:'Free hint',d:'Keep one to use any time this level. Shows a good move.'},
+ {k:'shield',n:'Free undos',d:'Your next 3 undos cost nothing.',ok:()=>L.chal!=='noundo'},
+ {k:'time',n:'More time',d:'Adds 30 seconds to the clock right now.',ok:()=>rushOn,only:()=>rushOn},
+ {k:'coins',n:'Bank coins',d:'',ok:()=>true},
+];
+function perkOn(){return mode.type==='level'&&mode.n>=PERK_FROM&&L&&L.chal!=='nopower'}
+let perkOffer=null;
+function perkChoices(due){const r=mulberry32((mode.n*7919+due*104729)>>>0),pool=PERKS.filter(p=>!p.ok||p.ok()),out=[];
+ const must=pool.find(p=>p.only&&p.only());if(must)out.push(must);
+ while(out.length<3&&pool.length){const p=pool.splice(Math.floor(r()*pool.length),1)[0];if(!out.includes(p))out.push(p)}return out}
+function maybePerk(){if(!perkOn()||ended)return;const due=Math.floor(S.dep/PERK_EVERY);if(due<=(S.pk|0)||L.cars.length-S.dep<3)return;
+ const st=S,tok=endToken;let tries=0;const go=()=>{if(S!==st||tok!==endToken||ended||mode.type!=='level'||due<=(S.pk|0)||(perkOffer&&perkOffer.S===S))return;if(anyOverlay()||target){if(++tries<40)setTimeout(go,500);return}showPerk(due)};
+ fx.push({at:Math.min(animsDone()+0.35,now()+0.9),fn:go})}
+function perkCard(p){const free=p.k!=='coins'&&p.k!=='time'&&p.k!=='stop'&&p.k!=='shield';const d=p.k==='coins'?'+'+perkCoins()+' coins when you clear this lot. No help now.':p.d;
+ const ico=p.k==='coins'?'<span class="pkemo">\u{1FA99}</span>':p.k==='time'?'<span class="pkemo">⏱</span>':'<img src="'+pwIcon(p.k,96)+'" alt="">';
+ return'<button class="pw" data-k="'+p.k+'">'+ico+'<span class="pwt"><b>'+p.n+'</b><small>'+d+'</small></span></button>'}
+function showPerk(due){const ch=perkChoices(due);if(!ch.length)return;perkOffer={due,S};
+ $('pickTitle').textContent='Pick a perk';$('pickSub').textContent=(due*PERK_EVERY)+' cars are out. Choose one help for this level. It never costs stars.';
+ $('pkGrid').innerHTML=ch.map(perkCard).join('');$('ovPick').hidden=false;sfx('star',2);buzz(15)}
+function takePerk(k){const o=perkOffer;perkOffer=null;hideOv('ovPick');if(!o||o.S!==S||ended)return;S.pk=Math.max(S.pk|0,o.due);S.fp=S.fp||{};let msg='';
+ const fxp=()=>[cw/2,qFront[1]+cell];
+ if(k==='stop'){if(S.bays.length<L.bays+2){S.bays.push(null);bayFree.push(0);layout();const[x,y]=bayCenter(S.bays.length-1);pwFx('stop',x,y)}msg='Extra stop open.'}
+ else if(k==='time'){rushLeft+=30;msg='+30 seconds.'}
+ else if(k==='coins'){S.pkc=(S.pkc|0)+perkCoins();msg=perkCoins()+' coins banked. They are yours when you clear the lot.'}
+ else if(k==='shield'){shield+=3;msg='Your next 3 undos are free.'}
+ else{S.fp[k]=(S.fp[k]||0)+1;msg='Free '+PW[k].n+' saved. Find it in power-ups.'}
+ if(k!=='stop'){const[x,y]=fxp();ring(x,y,'#f5b82e',cell*2);sparks(x,y,12,'#ffe28a');sfx('combo',4)}
+ toast(msg);updateHUD();saveResume()}
 function rollLoot(n){const lv=mode.type==='level'?mode.n:save.unlocked;const pool=PWR.filter(p=>(p.min||0)<=lv);const out=[];for(let i=0;i<n;i++){const P=pool[Math.floor(Math.random()*pool.length)];save.inv[P.k]=(save.inv[P.k]||0)+1;out.push(P.k)}return out}
 
 // ---------- endless mode ----------
@@ -3546,10 +3606,10 @@ function nextWave(){mode.wave++;L=genCustom(mode.o,mode.wave,(mode.seed0+mode.wa
 function endlessCar(){mode.cars++;statMax('endless',mode.cars);goalBump('cars');if(mode.weekly)submitWeekly(false);const b=save.best[mode.key]||{cars:0,wave:0};if(mode.cars>b.cars||mode.wave>b.wave){save.best[mode.key]={cars:Math.max(b.cars,mode.cars),wave:Math.max(b.wave,mode.wave)};persist()}
  updateHUD();if(mode.cars%10===0)fx.push({at:now()+0.9,fn:showPick})}
 function showPick(){if(mode.type!=='endless')return;const pool=PWR.slice();const pick=[];while(pick.length<3){const P=pool.splice(Math.floor(Math.random()*pool.length),1)[0];pick.push(P)}
- $('pkTitle').textContent=mode.cars+' cars cleared!';
+ $('pickTitle').textContent=mode.cars+' cars cleared!';$('pickSub').textContent='Choose one to keep.';
  $('pkGrid').innerHTML=pick.map(P=>'<button class="pw" data-k="'+P.k+'"><img src="'+pwIcon(P.k,96)+'" alt=""><span class="pwt"><b>'+P.n+'</b><small>'+P.d+'</small></span></button>').join('');
  $('ovPick').hidden=false;sfx('star',2)}
-$('pkGrid').addEventListener('click',e=>{const b=e.target.closest('.pw');if(!b)return;const k=b.dataset.k;save.inv[k]=(save.inv[k]||0)+1;persist();hideOv('ovPick');pwFx(k,cw/2,qFront[1]+cell);toast(PW[k].n+' added to your power-ups.');updateHUD()});
+$('pkGrid').addEventListener('click',e=>{const b=e.target.closest('.pw');if(!b)return;const k=b.dataset.k;if(perkOffer){sfx('ui');takePerk(k);return}save.inv[k]=(save.inv[k]||0)+1;persist();hideOv('ovPick');pwFx(k,cw/2,qFront[1]+cell);toast(PW[k].n+' added to your power-ups.');updateHUD()});
 function endRun(){if(mode.weekly)submitWeekly(true);const b=save.best[mode.key];toast('Run saved: '+mode.cars+' cars, wave '+mode.wave+'.');showMenu()}
 
 // ---------- stats, achievements, garage ----------
