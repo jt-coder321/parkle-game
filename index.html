@@ -380,13 +380,13 @@ body.easyvis .btn.primary{background:linear-gradient(180deg,#ffa04d 0%,#c75400 1
 body.easyvis .card{border:0;box-shadow:0 8px 0 rgba(23,50,92,.18),0 20px 40px rgba(0,0,0,.2)}
 body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 #lvLoad{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,24,40,.45)}#lvLoad[hidden]{display:none}#lvLoad>div{background:#fff;border-radius:22px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;font:800 18px Nunito,system-ui,sans-serif;color:#2b2440;box-shadow:0 10px 30px rgba(0,0,0,.25)}#lvLoad i{width:40px;height:40px;border-radius:50%;border:5px solid #ffd23f;border-top-color:#e8484b;animation:lvspin .7s linear infinite}@keyframes lvspin{to{transform:rotate(360deg)}}
-#bonusChip{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#comboChip{position:fixed;left:50%;transform:translateX(-50%);top:100px;z-index:5;white-space:nowrap;background:rgba(34,40,58,.82);color:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:4px 14px;border-radius:99px;pointer-events:none;display:flex;gap:14px;align-items:center}#comboChip .tb{color:#bfe3ff}#comboChip .gd{color:#ffd23f}#comboChip.pop{animation:cpop .35s ease-out}@keyframes cpop{0%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
+#chipStack{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;max-width:92vw}#bonusChip{max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#comboChip{white-space:nowrap;background:rgba(34,40,58,.82);color:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:4px 14px;border-radius:99px;pointer-events:none;display:flex;gap:14px;align-items:center}#comboChip .tb{color:#bfe3ff}#comboChip .gd{color:#ffd23f}#comboChip.pop{animation:cpop .35s ease-out}@keyframes cpop{0%{transform:scale(1.2)}100%{transform:scale(1)}}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
 .townbox{max-height:62vh;overflow:auto;border-radius:16px;margin:8px 0;background:#8a919e}.townbox canvas{display:block;margin:0 auto}.wtown{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:8px 10px;border:0;border-radius:16px;background:#eef7e8;text-align:left;font:inherit;color:inherit;cursor:pointer}.wtown canvas{flex:none;border-radius:8px}.wtown span{display:flex;flex-direction:column;gap:2px}.wtown b{font-weight:900;font-size:14.5px}.wtown small{font-size:12.5px;color:var(--muted);font-weight:700}
 .upnext{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:72vw}.upnext big{font:900 30px var(--display,Nunito),system-ui,sans-serif;color:#2b2440}.upnext small{font-size:13px;color:#7a7f93;font-weight:800}.upnext em{font-style:normal;font-size:14.5px;font-weight:800;color:#2b2440;background:#fff4c8;border-radius:12px;padding:6px 10px}
 </style>
 
 <div id="app">
- <div id="bonusChip" hidden></div><div id="comboChip" hidden></div>
+ <div id="chipStack"><div id="bonusChip" hidden></div><div id="comboChip" hidden></div></div>
  <header id="hud">
   <button class="icon" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="lvl"><div id="lvlName">Level 1</div><div id="lvlSub">Riders waiting</div><div class="pbar"><i id="lvlBar"></i></div></div>
@@ -1955,7 +1955,8 @@ function bonusState(){if(!bonus)return null;const b=bonus;
 function bonusWon(){const st=bonusState();if(!st)return false;if(bonus.k==='coins')return st.ok;return!st.fail}
 function updateBonusChip(){const el=$('bonusChip');if(!el)return;if(!bonus||!S){el.hidden=true;return}const st=bonusState(),done=bonus.k==='coins'?st.ok:false;
  const txt=(st.fail?'✖ ':done?'✔ ':'\u{1F3AF} ')+bonusText(bonus)+(st.prog&&!st.fail&&!done?' · '+st.prog:'')+(save.bonus&&save.bonus[mode.n]?' (done before)':'');if(el.textContent!==txt)el.textContent=txt;el.className=st.fail?'fail':done?'ok':'';el.hidden=false;
- const h=$('hud');if(h){const r=h.getBoundingClientRect();el.style.top=(r.bottom+6)+'px'}}
+ placeChips()}
+function placeChips(){const h=$('hud'),st=$('chipStack');if(h&&st){const r=h.getBoundingClientRect();st.style.top=(r.bottom+6)+'px'}}
 function drawBonusCoins(t){if(!bonus||bonus.k!=='coins'||!S.bc)return;bonus.cells.forEach((i,k)=>{if(S.bc[k])return;const x=gx(i%L.w),y=gy((i/L.w)|0),r=cell*0.24,b=fxOn('motion')?Math.sin(t*3+k)*cell*0.04:0;
  cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+r*0.9,r*0.8,r*0.3,0,0,7);cx.fill();cx.fillStyle='#f5b82e';cx.beginPath();cx.arc(x,y+b,r,0,7);cx.fill();cx.strokeStyle='#c98a10';cx.lineWidth=Math.max(2,r*0.18);cx.stroke();cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(x-r*0.25,y+b-r*0.25,r*0.32,0,7);cx.fill();cx.fillStyle='#c98a10';cx.font='900 '+(r*1.1)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('$',x+r*0.05,y+b+r*0.08);cx.restore()})}
 function grabCoins(tr){if(!bonus||bonus.k!=='coins'||!S.bc||!tr||!tr.path)return;const t=now();for(const p of tr.path){const i=p[1]*L.w+p[0],k=bonus.cells.indexOf(i);if(k>=0&&!S.bc[k]){S.bc[k]=1;const x=gx(p[0]),y=gy(p[1]);fx.push({at:t+0.25,fn:()=>{sparks(x,y,10,'#ffd23f');floaters.push({x,y:y-cell*0.3,t0:now(),txt:'+coin',col:'#c98a10',small:true});sfx('pop',3);buzz(10)}})}}
@@ -2032,27 +2033,28 @@ function layout(){
  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
  if(!L)return;
  if(!S)return;
+ let chipPad=0;if(!V3.on&&turboOn()){const hb=$('hud')?$('hud').getBoundingClientRect().bottom:r.top;chipPad=Math.max(0,Math.round(hb+6+28*2+5+4-r.top))}// 2D: room for the goal and combo strips under the HUD
  const side=16,nS=slotCount();
  const wide=cw>620;
- const ringOn=(L.ring||1)>1;cell=Math.min((cw-side*2)/(L.w+1.1),(ch-8)/(L.h+1.1+(wide?(ringOn?6.6:5.8):(ringOn?6.2:4.6))),84);
+ const ringOn=(L.ring||1)>1;cell=Math.min((cw-side*2)/(L.w+1.1),(ch-8-chipPad)/(L.h+1.1+(wide?(ringOn?6.6:5.8):(ringOn?6.2:4.6))),84);
  if(wide){ // unfolded: grow the lot as far as the crowd and stops allow, with the crowd using the full width
-  const hi=Math.min((cw-side*2)/(L.w+1.1),(ch-8)/(L.h+1.1+2.2),96);
+  const hi=Math.min((cw-side*2)/(L.w+1.1),(ch-8-chipPad)/(L.h+1.1+2.2),96);
   for(let c=hi;c>cell;c-=1){const ps_=Math.min(c*0.66,34),lw_=ps_*0.5*3+ps_*0.32,sl_=ps_*0.58,zw_=cw-32,rl_=zw_-lw_,need_=L.queue.length/3*sl_;
    const bw_=Math.min(c*1.9,(cw-side*2-Math.max(4,c*0.1)*(nS-1))/nS),bh_=Math.min(c*1.45,bw_*0.95);
    const rows_=Math.max((L.ring||1)>1?3:1,Math.min(6,1+Math.ceil(Math.max(0,need_-(zw_/2-lw_/2))/rl_)));const tot=rows_*lw_+ps_*0.6+bh_+c*0.75+(L.h+1.1)*c+8;
-   if(tot<=ch&&rows_>=Math.min((L.ring||1)>1?3:3,1+Math.ceil(Math.max(0,need_-(zw_/2-lw_/2))/rl_))){cell=c;break}}
+   if(tot<=ch-chipPad&&rows_>=Math.min((L.ring||1)>1?3:3,1+Math.ceil(Math.max(0,need_-(zw_/2-lw_/2))/rl_))){cell=c;break}}
  }
  bayGap=Math.max(4,cell*0.1);
  bayW=Math.min(cell*(wide?1.9:2.3),(cw-side*2-bayGap*(nS-1))/nS);bayH=Math.min(cell*1.45,bayW*0.95);
  const bayH0=bayH;if(V3.on&&!save.settings.easy)bayH=Math.max(bayH0,Math.min(cell*2.25,bayW*1.9)); // 3D: stops are tall enough for a car parked nose-up
  const lotBlock=(L.h+1.1)*cell;let bayBlock=bayH+cell*0.75;
  {// riders keep one size on this screen, whatever the lot size (sized as for a standard 8 by 10 lot)
-  const refCell=Math.min((cw-side*2)/(8+1.1),(ch-8)/(10+1.1+(wide?(ringOn?6.6:5.8):(ringOn?6.2:4.6))),84);ps=Math.min(refCell*0.66,34)}ab=cw>620?3:2;laneW=ps*0.5*ab+ps*0.32;slotLen=ps*0.58;sp=ps*0.8;
+  const refCell=Math.min((cw-side*2)/(8+1.1),(ch-8-chipPad)/(10+1.1+(wide?(ringOn?6.6:5.8):(ringOn?6.2:4.6))),84);ps=Math.min(refCell*0.66,34)}ab=cw>620?3:2;laneW=ps*0.5*ab+ps*0.32;slotLen=ps*0.58;sp=ps*0.8;
  const zw0=wide?cw-32:Math.min(cw-32,Math.max(L.w*cell+cell*1.1,bayW*nS+bayGap*(nS-1))),rowLen=zw0-laneW,need=L.queue.length/ab*slotLen;
  const rowsNeed=1+Math.ceil(Math.max(0,need-(zw0/2-laneW/2))/rowLen),maxRows=Math.max(1,Math.floor((ch-8-lotBlock-bayBlock-ps*0.6)/laneW));
  let qRows=Math.min(rowsNeed,maxRows,6);if((L.ring||1)>1)qRows=Math.min(Math.max(qRows,wide?3:4),Math.max(1,maxRows));
  let qH=qRows*laneW+ps*0.6;
- let used=qH+bayBlock+lotBlock;if(bayH>bayH0&&used>ch-8){bayH=Math.max(bayH0,bayH-(used-(ch-8)));bayBlock=bayH+cell*0.75;used=qH+bayBlock+lotBlock}topY=Math.max(4,(ch-used)/2);
+ let used=qH+bayBlock+lotBlock;if(bayH>bayH0&&used>ch-8){bayH=Math.max(bayH0,bayH-(used-(ch-8-chipPad)));bayBlock=bayH+cell*0.75;used=qH+bayBlock+lotBlock}topY=Math.max(4,chipPad,(ch-used)/2);
  qTop=topY+ps*0.55;qBot=topY+qH;walkY=qBot+cell*0.3;bayY=qBot+cell*0.6;
  bayX0=(cw-(bayW*nS+bayGap*(nS-1)))/2;
  lotX=(cw-L.w*cell)/2;lotY=bayY+bayH+cell*0.15+cell*0.55;
@@ -2247,7 +2249,7 @@ function updateComboChip(){const el=$('comboChip');if(!el)return;const on=turboO
  let h='';if(on){const tc=S.tc|0;h+='<span>\u26A1 \u00d7'+(S.cb|0)+'</span><span class="tb">Turbo '+tc+'/'+TURBO_RUN+'</span>'}
  if(g)h+='<span class="gd">\u{1FA99} '+goldGot()+'/'+g+'</span>';
  const key=h;if(el.dataset.k!==key){if(el.dataset.k&&!el.hidden){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.dataset.k=key;el.innerHTML=h}
- const bc=$('bonusChip'),hd=$('hud');const r=bc&&!bc.hidden?bc.getBoundingClientRect():hd?hd.getBoundingClientRect():null;el.style.top=((r?r.bottom:64)+6)+'px';el.hidden=false}
+ el.hidden=false;placeChips()}
 function sentOf(ev){let k=0;for(const e of ev)if(e.t==='leave'&&!e.early)k++;return k}
 function afterTap(ev,id){goldCheck(ev);if(!turboOn())return;const k=sentOf(ev),ch0=S.cb|0;
  if(!k){if(ch0>=2){const[x,y]=bayCenter(Math.max(0,S.bays.length>>1));floaters.push({x,y:y-bayH*0.9,t0:animsDone(),txt:'Combo ended',col:'#8a93a8',small:true,dur:0.9})}S.cb=0;S.tc=0;return}
@@ -2620,7 +2622,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060005';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060037';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -4044,11 +4046,16 @@ function drawRingQueue(t,dt,started,T){const qEnd=visEnd(),W=Math.min(L.ring,Mat
   crowd.push({x:D.x,y:D.y+hop,q,rid,s:inRing?rs:ps*0.74,col:(L.mystery&&i>=Math.max(4,L.ring)&&S.q[q]>=0)?-2:S.q[q]})}
  crowd.sort((a,b)=>a.y-b.y);hatOn=save.equip.hat;
  for(const r_ of crowd){const si=clamp01((t-introT0-0.004*(r_.q-started))/0.4);if(si<=0)continue;cx.save();cx.translate(r_.x,r_.y);if(si<1){const k=easeOutBack(si);cx.scale(k,k)}drawPerson(0,0,r_.s,r_.col,t,true,r_.rid);if(isVip(r_.rid))drawCrown(0,0,r_.s);cx.restore();riderBadge(r_.x,r_.y,r_.s,r_.q)}
- {const grp={};ringList.forEach(r_=>{(grp[r_.c]||(grp[r_.c]=[])).push(r_.rid)});const bub=drawRingQueue.bub||(drawRingQueue.bub={}),brr=Math.min(ir*0.62,ps*0.8),rb=Math.max(brr+ps*0.34,ir-ps*0.3),bs=Math.max(7,ps*0.3);
+ {const grp={};ringList.forEach(r_=>{(grp[r_.c]||(grp[r_.c]=[])).push(r_.rid)});const BB=[];const bub=drawRingQueue.bub||(drawRingQueue.bub={}),brr=Math.min(ir*0.62,ps*0.8),rb=Math.max(brr+ps*0.34,ir-ps*0.3),bs=Math.max(7,ps*0.3);
   for(const c in bub)if(!grp[c])delete bub[c];
   for(const c in grp){const ids=grp[c],mid=ids[(ids.length-1)>>1],sl=ringSlots[tgt[mid]];if(!sl)continue;let a=sl.a+rot,B=bub[c];if(B==null)B=bub[c]=a;else{let d=((a-B)%6.2832+9.4248)%6.2832-3.1416;B+=d*Math.min(1,dt*2.2);bub[c]=B}
-   const ci=+c,n_=ids.length;scrDraw(cx0+Math.cos(B)*rb,cy0+Math.sin(B)*rb*(R?ringR/R:1),(bx,by,k)=>{const bs_=V3.on?Math.max(11,bs*k*1.15):bs;cx.fillStyle=ci<0?'#ffffff':COL[ci].c;cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.beginPath();cx.arc(bx,by,bs_,0,7);cx.fill();cx.stroke();cx.strokeStyle='rgba(43,36,64,.5)';cx.lineWidth=1;cx.beginPath();cx.arc(bx,by,bs_+1.5,0,7);cx.stroke();
-   cx.font='900 '+(bs_*1.15)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';colText(String(n_),bx,by+0.5,ci)})}}
+   BB.push({x:cx0+Math.cos(B)*rb,y:cy0+Math.sin(B)*rb*(R?ringR/R:1),ci:+c,n:ids.length})}
+  const drawB=(b,r)=>{cx.fillStyle=b.ci<0?'#ffffff':COL[b.ci].c;cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,r,0,7);cx.fill();cx.stroke();cx.strokeStyle='rgba(43,36,64,.5)';cx.lineWidth=1;cx.beginPath();cx.arc(b.x,b.y,r+1.5,0,7);cx.stroke();cx.font='900 '+(r*1.15)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';colText(String(b.n),b.x,b.y+0.5,b.ci)};
+  late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();if(V3.on)cx.setTransform(od,0,0,od,0,0);const M=V3.on?(x,y)=>V3.toScreen(x,y):(x,y)=>[x,y];const C=M(cx0,cy0),Q=M(cx0+cell,cy0),k=Math.max(0.5,Math.hypot(Q[0]-C[0],Q[1]-C[1])/cell),r=V3.on?Math.max(11,bs*k*1.1):bs,gap=r*2+3,hub=V3.on?r*2.2:Math.max(r*2.2,ps*0.75);
+   const P=BB.map(b=>{const p=M(b.x,b.y);return{x:p[0],y:p[1],ci:b.ci,n:b.n}});
+   for(let it=0;it<30;it++){for(const a of P){let dx=a.x-C[0],dy=a.y-C[1],d=Math.hypot(dx,dy)||1;if(d<hub){a.x=C[0]+dx/d*hub;a.y=C[1]+dy/d*hub}}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<gap){if(d<0.01){dx=1;dy=0;d=1}const m=(gap-d)/2;a.x-=dx/d*m;a.y-=dy/d*m;b.x+=dx/d*m;b.y+=dy/d*m}}}
+   for(const b of P)drawB(b,r);cx.restore()})}
  for(let sd=0;sd<2;sd++){if(!over[sd])continue;const lbl='+'+over[sd];cx.font='800 '+Math.max(12,ps*0.5)+'px Nunito, system-ui, sans-serif';const w=cx.measureText(lbl).width+14;const E=ringPaths[sd].P[ringPaths[sd].P.length-1];scrDraw(Math.min(cw-6-w/2,Math.max(6+w/2,E[0])),E[1]-ps*0.95,(hx,hy,k)=>{const h_=V3.on?Math.max(22,ps*0.68*k):ps*0.68;cx.font='800 '+(V3.on?Math.max(13,h_*0.7):Math.max(12,ps*0.5))+'px Nunito, system-ui, sans-serif';const w_=cx.measureText(lbl).width+14;if(V3.on)hy-=h_*0.6;cx.fillStyle='#22283a';rr(hx-w_/2,hy-h_/2,w_,h_,h_/2);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lbl,hx,hy+1)})}
  if(Object.keys(dispPos).length>S.q.length+40){const keep=new Set(S.qid.slice(started));for(const k in dispPos)if(!keep.has(+k))delete dispPos[k]}}
 // ---------- sceneries: 20 looks with animals, weather, landmarks, seasons and map extras ----------
@@ -4232,7 +4239,7 @@ function drawWeather(t,dt){const calm=!fxOn('motion');
    if(wxK==='bubbles'){cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,sz,0,7);cx.stroke()}else{const a=0.4+0.5*Math.sin(t*5+p.w);cx.fillStyle='rgba(255,'+(120+Math.floor(p.h/3))+',40,'+a+')';cx.beginPath();cx.arc(x,y,sz*0.5,0,7);cx.fill()}}}
  else if(wxK==='meteors'){const k=Math.floor(t/2.6),u=(t%2.6)/0.9;if(u<1){const r=mulberry32(k*131+7),x0=r()*cw,y0=r()*ch*0.4;cx.strokeStyle='rgba(255,250,220,'+(1-u)+')';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x0+u*cell*4,y0+u*cell*2);cx.lineTo(x0+u*cell*4-cell*1.6,y0+u*cell*2-cell*0.8);cx.stroke()}}
  const hol=holiday();
- if(hol==='lights'){const pad=cell*0.55,x0=lotX-pad,y0=lotY-pad,w=L.w*cell+pad*2,h=L.h*cell+pad*2,per=2*(w+h),n=Math.max(16,Math.floor(per/(cell*0.6))),cs=['#e8484b','#45c07f','#f5b82e','#2c66e0'];for(let i=0;i<n;i++){let d=i/n*per,x,y;if(d<w){x=x0+d;y=y0}else if(d<w+h){x=x0+w;y=y0+d-w}else if(d<2*w+h){x=x0+w-(d-w-h);y=y0+h}else{x=x0;y=y0+h-(d-2*w-h)}const on=Math.sin(t*3+i*1.3)>-0.2;cx.fillStyle=on?cs[i%4]:'rgba(120,120,120,.6)';cx.beginPath();cx.arc(x,y,Math.max(2.5,cell*0.07),0,7);cx.fill()}}
+ // December blinking lot lights removed: Jonathan found the glowing dots distracting
  if(hol==='hearts'){const k=Math.floor(t/1.4);for(let j=0;j<3;j++){const r=mulberry32((k-j)*71+3),u=((t%1.4)+j*1.4)/4.2,x=r()*cw,y=ch*(1-u)-cell;if(u>1)continue;cx.save();cx.globalAlpha=0.6*(1-u);cx.fillStyle='#ff5a8a';const s_=cell*0.2;cx.beginPath();cx.moveTo(x,y+s_*0.8);cx.bezierCurveTo(x-s_*1.4,y-s_*0.2,x-s_*0.5,y-s_*1.2,x,y-s_*0.4);cx.bezierCurveTo(x+s_*0.5,y-s_*1.2,x+s_*1.4,y-s_*0.2,x,y+s_*0.8);cx.fill();cx.restore()}}}
 function thunder(){if(!AC||!save.settings.sfx)return;const t=AC.currentTime+0.05,s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=AC.createGain();env(g,t,0.08,0.12,1.4);s.connect(f);f.connect(g);g.connect(sfxG);s.start(t);s.stop(t+1.8)}
 // ---- scene thumbnails for the map and postcards ----
