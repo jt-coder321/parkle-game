@@ -61,6 +61,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .stars{display:flex;justify-content:center;gap:8px}
 .stars svg{width:52px;height:52px}
+#wStars .wsv{display:flex;flex-direction:column;align-items:center;width:96px}
+#wStars .sc{font-weight:800;font-size:12px;line-height:1.15;margin-top:2px;color:#1f7a4d;text-align:center}
+#wStars .sc.no{color:#c0392b}
+#wStars .sc.off{color:#8a8fa0}
+#wStars .sc small{display:block;font-size:11px;font-weight:700;opacity:.85}
 .stars svg.on{animation:starpop .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes starpop{from{transform:scale(0) rotate(-40deg)}}
 #lvGrid{display:block}
@@ -1991,7 +1996,7 @@ function goLevel(n){if(goBusy&&Date.now()-goBusy<12000)return;if(mode.type!=='le
  if(lvCache.has(n)||genOff)go();else lvAsk(n,go);setTimeout(()=>{if(!done){genOff=true;fin()}},10000)}
 // ---------- bonus goal: a different extra goal on every level ----------
 const BONUS=['vip','coins','chain','clock','expert','noundo','solo'],BONUS_PAY=10;
-const GOAL_ICON={vip:'\u{1F451}',coins:'\u{1FA99}',chain:'\u26D3\uFE0F',clock:'\u23F1\uFE0F',expert:'\u{1F17F}\uFE0F',noundo:'<img class="gIco" alt="" src="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><circle cx=\'12\' cy=\'12\' r=\'10\' fill=\'%23fff\' stroke=\'%23e3343b\' stroke-width=\'2.6\'/><path d=\'M8.6 9.6h5.2a3.4 3.4 0 0 1 0 6.8H10\' fill=\'none\' stroke=\'%232b2440\' stroke-width=\'2.3\' stroke-linecap=\'round\'/><path d=\'M10.7 6.9 7.9 9.6l2.8 2.7\' fill=\'none\' stroke=\'%232b2440\' stroke-width=\'2.3\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/><path d=\'M5.2 5.2 18.8 18.8\' stroke=\'%23e3343b\' stroke-width=\'2.6\' stroke-linecap=\'round\'/></svg>">',solo:'\u{1F9E0}'};
+const GOAL_ICON={vip:'\u{1F451}',coins:'\u{1FA99}',chain:'\u26D3\uFE0F',clock:'\u23F1\uFE0F',expert:'\u{1F68F}',noundo:'<img class="gIco" alt="" src="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'><circle cx=\'12\' cy=\'12\' r=\'10\' fill=\'%23fff\' stroke=\'%23e3343b\' stroke-width=\'2.6\'/><path d=\'M8.6 9.6h5.2a3.4 3.4 0 0 1 0 6.8H10\' fill=\'none\' stroke=\'%232b2440\' stroke-width=\'2.3\' stroke-linecap=\'round\'/><path d=\'M10.7 6.9 7.9 9.6l2.8 2.7\' fill=\'none\' stroke=\'%232b2440\' stroke-width=\'2.3\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/><path d=\'M5.2 5.2 18.8 18.8\' stroke=\'%23e3343b\' stroke-width=\'2.6\' stroke-linecap=\'round\'/></svg>">',solo:'\u{1F9E0}'};
 // the biggest number of full cars a single tap sends off along the solver's winning order
 function chainMax(L_){try{const S_=initState(L_);let m=0;for(const id of L_.sol){const ev=[];applyTap(L_,S_,id,ev,null);let k=0;for(const e of ev)if(e.t==='leave'&&!e.early)k++;if(k>m)m=k}return m}catch(e){return 0}}let bonus=null,playT=0,lastBonus=null;
 function coinCells(L_){try{const S_=initState(L_),occ0=new Set();L_.cells.forEach(cs=>cs.forEach(([x,y])=>occ0.add(y*L_.w+x)));const cand=new Set();
@@ -2015,6 +2020,7 @@ function goalPop(){if(!bonus||!$('ovIntro').hidden||anyOverlay())return;let el=$
  el.innerHTML='<i>'+GOAL_ICON[bonus.k]+'</i><b>'+goalNum(bonus)+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('star',2)}
 function goalNum(b){return b.k==='coins'?'\u00d7'+b.cells.length:b.k==='clock'?mmss(b.lim):b.k==='expert'?'\u2264'+b.K:b.k==='chain'?'\u00d7'+b.K:b.k==='vip'?'\u00d7'+Object.keys(L._gold||{}).length:''}
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function goalName(b){const K=b.K;return{vip:'Crowns',coins:'Coins',chain:'Chain',clock:'Time',expert:'Max '+stopsTxt(K),noundo:'No undo',solo:'No boosts'}[b.k]||'Goal'}
 function bonusText(b){return!b?'':b.k==='vip'?'Get every crown rider in before their number runs out':b.k==='chain'?'Send '+b.K+' full cars off with one tap':b.k==='coins'?'Grab all '+b.cells.length+' coins on the road':b.k==='clock'?'Clear it in under '+mmss(b.lim):b.k==='noundo'?'Win without undo':b.k==='solo'?'Win with no hints or boosts':'Never use more than '+b.K+' stop'+(b.K>1?'s':'')+' at once'}
 function bonusState(){if(!bonus)return null;const b=bonus;
  if(b.k==='coins'){const got=(S.bc||[]).filter(Boolean).length;return{ok:got===b.cells.length,fail:false,prog:got+'/'+b.cells.length}}
@@ -2080,7 +2086,7 @@ function beginPlay(){
  else if(L.boss&&mode.type==='level'&&!save.seen['boss'+mode.n]){if(isFinale(mode.n)){const C_=CHAPTERS[chapterOf(mode.n)];showIntro('Finale: '+C_.finale,C_.ftext+' The biggest lot of the '+C_.name+' chapter.','boss','Level '+mode.n)}else{const B=mode.n%25===0?DISTRICT_BOSS:BOSS_INFO;showIntro(B.title,B.text,'boss','Level '+mode.n)}}
  else if(L.chal&&mode.type==='level'&&!save.seen['ch'+mode.n])showIntro('Challenge: '+CHALLENGES[L.chal].title,CHALLENGES[L.chal].text+' Clear it for 2 bonus power-ups and a medal.','chal'+L.chal,'Level '+mode.n);
  else if(mode.type==='level'&&mode.n>1&&(mode.n-1)%25===0&&!save.seen['d'+districtOf(mode.n)]){const d_=districtOf(mode.n),I_=SC[DISTRICTS[d_%DISTRICTS.length].theme];showIntro('Welcome to '+districtName(d_),'District '+(d_+1)+' has its own look, music, animals and weather. Spot the '+I_.lm.toLowerCase()+'! Beat the district boss at level '+((d_+1)*25)+' to earn its postcard.','scene:'+d_,'New district','d'+d_)}
- else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also stay at or under par. Par is the most stops you should have in use at once, shown at the top. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
+ else if(parMode()&&mode.n>=3&&!save.seen.stars2)showIntro('New star rules','1 star: clear the lot. 2 stars: perfect boarding, so no rider is sent home and no car leaves half empty. 3 stars: also never have more stops in use at once than the max shown at the top. Undo never costs stars, and every level has '+FREE_UNDOS+' free undos.','boss','New','stars2');
  else if(mode.type==='level'&&mode.n>=TURBO_FROM&&!save.seen.turbo)showIntro('Chain clear','One tap that sends 2 full cars off at once makes a chain. Each chain turns a stuck car into a turbo car \u26A1 that zooms straight out.','turbo','New','turbo');
  else if(mode.type==='level'&&L.gold&&!save.seen.gold)showIntro('Crown riders','Get every gold rider into a car before their number runs out.','gold','New goal','gold');
  else if(L.flavor&&mode.type==='level'&&!save.seen['fl_'+L.flavor.k])showIntro(L.flavor.name,L.flavor.text+' Each level has its own twist like this.',FLV_ICON[L.flavor.k]||(L.feats[0]||'packs'),'New lot type','fl_'+L.flavor.k);
@@ -2098,7 +2104,7 @@ function resetView(){
 function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
  $('lvlName').innerHTML=levelLabel()+(L.isNight?'<span class="tag">\u{1F319}</span>':'')+(mode.type==='level'&&!L.isNight&&hardKind(mode.n)?'<span class="tag">'+'\u{1F525}'.repeat(hardKind(mode.n))+'</span>':'')+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
- const bits=[left+' riders waiting'];if(parMode())bits.unshift(parOk()?'Par '+L.par+' stop'+(L.par>1?'s':''):'Over par ('+S.peak+' of '+L.par+')');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
+ const bits=[left+' riders waiting'];if(parMode())bits.unshift(parOk()?'\u2B50 Max '+stopsTxt(L.par):'\u2B50 Max '+stopsTxt(L.par)+' missed');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
  {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}if(mode.type==='level'&&hotNew&&save.hot.n>0)bits.unshift('\u{1F525} '+save.hot.n+' in a row');
  if(rushOn)bits.unshift('\u23F1 '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'));if(L.fog)bits.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!bits.includes(wl))bits.push(wl)}if(L.feats.includes('frozen')&&!bits.includes('Snow'))bits.push('Snow');
  $('lvlSub').textContent=bits.join(' · ');updateBonusChip();updateComboChip();
@@ -2236,7 +2242,7 @@ function tapCar(id){
  hist.push(cloneS(S));if(hist.length>200)hist.shift();redo=[];
  const ev=[];grabCoins(w.tr);applyTap(L,S,id,ev,w.tr);reveal(L,S);playEvents(ev);afterTap(ev,id);sfx('tap');buzz(8);hintCar=-1;updateHUD();checkEnd();saveResume();dangerCheck();
  if(parMode()&&!ended){if(!wasteSaid&&L.cleanOk&&S.waste>0){wasteSaid=true;toast('A seat went to waste. Perfect boarding is off for this try, so 1 star is the most now.');}
-  else if(!overParSaid&&!parOk()){overParSaid=true;toast('Over par: '+S.peak+' stops in use. 3 stars need '+L.par+' or fewer at once.')}}
+  else if(!overParSaid&&!parOk()){overParSaid=true;toast(S.peak+' stops in use. The 3rd star needs '+L.par+' or fewer at once.')}}
  if(tut&&(tut.step===0||tut.step===2))tutNext();
 }
 
@@ -2328,6 +2334,11 @@ const FREE_UNDOS=3,UNDO_COST=3;let lastChain=0,lastFlaw=false;let timeBuys=0,ove
 const parMode=()=>mode.type==='level'&&L&&L.par>0;
 const perfectOk=()=>!L.cleanOk||!(S.waste>0);
 const parOk=()=>!(L.par>0)||(S.peak||0)<=L.par;
+const stopsTxt=k=>k+' stop'+(k===1?'':'s');
+// what each of the 3 stars asks for, shown right under the stars on the win screen
+function starCaps(){const pb=perfectOk(),po=parOk();
+ const c3=!po?{ok:false,t:'Max '+stopsTxt(L.par),sub:'you used '+(S.peak||0)}:timeBuys?{ok:false,t:'No extra time'}:{ok:true,t:'Max '+stopsTxt(L.par)};
+ if(!pb&&c3.ok)Object.assign(c3,{off:true,sub:'needs \u2B50 2'});return[{ok:true,t:'Cleared'},{ok:pb,t:'Cars full',sub:pb?'':'seats wasted'},c3]}
 // ---------- combo and turbo cars: send a full car off on every tap in a row; 4 in a row turns a stuck car into a turbo car ----------
 const TURBO_FROM=5,TURBO_RUN=4,TURBO_MAX=2,COMBO_PAY=5;
 function turboOn(){return(mode.type==='level'&&mode.n>=TURBO_FROM)||mode.type==='daily'}
@@ -2370,7 +2381,7 @@ function goldN(){return L&&L.gold?Object.keys(L.gold).length:0}
 // chains: cars in a row that leave full while you stay at or under par; every 5 pays coins on a win
 const chainPay=k=>k>=15?15:k>=10?10:5;
 function chainCheck(ch0){const c=S.chain||0;if(c>ch0){for(let k=ch0+1;k<=c;k++)if(k%5===0){S.cpay=(S.cpay||0)+chainPay(k);const at=animsDone();fx.push({at,fn:()=>{const[x,y]=bayCenter(Math.max(0,S.bays.length>>1));floaters.push({x,y:y-bayH*0.9,t0:now(),txt:'Chain ×'+k+'! +'+chainPay(k)+' coins',col:'#f5b82e',big:1.35,dur:1.6});sfx('combo',Math.min(8,k/5+2));buzz([15,30,15])}})}}
- else if(ch0>=3&&c===0)toast('Chain broken at '+ch0+'. Fill cars all the way and stay under par to build it again.')}
+ else if(ch0>=3&&c===0)toast('Chain broken at '+ch0+'. Fill cars all the way and stay within the stop limit to build it again.')}
 function levelStars(){if(!parMode())return undos===0?3:undos<=3?2:1;let st=1;if(perfectOk()){st=2;if(parOk())st=3}if(timeBuys)st=Math.min(st,2);return st}
 function winCoins(stars,prev,lv){const prog=Math.floor((lv||1)/25)*2,pay=x=>x?STAR_COINS[x]+prog:0;const c=pay(stars)-pay(prev);return prev?(c>0?c:2):c}
 let lastMoon=false;
@@ -2384,7 +2395,7 @@ function recordWin(){bumpStreak();hotWin();townWinCard.prev=mode.type==='level'?
  const isBoss=L.boss&&mode.type==='level',bigBoss=isBoss&&mode.n%25===0;lastLoot=isBoss&&first?rollLoot(bigBoss?3:2):[];
  if(save.failRun&&mode.type==='level'&&save.failRun.n===mode.n)save.failRun=null;lastCoins=(mode.type==='endless'?Math.max(4,stars*4):winCoins(stars,prev,mode.type==='level'?mode.n:save.unlocked))+(first?(isBoss?(bigBoss?50:25):0)+(mode.type==='daily'?20:0)+(mode.type==='pack'?15:0)+(L.chal&&mode.type==='level'?25:0):0);save.coins+=lastCoins;
  if(L.chal&&mode.type==='level'){save.medals=save.medals||{};save.medals[mode.n]=1}
- lastBonus=null;if(bonus&&mode.type==='level'){save.bonus=save.bonus||{};const ok=bonusWon(),fresh=ok&&!save.bonus[mode.n];if(ok)save.bonus[mode.n]=1;if(fresh){save.coins+=BONUS_PAY;lastCoins+=BONUS_PAY}lastBonus={ok,fresh,txt:bonusText(bonus),ico:GOAL_ICON[bonus.k]}}
+ lastBonus=null;if(bonus&&mode.type==='level'){save.bonus=save.bonus||{};const ok=bonusWon(),fresh=ok&&!save.bonus[mode.n];if(ok)save.bonus[mode.n]=1;if(fresh){save.coins+=BONUS_PAY;lastCoins+=BONUS_PAY}lastBonus={ok,fresh,txt:bonusText(bonus),ico:GOAL_ICON[bonus.k],name:goalName(bonus)}}
  lastChain=0;lastFlaw=false;if(parMode()){if(prev<3&&S.cpay){lastChain=S.cpay;save.coins+=S.cpay;lastCoins+=S.cpay}if(stars===3&&!undos&&!hints&&!pwUsedLevel&&!timeBuys){save.flaw=save.flaw||{};lastFlaw=!save.flaw[mode.n];save.flaw[mode.n]=1}}
  lastGold=0;if(goldGot()&&(mode.type==='level'||mode.type==='daily')){lastGold=goldGot()*GOLD_TIP+(goldGot()===goldN()&&goldN()>1?GOLD_TIP:0);save.coins+=lastGold;lastCoins+=lastGold}
  lastMoon=false;if(L.isNight&&mode.type==='level'){save.moon=save.moon||{};if(!save.moon[mode.n]){save.moon[mode.n]=1;lastMoon=true;save.coins+=15;lastCoins+=15}}
@@ -2444,18 +2455,16 @@ function showWin(){
  const stars=lastStars||1;
  const label=mode.type==='daily'?'Daily puzzle':mode.type==='pack'?levelLabel():'Level '+mode.n;
  $('wTitle').textContent=mode.type==='level'&&isFinale(mode.n)?CHAPTERS[chapterOf(mode.n)].finale+' cleared!':L.boss&&mode.type==='level'?'Boss lot cleared!':'Lot cleared!';
- $('wStars').innerHTML=[0,1,2].map(i=>starSvg(i<stars,i)).join('');
+ {const cap=parMode()?starCaps():null;$('wStars').innerHTML=[0,1,2].map(i=>cap?'<div class="wsv">'+starSvg(i<stars,i)+'<span class="sc '+(cap[i].off?'off':cap[i].ok?'ok':'no')+'">'+(cap[i].off?'':cap[i].ok?'\u2714 ':'\u2716 ')+cap[i].t+(cap[i].sub?'<small>'+cap[i].sub+'</small>':'')+'</span></div>':starSvg(i<stars,i)).join('')}
  const bits=[label];
  if(!parMode()&&stars<3&&undos)bits.push(undos+' undo'+(undos===1?'':'s'));
  if(mode.type==='daily')bits.push('Streak '+streakNow());
  if(lastCoins)bits.push('+'+lastCoins+' \u{1FA99}');
  $('wText').textContent=bits.join(' · ');
  {const st=$('wStarWhy');if(st){const T=[];const tile=(ok,ico,val,lbl)=>T.push('<span class="wt '+(ok?'ok':'no')+'"><i>'+ico+'</i><b>'+val+'</b><small>'+lbl+'</small></span>');
-  if(parMode()){const pb=perfectOk(),po=parOk();tile(pb,'\u{1F465}',pb?'✔':'✖','Boarding');tile(pb&&po,'\u{1F17F}️',(S.peak||0)+'/'+L.par,'Stops')}
-  if(timeBuys)tile(false,'⏱','✖','Time');
   if(goldN())tile(goldGot()>0,'\u{1FA99}',goldGot()+'/'+goldN(),lastGold?'+'+lastGold:'Gold');
   if(parMode()&&lastChain)tile(true,'\u26D3\uFE0F','+'+lastChain,'Chains');
-  if(lastBonus)tile(lastBonus.ok,lastBonus.ico||'\u{1F3AF}',lastBonus.ok?'✔':'✖',lastBonus.fresh?'+'+BONUS_PAY:'Goal');
+  if(lastBonus)tile(lastBonus.ok,lastBonus.ico||'\u{1F3AF}',lastBonus.ok?(lastBonus.fresh?'+'+BONUS_PAY:'✔'):'✖',lastBonus.name||'Goal');
   if(parMode()&&lastFlaw)tile(true,'\u{1F48E}','✔','Flawless');
   if(L.isNight)tile(true,'\u{1F319}',lastMoon?'+15':'✔','Night');
   if(mode.type==='level'&&lastPerkCoins)tile(true,'\u{1FA99}','+'+lastPerkCoins,'Bank');
@@ -2715,7 +2724,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060340';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060349';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
