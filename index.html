@@ -2934,7 +2934,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612062102';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612062130';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -3059,7 +3059,7 @@ function drawCarRaw(c,pts,opt){const th=opt.th||cell*0.74,col=opt.col||carColor(
  }else{
  cx.save();cx.translate(0,th*0.09);strokePoly(pts,th+2,'rgba(0,0,0,.22)');cx.restore();
  strokePoly(pts,th+Math.max(2,cell*0.06),opt.flash?'#ffffff':col.d);
- strokePoly(pts,th,col.c);
+ strokePoly(pts,th,col.c);if(col.stripe)strokePoly(pts,th*0.36,col.stripe);
  // roof highlight
  if(c.len>1){const a=pts[0],ln=Math.hypot(h[0]-a[0],h[1]-a[1]);if(ln>cell*0.4){const ins=th*0.08;cx.save();cx.globalAlpha=0.28;strokePoly(pts.map((p,i)=>i===pts.length-1?[p[0]-dx*th*0.35,p[1]-dy*th*0.35]:p),th*0.38,'#ffffff');cx.restore()}}
  // windshield
@@ -3319,7 +3319,7 @@ function drawEasyBus(px,py,ang,Lp,W,col,opt){
  cx.save();cx.translate(px,py-lift);cx.rotate(ang);
  cx.fillStyle=GLS;rr(hl-W*0.34,-hw+W*0.12,W*0.24,W*0.76,W*0.1);cx.fill();
  cx.fillStyle='rgba(255,255,255,.55)';rr(hl-W*0.3,-hw+W*0.2,W*0.06,W*0.28,W*0.03);cx.fill();
- const rw=Math.max(W*0.2,Lp-W*0.6);cx.fillStyle=col.l||col.c;rr(-hl+W*0.14,-hw+W*0.2,rw,W*0.6,W*0.16);cx.fill();
+ const rw=Math.max(W*0.2,Lp-W*0.6);cx.fillStyle=col.roof||col.l||col.c;rr(-hl+W*0.14,-hw+W*0.2,rw,W*0.6,W*0.16);cx.fill();
  cx.fillStyle='rgba(255,255,255,.65)';rr(-hl+W*0.22,-hw+W*0.26,rw*0.6,W*0.08,W*0.04);cx.fill();
  if(!opt.noArrow){if(opt.back){cx.save();cx.rotate(Math.PI);drawDirArrow(Lp,W,col);cx.restore()}else drawDirArrow(Lp,W,col)}
  cx.restore()}
@@ -3382,9 +3382,10 @@ function drawVehicleRaw(c,px,py,ang,Lp,W,col,opt){
  cx.fillStyle=g;rr(-hl,-hw,Lp,W,r);cx.fill();
  cx.lineWidth=Math.max(2,W*0.085);cx.strokeStyle=opt.flash?'#ffffff':INK;cx.stroke();
  {const F=opt.finish||finOn;if(F&&F!=='none'&&v!=='camper')drawFinish(F,hl,hw,Lp,W,r,col)}
+ if(col.stripe){cx.save();rr(-hl,-hw,Lp,W,r);cx.clip();cx.fillStyle=col.stripe;cx.fillRect(-hl,-W*0.2,Lp,W*0.14);cx.fillRect(-hl,W*0.06,Lp,W*0.14);cx.restore();rr(-hl,-hw,Lp,W,r);cx.lineWidth=Math.max(2,W*0.085);cx.strokeStyle=INK;cx.stroke()}
  const L_=Lp,gw=W*0.72;
  const ws=(x0,len,inset)=>glass(x0,-gw/2+(inset||0),len,gw-(inset||0)*2,W*0.12);
- const roof=(x0,x1,colr)=>{cx.fillStyle=colr||col.l;rr(x0,-hw*0.7,x1-x0,hw*1.4,W*0.16);cx.fill()};
+ const roof=(x0,x1,colr)=>{cx.fillStyle=colr||col.roof||col.l;rr(x0,-hw*0.7,x1-x0,hw*1.4,W*0.16);cx.fill()};
  switch(v){
   case'sedan':ws(hl-L_*0.38,L_*0.13);roof(-hl+L_*0.3,hl-L_*0.38);ws(-hl+L_*0.16,L_*0.12);break;
   case'hatch':ws(hl-L_*0.38,L_*0.13);roof(-hl+L_*0.12,hl-L_*0.38);ws(-hl+L_*0.05,L_*0.08);break;
@@ -3671,7 +3672,7 @@ function frameInner(){
  // bay cars (visits)
  carMood='happy';
  const thB=Math.min(bayH*0.46,cell*0.7),lenB=bayW*0.78-thB;
- for(let i=0;i<visits.length;i++){const v=visits[i],c=L.cars[v.car],col=COL[ccol(c)];
+ for(let i=0;i<visits.length;i++){const v=visits[i],c=L.cars[v.car],col=v.car===eightId?eightPal(COL[ccol(c)]):COL[ccol(c)];
   const[bx,by]=bayCenter(v.bay);
   if(t<v.arriveAt){if(t<v.driveEnd)continue;const a=anims[v.car];if(!a)continue;
    const sm=a.s1-(c.len-1)/2,p0=pointAt(a.poly,sm),d0=dirAt(a.poly,a.s1);
@@ -5124,7 +5125,7 @@ function eightDraw(){if(eightId<0||!S||S.gone[eightId]||anims[eightId])return;co
 frameInner=(f=>function(){const on=L&&S&&eightId>=0&&!ended;if(on&&V3.on)eightDraw();f();if(on&&!V3.on)eightDraw()})(frameInner);
 showLevels=(f=>function(){f();const E_=save.eight||{};for(const b of document.querySelectorAll('#ovLevels .node[data-n]'))if(E_[b.dataset.n]&&!b.querySelector('.eight'))b.insertAdjacentHTML('beforeend','<i class="eight" aria-label="8 car done">8</i>')})(showLevels);
 drawIntroIcon=(f=>function(k){if(k!=='eight'&&k!=='pic')return f(k);f('none');const c=$('iIco'),g=c.getContext('2d');const old=cx,oc=cell;cx=g;cell=64;try{
- if(k==='eight'){const fake={id:-1,len:2,color:5,frozen:0,lock:-1,key:-1,cap:4};const S0=S;S={dep:0,gone:[0],rev:[1]};try{drawCar(fake,[[60,100],[132,100]],{th:46,col:COL[5],dir:[1,0]})}catch(e){}S=S0;drawEightBall(72,100,22)}
+ if(k==='eight'){const fake={id:-1,len:2,color:5,frozen:0,lock:-1,key:-1,cap:4};const S0=S;S={dep:0,gone:[0],rev:[1]};try{drawCar(fake,[[60,100],[132,100]],{th:46,col:eightPal(COL[5]),dir:[1,0]})}catch(e){}S=S0;drawEightBall(72,100,22)}
  else{const P_=PIX.make(7,144,144);g.imageSmoothingEnabled=false;g.drawImage(PIX.toCanvas(P_.bg),24,24,144,144);g.drawImage(PIX.toCanvas(P_.fg),24,24,144,144)}}finally{cx=old;cell=oc}})(drawIntroIcon);
 
 // ---------- Picture under the lot: every campaign level hides its own pixel picture under the cars ----------
@@ -5197,6 +5198,23 @@ updateHUD=(f=>function(){f();try{pnUpdate()}catch(e){console.error(e)}})(updateH
 checkEnd=(f=>function(){f();try{pnUpdate()}catch(e){}})(checkEnd);
 beginPlay=(f=>function(){f();try{pnUpdate()}catch(e){}})(beginPlay);
 
+
+// ---------- 8 car is painted black (Jonathan 2026-12-06): black body, roof and racing stripes keep its real color so riders still match ----------
+const EIGHT_BODY='#262a33',eightPals=new Map();
+function eightPal(r){if(!r||r===FOGC||(typeof TARPC!=='undefined'&&r===TARPC))return r;let p=eightPals.get(r);if(!p){p={c:EIGHT_BODY,d:'#0e1015',l:'#4a5060',dd:r.c,stripe:r.c,roof:r.c,n:r.n,e8:1};eightPals.set(r,p)}return p}
+carColor=(f=>function(c){const r=f(c);return c&&eightId>=0&&c.id===eightId&&mode.type==='level'?eightPal(r):r})(carColor);
+function eight3D(){if(!V3.carObj||V3.carObjL!==L)return;for(const k in V3.carObj){const q=V3.carObj[k];if(q.e8&&+k!==eightId)q.e8.g.visible=false}
+ const o=V3.carObj[eightId];if(eightId<0||!o||!o.g.visible)return;const r=V3.cars.get(eightId);
+ if(!r||r.flash||!r.col||!r.col.e8){if(o.e8)o.e8.g.visible=false;return}
+ const T=V3.T,c=L.cars[eightId];
+ if(!o.e8){const G=o.G,st=V3VS[c.variant||'sedan']||V3VS.sedan,F=V3.F,hs=F.hs||1,ch=(st.ch||0)*(F.toy?1.2:1)*hs,g=new T.Group(),ms=[];
+  const add=(w,l,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,0.024,l),V3.paint(r.col.stripe));m.position.set(x,y,z);g.add(m);ms.push(m)};
+  if(!st.boat){const hy=G.roofY-ch+0.013;for(const sx of[-0.085,0.085])add(0.1,G.Lz-0.12,sx,hy,0);
+   if(!st.bus&&st.cab){const f=-G.Lz/2+st.cab[0]*G.Lz,b=-G.Lz/2+st.cab[1]*G.Lz;add(G.W-0.22,Math.max(0.12,b-f-0.22),0,G.roofY+0.014,(f+b)/2+0.02)}}
+  o.body.add(g);o.e8={g,ms,hex:null}}
+ o.e8.g.visible=true;if(o.e8.hex!==r.col.stripe){o.e8.hex=r.col.stripe;const pm=V3.paint(r.col.stripe);for(const m of o.e8.ms)m.material=pm}
+ const bm=V3.paint(EIGHT_BODY,r.glow?'glow':'');for(const m of o.meshes)if(m.userData.k==='paint')m.material=bm;o.hex='e8'}
+V3.syncCars=(f=>function(){const out=f.apply(this,arguments);try{eight3D()}catch(e){}return out})(V3.syncCars);
 // ---------- boot ----------
 applyTheme();setMusic(save.settings.music);
 applyUiPrefs();
