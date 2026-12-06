@@ -2455,7 +2455,7 @@ function showWin(){
  const stars=lastStars||1;
  const label=mode.type==='daily'?'Daily puzzle':mode.type==='pack'?levelLabel():'Level '+mode.n;
  $('wTitle').textContent=mode.type==='level'&&isFinale(mode.n)?CHAPTERS[chapterOf(mode.n)].finale+' cleared!':L.boss&&mode.type==='level'?'Boss lot cleared!':'Lot cleared!';
- {const cap=parMode()?starCaps():null;$('wStars').innerHTML=[0,1,2].map(i=>cap?'<div class="wsv">'+starSvg(i<stars,i)+'<span class="sc '+(cap[i].off?'off':cap[i].ok?'ok':'no')+'">'+(cap[i].off?'':cap[i].ok?'\u2714 ':'\u2716 ')+cap[i].t+(cap[i].sub?'<small>'+cap[i].sub+'</small>':'')+'</span></div>':starSvg(i<stars,i)).join('')}
+ $('wStars').innerHTML=[0,1,2].map(i=>starSvg(i<stars,i)).join('');
  const bits=[label];
  if(!parMode()&&stars<3&&undos)bits.push(undos+' undo'+(undos===1?'':'s'));
  if(mode.type==='daily')bits.push('Streak '+streakNow());
@@ -2724,7 +2724,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060349';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060350';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
