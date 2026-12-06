@@ -95,7 +95,28 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .spanes{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow:auto;padding:2px 2px 6px;margin:0 -2px}
 .spane{display:flex;flex-direction:column;gap:10px}.spane[hidden]{display:none}
 .sgroup{background:color-mix(in srgb,var(--chip) 55%,var(--panel));border:2px solid var(--line);border-radius:18px;padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
-.sgroup .set{border-bottom:1px solid var(--line);padding:8px 0}.sgroup .set:last-child{border-bottom:0}
+.sgroup .set{border-bottom:1px solid var(--line);padding:8px 0}
+.lpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lp{border:0;border-radius:16px;padding:8px 10px 10px;background:var(--chip);color:var(--panelInk);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;box-shadow:0 2px 0 var(--line)}
+.lp svg{width:64px;height:40px}
+.lp b{font-size:16px}
+.lp small{font-weight:700;font-size:12px;color:var(--muted);text-align:center}
+.lp[aria-checked="true"]{outline:3px solid var(--accent);background:var(--panel)}
+.lp:disabled{opacity:.45}
+.lchips .chip{flex:1;min-width:0}
+.lchips .chip[hidden]{display:none}
+.lchips .chip[aria-checked="true"]{background:var(--accentFill)!important;color:#fff!important}
+body.t-night .lchips .chip[aria-checked="true"]{color:#1c1f33!important}
+.fxrow{display:flex;flex-wrap:wrap;gap:5px}
+.fxrow span{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--panel);border:1.5px solid var(--line);color:var(--panelInk)}
+.fxrow span.off{opacity:.45;text-decoration:line-through}
+.cprev{display:flex;align-items:center;gap:10px}
+.cprev canvas{width:150px;height:20px;flex:none}
+.smore summary{cursor:pointer;list-style:none;padding:6px 0 4px;display:flex;justify-content:space-between;align-items:center}
+.smore summary::-webkit-details-marker{display:none}
+.smore summary::after{content:"\25BE";font-size:16px;color:var(--muted);transition:transform .18s}
+.smore[open] summary::after{transform:rotate(180deg)}
+.sgroup .set:last-child{border-bottom:0}
 .sgroup .sw{box-shadow:inset 0 0 0 2px var(--line)}
 .ssub{font-weight:800;font-size:13px;color:var(--muted);margin-top:4px}
 .stitle{font-family:var(--display);font-weight:700;font-size:17px;padding-top:6px;display:block}
@@ -570,26 +591,39 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
  </div>
  <div class="spane" data-p="look" hidden>
   <div class="sgroup">
-   <div class="set"><span>3D board<small class="sver">Real 3D cars, riders and lights. Turn off for the classic flat board.</small></span><button class="sw" id="s3D" role="switch" aria-checked="true" aria-label="3D board"></button></div>
-   <div class="set"><span>Easy visual mode<small class="sver">Bright chunky buses, simple riders and a clean board. Same puzzles.</small></span><button class="sw" id="sEasy" role="switch" aria-checked="false" aria-label="Easy visual mode"></button></div>
-   <div class="set">Colorblind mode<button class="sw" id="sCB" role="switch" aria-checked="false" aria-label="Colorblind mode"></button></div>
-   <div class="set">Color shapes on cars<button class="sw" id="sShapes" role="switch" aria-checked="true" aria-label="Color shapes"></button></div>
-   <div class="set">Bigger text<button class="sw" id="sBig" role="switch" aria-checked="false" aria-label="Bigger text"></button></div>
+   <div class="stitle">Board</div>
+   <div class="lpick" id="sView" role="radiogroup" aria-label="Board">
+    <button class="lp" data-v="3d" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="33" cy="33" rx="22" ry="4" fill="rgba(0,0,0,.18)"/><path d="M12 16 L40 10 L54 16 L26 23Z" fill="#ff8f6a"/><path d="M12 16 L26 23 L26 32 L12 25Z" fill="#c9502e"/><path d="M26 23 L54 16 L54 25 L26 32Z" fill="#e3643f"/><path d="M28 24 L36 22 L36 27 L28 29Z M39 21 L47 19 L47 24 L39 26Z" fill="#cfe8ff"/></svg><b>3D</b><small>Real 3D cars and riders</small></button>
+    <button class="lp" data-v="2d" role="radio"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="10" y="11" width="44" height="18" rx="6" fill="#e3643f"/><rect x="18" y="14" width="10" height="12" rx="3" fill="#cfe8ff"/><rect x="40" y="14" width="8" height="12" rx="3" fill="#cfe8ff"/></svg><b>Flat</b><small>Classic top-down board</small></button>
+   </div>
   </div>
   <div class="sgroup">
-   <div class="stitle">Calm and simple</div>
-   <div class="set"><span>Simple mode<small class="sver">Turns off every effect below for a calm, still screen</small></span><button class="sw" id="sSimple" role="switch" aria-checked="false" aria-label="Simple mode"></button></div>
-   <div class="set">Reduce motion<button class="sw" id="sCalm" role="switch" aria-checked="false" aria-label="Reduce motion"></button></div>
-   <div class="set">Weather and seasons<button class="sw" id="sWx" role="switch" aria-checked="true" aria-label="Weather and season effects"></button></div>
-   <div class="set">Sparkles and confetti<button class="sw" id="sSpark" role="switch" aria-checked="true" aria-label="Sparkles and confetti"></button></div>
-   <div class="set">Glowing and flashing<button class="sw" id="sGlow" role="switch" aria-checked="true" aria-label="Glowing and flashing"></button></div>
-   <div class="set">Moving animals and scenery<button class="sw" id="sScene" role="switch" aria-checked="true" aria-label="Moving animals and scenery"></button></div>
+   <div class="stitle">Effects</div>
+   <div class="chips lchips" id="sFx" role="radiogroup" aria-label="Effects"><button class="chip" data-v="full">Full</button><button class="chip" data-v="calm">Calm</button><button class="chip" data-v="still">Still</button><button class="chip" data-v="custom" hidden>Custom</button></div>
+   <small class="sver" id="sFxNote"></small>
+   <div class="fxrow" id="sFxRow" aria-hidden="true"></div>
   </div>
   <div class="sgroup">
-   <div class="set">Faster animations<button class="sw" id="sFast" role="switch" aria-checked="false" aria-label="Faster animations"></button></div>
+   <div class="stitle">Color help</div>
+   <div class="chips lchips" id="sColor" role="radiogroup" aria-label="Color help"><button class="chip" data-v="off">Off</button><button class="chip" data-v="shapes">Shapes</button><button class="chip" data-v="strong">Strong</button></div>
+   <div class="cprev"><canvas id="sColorPrev" width="300" height="40" aria-hidden="true"></canvas><small class="sver" id="sColorNote"></small></div>
   </div>
-  <div class="ssub">Theme</div>
-  <div class="themes" id="thList"></div>
+  <div class="sgroup">
+   <div class="set"><span>Bigger text<small class="sver">Larger words in menus and on the top bar</small></span><button class="sw" id="sBig" role="switch" aria-checked="false" aria-label="Bigger text"></button></div>
+  </div>
+  <details class="sgroup smore" id="sMore">
+   <summary class="stitle">More options</summary>
+   <div class="set"><span>Faster animations<small class="sver">Cars and riders move quicker</small></span><button class="sw" id="sFast" role="switch" aria-checked="false" aria-label="Faster animations"></button></div>
+   <div class="set"><span>Weather and seasons<small class="sver">Rain, snow, wind and storms</small></span><button class="sw" id="sWx" role="switch" aria-checked="true" aria-label="Weather and seasons"></button></div>
+   <div class="set"><span>Sparkles and confetti<small class="sver">Bursts when cars fill up and you win</small></span><button class="sw" id="sSpark" role="switch" aria-checked="true" aria-label="Sparkles and confetti"></button></div>
+   <div class="set"><span>Glow and flashing<small class="sver">Pulsing glows and screen flashes</small></span><button class="sw" id="sGlow" role="switch" aria-checked="true" aria-label="Glow and flashing"></button></div>
+   <div class="set"><span>Moving animals and scenery<small class="sver">Animals and a living background</small></span><button class="sw" id="sScene" role="switch" aria-checked="true" aria-label="Moving animals and scenery"></button></div>
+   <div class="set"><span>Bounce and shake<small class="sver">Cars bounce, riders flip, the screen shakes</small></span><button class="sw" id="sCalm" role="switch" aria-checked="true" aria-label="Bounce and shake"></button></div>
+  </details>
+  <div class="sgroup">
+   <div class="stitle">Theme</div>
+   <div class="themes" id="thList"></div>
+  </div>
  </div>
  <div class="spane" data-p="prog" hidden>
   <div class="sgroup">
@@ -2647,27 +2681,47 @@ $('lvGrid').addEventListener('click',e=>{
  const b=e.target.closest('.node');if(!b||b.disabled)return;sfx('ui');goLevel(+b.dataset.n)});
 $('lvZoom').onclick=()=>{sfx('ui');mapWorld=!mapWorld;showLevels()};
 function showSettings(){
- if($('sFails'))$('sFails').innerHTML=failLogHTML();const s=save.settings;$('sMusic').setAttribute('aria-checked',s.music);$('sSfx').setAttribute('aria-checked',s.sfx);$('sVib').setAttribute('aria-checked',s.vib);$('sCB').setAttribute('aria-checked',!!s.cb);$('sShapes').setAttribute('aria-checked',s.shapes);$('s3D').setAttribute('aria-checked',s.view3d!==false&&!V3.failed);$('sEasy').setAttribute('aria-checked',!!s.easy);
- $('thList').innerHTML='<button class="th" data-k="auto" aria-pressed="'+(s.theme==='auto')+'"><i style="background:linear-gradient(90deg,#a7d49c 0 20%,#eef5fc 20% 40%,#1d2650 40% 60%,#f2dca9 60% 80%,#f4b99a 80%)"></i>Auto<small>Matches each district</small></button>'+Object.entries(THEMES).filter(([k])=>k!=='easy').map(([k,v])=>{const lock=save.unlocked<v.unlock;return'<button class="th" data-k="'+k+'" aria-pressed="'+(s.theme===k)+'"'+(lock?' disabled':'')+'><i style="background:linear-gradient(90deg,'+v.grass+' 0 30%,'+v.lot+' 30% 70%,'+v.walk+' 70%)"></i>'+v.name+'<small>'+(lock?'Clear level '+(v.unlock-1):'Unlocked')+'</small></button>'}).join('');
- $('sReset').textContent='Reset progress';$('sReset').dataset.arm='';$('sCode').hidden=true;$('sApplyCode').hidden=true;musicChips();$('sFast').setAttribute('aria-checked',!!s.fast);$('sBig').setAttribute('aria-checked',!!s.big);syncCalmUI();
+ if($('sFails'))$('sFails').innerHTML=failLogHTML();const s=save.settings;$('sMusic').setAttribute('aria-checked',s.music);$('sSfx').setAttribute('aria-checked',s.sfx);$('sVib').setAttribute('aria-checked',s.vib);
+ $('thList').innerHTML='<button class="th" data-k="auto" aria-pressed="'+(!s.easy&&s.theme==='auto')+'"><i style="background:linear-gradient(90deg,#a7d49c 0 20%,#eef5fc 20% 40%,#1d2650 40% 60%,#f2dca9 60% 80%,#f4b99a 80%)"></i>Auto<small>Matches each district</small></button>'+'<button class="th" data-k="easy" aria-pressed="'+!!s.easy+'"><i style="background:linear-gradient(90deg,#ffb52e 0 30%,#cdd4df 30% 70%,#3f8cff 70%)"></i>Easy<small>Big bright buses, plain board</small></button>'+Object.entries(THEMES).filter(([k])=>k!=='easy').map(([k,v])=>{const lock=save.unlocked<v.unlock;return'<button class="th" data-k="'+k+'" aria-pressed="'+(!s.easy&&s.theme===k)+'"'+(lock?' disabled':'')+'><i style="background:linear-gradient(90deg,'+v.grass+' 0 30%,'+v.lot+' 30% 70%,'+v.walk+' 70%)"></i>'+v.name+'<small>'+(lock?'Clear level '+(v.unlock-1):'Unlocked')+'</small></button>'}).join('');
+ $('sReset').textContent='Reset progress';$('sReset').dataset.arm='';$('sCode').hidden=true;$('sApplyCode').hidden=true;musicChips();$('sFast').setAttribute('aria-checked',!!s.fast);$('sBig').setAttribute('aria-checked',!!s.big);syncLookUI();
  setTab(save.seen.setTab||'sound');showOv('ovSettings');
 }
 function setTab(t){document.querySelectorAll('#ovSettings .stab').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});document.querySelectorAll('#ovSettings .spane').forEach(p=>p.hidden=p.dataset.p!==t)}
 document.querySelectorAll('#ovSettings .stab').forEach(b=>b.addEventListener('click',()=>{sfx('ui');setTab(b.dataset.t);save.seen.setTab=b.dataset.t;persist()}));
-$('thList').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b||b.disabled)return;save.settings.theme=b.dataset.k;persist();applyTheme();showSettings();sfx('ui')});
+$('thList').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b||b.disabled)return;const k=b.dataset.k,ez=k==='easy';if(!ez)save.settings.theme=k;if(!!save.settings.easy!==ez)setEasy(ez);else{persist();applyTheme()}showSettings();sfx('ui')});
 function applyTheme(){const ez=!!save.settings.easy;document.body.className='t-'+(ez?'easy':themeKey())+(ez?' easyvis':'');applyUiPrefs()}
 function toggle(id,key,after){$(id).addEventListener('click',()=>{save.settings[key]=!save.settings[key];persist();$(id).setAttribute('aria-checked',save.settings[key]);after&&after(save.settings[key]);ensureAudio();sfx('ui')})}
 toggle('sSfx','sfx',on=>{if(sfxG)sfxG.gain.value=on?0.75:0});
 toggle('sVib','vib',on=>{if(on)buzz(30)});
-toggle('sShapes','shapes');
 toggle('sFast','fast',on=>toast(on?'Animations sped up.':'Normal speed.'));
-toggle('sBig','big',applyUiPrefs);toggle('sCalm','calm',()=>{applyUiPrefs();syncCalmUI()});
-function syncCalmUI(){const s=save.settings,sm=!!s.simple;$('sSimple').setAttribute('aria-checked',sm);$('sCalm').setAttribute('aria-checked',sm||!!s.calm);$('sCalm').disabled=sm;
- for(const[id,k]of[['sWx','noWx'],['sSpark','noSpark'],['sGlow','noGlow'],['sScene','noScene']]){$(id).setAttribute('aria-checked',!sm&&!s[k]);$(id).disabled=sm}}
-$('s3D').addEventListener('click',()=>{save.settings.view3d=save.settings.view3d===false;persist();$('s3D').setAttribute('aria-checked',save.settings.view3d!==false);ensureAudio();sfx('ui');if(save.settings.view3d!==false){if(V3.failed)toast('3D needs WebGL, which this browser does not have. Staying in 2D.');else if(!V3.ready){toast('Loading 3D…');V3.init()}else V3.sync()}else V3.sync();if(save.settings.view3d===false)toast('Classic 2D board.')});
-$('sEasy').addEventListener('click',()=>{save.settings.easy=!save.settings.easy;persist();$('sEasy').setAttribute('aria-checked',!!save.settings.easy);sprC.clear();lotC=null;applyTheme();try{initScene()}catch(e){}parts.length=0;ensureAudio();sfx('ui');toast(save.settings.easy?'Easy visual mode on.':'Easy visual mode off.')});
-$('sSimple').addEventListener('click',()=>{save.settings.simple=!save.settings.simple;persist();applyUiPrefs();syncCalmUI();try{initScene()}catch(e){}parts.length=0;ensureAudio();sfx('ui')});
-for(const[id,k]of[['sWx','noWx'],['sSpark','noSpark'],['sGlow','noGlow'],['sScene','noScene']])$(id).addEventListener('click',()=>{if(save.settings.simple)return;save.settings[k]=!save.settings[k];persist();applyUiPrefs();syncCalmUI();if(k==='noWx')try{initScene()}catch(e){}if(k==='noSpark')parts.length=0;ensureAudio();sfx('ui')});
+toggle('sBig','big',applyUiPrefs);
+// Look tab: a few plain choices (Board, Effects, Color help) that map onto the same saved flags as before, so old saves keep working
+const FX_ROWS=[['sWx','noWx','wx','Weather'],['sSpark','noSpark','spark','Sparkles'],['sGlow','noGlow','glow','Glow'],['sScene','noScene','scene','Animals'],['sCalm','calm','motion','Bounce']];
+const FX_PRESETS={full:{calm:0,noWx:0,noSpark:0,noGlow:0,noScene:0},calm:{calm:1,noWx:1,noSpark:0,noGlow:1,noScene:0}};
+const FX_NOTE={full:'Everything on: weather, sparkles, glow, animals and bounce.',calm:'No weather, flashing or shaking. Sparkles and animals stay.',still:'Every effect off for a calm, still screen.',custom:'Your own mix. Change it under More options.'};
+const COLOR_NOTE={off:'Plain colors only.',shapes:'A small shape on every color.',strong:'High-contrast colors and bigger shapes.'};
+function fxPreset(){const s=save.settings;if(s.simple)return'still';for(const k in FX_PRESETS)if(Object.entries(FX_PRESETS[k]).every(([f,v])=>!!s[f]===!!v))return k;return'custom'}
+function colorMode(){const s=save.settings;return s.cb?'strong':s.shapes?'shapes':'off'}
+function setPressed(box,v){box.querySelectorAll('[data-v]').forEach(b=>{b.setAttribute('role','radio');b.setAttribute('aria-checked',b.dataset.v===v)})}
+function syncLookUI(){const s=save.settings,sm=!!s.simple,pr=fxPreset();
+ setPressed($('sView'),(s.view3d!==false&&!V3.failed)?'3d':'2d');$('sView').querySelector('[data-v="3d"]').disabled=!!V3.failed;
+ $('sFx').querySelector('[data-v="custom"]').hidden=pr!=='custom';setPressed($('sFx'),pr);$('sFxNote').textContent=FX_NOTE[pr];
+ $('sFxRow').innerHTML=FX_ROWS.map(r=>'<span class="'+(fxOn(r[2])?'':'off')+'">'+r[3]+'</span>').join('');
+ for(const[id,k]of FX_ROWS)$(id).setAttribute('aria-checked',!sm&&!s[k]);
+ if(pr==='custom')$('sMore').open=true;
+ const cm=colorMode();setPressed($('sColor'),cm);$('sColorNote').textContent=COLOR_NOTE[cm];drawColorPreview()}
+function drawColorPreview(){const c=$('sColorPrev');if(!c)return;const g=c.getContext('2d'),W=c.width,H=c.height,n=5,w=W/n,s=save.settings;g.clearRect(0,0,W,H);const keep=cx;cx=g;
+ try{for(let i=0;i<n;i++){const col=COL[i],x=i*w+w/2,y=H/2;g.fillStyle=col.c;g.beginPath();if(g.roundRect)g.roundRect(i*w+4,3,w-8,H-6,10);else g.rect(i*w+4,3,w-8,H-6);g.fill();g.strokeStyle=col.d;g.lineWidth=2;g.stroke();
+  if(s.shapes)drawShape(SHAPES[i],x,y,H*(s.cb?0.34:0.24),'rgba(255,255,255,.95)')}}finally{cx=keep}}
+function setEasy(on){save.settings.easy=on;persist();sprC.clear();lotC=null;applyTheme();try{initScene()}catch(e){}parts.length=0;ensureAudio();toast(on?'Easy look on.':'Easy look off.')}
+function syncCalmUI(){syncLookUI()}
+$('sView').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const want=b.dataset.v==='3d';if((save.settings.view3d!==false)===want)return;save.settings.view3d=want;persist();ensureAudio();sfx('ui');
+ if(want){if(V3.failed){toast('3D needs WebGL, which this browser does not have. Staying in 2D.');save.settings.view3d=false;persist()}else if(!V3.ready){toast('Loading 3D…');V3.init()}else{V3.sync();toast('3D board.')}}else{V3.sync();toast('Classic flat board.')}syncLookUI()});
+$('sFx').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,s=save.settings;if(v==='custom'){$('sMore').open=true;return}
+ if(v==='still')s.simple=true;else{s.simple=false;for(const[f,x]of Object.entries(FX_PRESETS[v]))s[f]=!!x}
+ persist();applyUiPrefs();try{initScene()}catch(_){}parts.length=0;syncLookUI();ensureAudio();sfx('ui')});
+for(const[id,k]of FX_ROWS)$(id).addEventListener('click',()=>{const s=save.settings;if(s.simple){s.simple=false;for(const r of FX_ROWS)s[r[1]]=true}s[k]=!s[k];persist();applyUiPrefs();if(k==='noWx'||k==='noScene')try{initScene()}catch(_){}if(k==='noSpark')parts.length=0;syncLookUI();ensureAudio();sfx('ui')});
+$('sColor').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,s=save.settings;s.cb=v==='strong';s.shapes=v!=='off';persist();applyPalette();sprC.clear();lotC=null;syncLookUI();ensureAudio();sfx('ui')});
 // people whose phone asks for less motion start in Simple mode
 if(save.settings.simple==null){save.settings.simple=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);persist()}
 function applyUiPrefs(){document.body.classList.toggle('big',!!save.settings.big);document.body.classList.toggle('calmui',!fxOn('motion'));document.body.classList.toggle('noglow',!fxOn('glow'))}
@@ -2676,7 +2730,6 @@ function musicChips(){const s=save.settings,st=s.style==='calm'?'calm':'pop';$('
  $('sNow').textContent='\u266A Now playing: '+(st==='pop'?POP[popIdx].n:CALM[calmIdx()].n)}
 $('sStyle').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.settings.style=b.dataset.v;persist();ensureAudio();sfx('ui');popStep=0;musicChips()});
 $('sTrack').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(save.settings.style==='calm'){save.settings.calmTrack=+b.dataset.v;persist();ensureAudio();if(!save.settings.music)setMusic(true);step=0;sfx('ui');musicChips();return}save.settings.track=+b.dataset.v;persist();ensureAudio();if(!save.settings.music)setMusic(true);popWant=popTrackFor();popIdx=popWant;popStep=0;sfx('ui');musicChips()});
-toggle('sCB','cb',on=>{applyPalette();if(on){save.settings.shapes=true;persist();$('sShapes').setAttribute('aria-checked',true)}toast(on?'Colorblind mode on: high-contrast colors and bigger shapes.':'Colorblind mode off.')});
 $('sMusic').addEventListener('click',()=>{ensureAudio();setMusic(!save.settings.music)});
 $('bMusic').addEventListener('click',()=>{ensureAudio();setMusic(!save.settings.music)});
 $('sReset').addEventListener('click',()=>{const b=$('sReset');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to erase all progress';return}
@@ -2715,7 +2768,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060340';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060354';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
