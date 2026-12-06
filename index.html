@@ -412,6 +412,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 #goalPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);z-index:30;pointer-events:none;opacity:0;background:rgba(255,255,255,.96);border-radius:28px;padding:12px 26px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;font:900 34px Nunito,system-ui,sans-serif;color:#2b2440}
 #goalPop i{font-style:normal;font-size:58px;line-height:1}
 #goalPop.on{animation:goalpop 1.6s ease both}
+body.toasting #chipStack{visibility:hidden}#toast{max-height:3.9em;overflow:hidden}
 @keyframes goalpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}28%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(.35)}}
 #bonusChip{pointer-events:auto;cursor:pointer;font-size:17px!important}
 #bonusChip.pop{animation:pop .5s}
@@ -2051,7 +2052,7 @@ function bonusFor(n){if(mode.type!=='level'||n<6||L.isNight)return null;let i=bo
 function setupBonus(){playT=0;lastBonus=null;if(L&&L._gold===undefined)L._gold=L.gold||null;bonus=mode.type==='level'?bonusFor(mode.n):null;if(mode.type==='level')L.gold=bonus&&bonus.k==='vip'?L._gold:null;S.bc=bonus&&bonus.k==='coins'?bonus.cells.map(()=>0):null;updateBonusChip();if(bonus)setTimeout(()=>goalPop(),650)}
 // one big goal icon for a second at the start of the level
 (()=>{const el=document.getElementById('bonusChip');if(el)el.addEventListener('click',()=>{if(bonus)toast(goalName(bonus)+': '+bonusText(bonus))})})();
-function goalPop(){if(!bonus||!$('ovIntro').hidden||anyOverlay())return;let el=$('goalPop');if(!el){el=document.createElement('div');el.id='goalPop';document.body.appendChild(el)}
+function goalPop(){if(!bonus||!$('ovIntro').hidden||!$('toast').hidden||anyOverlay())return;let el=$('goalPop');if(!el){el=document.createElement('div');el.id='goalPop';document.body.appendChild(el)}
  el.innerHTML='<b>'+esc_(goalName(bonus))+(goalNum(bonus)&&bonus.k!=='expert'?' '+goalNum(bonus):'')+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('star',2)}
 function goalNum(b){return b.k==='coins'?'\u00d7'+b.cells.length:b.k==='clock'?mmss(b.lim):b.k==='expert'?'\u2264'+b.K:b.k==='chain'?'\u00d7'+b.K:b.k==='vip'?'\u00d7'+Object.keys(L._gold||{}).length:''}
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -2126,7 +2127,6 @@ function beginPlay(){
  else if(mode.type==='level'&&mode.n>=TURBO_FROM&&!save.seen.turbo)showIntro('Chain clear','One tap that sends 2 full cars off at once makes a chain. Each chain turns a stuck car into a turbo car \u26A1 that zooms straight out.','turbo','New','turbo');
  else if(mode.type==='level'&&L.gold&&!save.seen.gold)showIntro('Crown riders','Get every gold rider into a car before their number runs out.','gold','New goal','gold');
  else if(L.flavor&&mode.type==='level'&&!save.seen['fl_'+L.flavor.k])showIntro(L.flavor.name,L.flavor.text+' Each level has its own twist like this.',FLV_ICON[L.flavor.k]||(L.feats[0]||'packs'),'New lot type','fl_'+L.flavor.k);
- else if(L.flavor&&mode.type==='level')setTimeout(()=>{if(L&&L.flavor&&!anyOverlay())toast(L.flavor.name+': '+L.flavor.text)},500);
  hotStartToast();
  tut=null;tutShow();if(mode.type==='level'&&mode.n===1&&!save.seen.tut)setTimeout(()=>{if(mode.type==='level'&&mode.n===1&&!tut)tutStart()},700);
 }
@@ -2137,7 +2137,7 @@ function resetView(){
  bayFree=Array(S.bays.length).fill(0);
  S.bays.forEach((b,i)=>{if(b){visits.push({car:b.car,bay:i,lb:i,arriveAt:-1,driveEnd:-1,boards:Array(b.n).fill(-1),leaveAt:Infinity,closed:false});bayFree[i]=Infinity}});
 }
-function hudSubText(left){if(rushOn)return'Time '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0');if(mode.type==='endless')return mode.cars+' cars cleared';if(parMode())return'Max '+stopsTxt(L.par)+(parOk()?'':' missed');return left+' riders waiting'}
+function hudSubText(left){if(rushOn)return'Time '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0');if(mode.type==='endless')return mode.cars+' cars cleared';if(parMode())return parOk()?'Goal: '+stopsTxt(L.par)+' or fewer':'Stop goal missed (used '+(S.peak||0)+', max '+L.par+')';return left+' riders waiting'}
 function levelInfoHTML(){if(!L||!S)return'';const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const rows=[];const add=(k,v)=>{if(v)rows.push('<div class="liRow"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>')};const left=S.q.length-S.qi;
  const kinds=[];if(L.isNight)kinds.push('Night');if(mode.type==='level'&&!L.isNight&&!L.hard&&hardKind(mode.n))kinds.push(hardKind(mode.n)===2?'Super hard, extra coins':'Hard, extra coins');if(L.boss&&mode.type==='level')kinds.push(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss');if(L.chal&&mode.type==='level')kinds.push(CHALLENGES[L.chal].title);if(L.combo&&mode.type==='level')kinds.push(L.combo);if(L.hard&&mode.type==='level'&&!L.boss)kinds.push('Hard level');add('Type',kinds.join(', '));
  if(L.flavor&&mode.type==='level')add(L.flavor.name,L.flavor.text);
@@ -2153,7 +2153,7 @@ function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
  $('lvlName').innerHTML=levelLabel()+(L.isNight?'<span class="tag">Night</span>':'')+(mode.type==='level'&&!L.isNight&&!L.hard&&hardKind(mode.n)?'<span class="tag">'+(hardKind(mode.n)===2?'Super hard':'Hard')+'</span>':'')+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
  {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}
- $('lvlSub').textContent=hudSubText(left)+' \u00b7 Info';updateBonusChip();updateComboChip();
+ $('lvlSub').textContent=hudSubText(left)+' \u00b7 Tap for info';updateBonusChip();updateComboChip();
  const u=$('bUndo');u.disabled=!hist.length||L.chal==='noundo';$('bRedo').hidden=!redo.length;$('bUndo').parentElement.classList.toggle('tight',!!redo.length);$('bHint').disabled=L.chal==='noundo';updateHintBtn();$('bBoost').disabled=L.chal==='nopower';
 }
 
@@ -2495,7 +2495,7 @@ function anyOverlay(){return[...document.querySelectorAll('.ov')].some(o=>!o.hid
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
 function hideOv(id){$(id).hidden=true}
 function showOv(id){hideAll();$(id).hidden=false}
-let toastT=0;function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2200)}
+let toastT=0;function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;document.body.classList.add('toasting');const gp=document.getElementById('goalPop');if(gp)gp.classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;document.body.classList.remove('toasting')},2200)}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3 6.2 20.4l1.2-6.5L2.6 9.4l6.5-.8z" fill="FILL" stroke="STROKE" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function starSvg(on,i){return STAR.replace('FILL',on?'#f5b82e':'rgba(127,127,127,.18)').replace('STROKE',on?'#c98a10':'rgba(127,127,127,.35)').replace('<svg','<svg class="'+(on?'on':'')+'" style="animation-delay:'+(0.15+i*0.18)+'s"')}
 function showWin(){
