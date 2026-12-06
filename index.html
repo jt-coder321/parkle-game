@@ -505,6 +505,50 @@ body.toasting #chipStack{visibility:hidden}#toast{max-height:3.9em;overflow:hidd
 @keyframes pfSpark{0%,100%{opacity:.15}50%{opacity:1}}
 #wFlaw3{margin:6px auto 4px;padding:8px 12px;border-radius:14px;background:#fff4cf;color:#7a5200;font-size:15px;max-width:330px;animation:lsMend .5s cubic-bezier(.3,1.6,.5,1)}
 @media (prefers-reduced-motion:reduce){#lvStars .ls.crack,#lvStars .ls.mend.go,#bRestart.glowR,.pfBig svg,.pfBig i{animation:none}}
+/* Lot cleared fits one screen (Jonathan 2026-12-06): compact rows, picture + town side by side, buttons paired, then zoom to fit if still too tall */
+#ovWin{grid-template-columns:minmax(0,1fr)}
+#ovWin .card{width:min(440px,100%);justify-self:center;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:16px 16px 14px;max-height:none;overflow:hidden}
+#ovWin .card,#ovWin .card>*{box-sizing:border-box}
+#ovWin .card>*{flex:0 0 100%;min-width:0;margin-top:0!important;margin-bottom:0!important}
+#ovWin .card h2{font-size:30px;line-height:1.05}
+#ovWin .stars{transform:scale(.82);margin:-6px 0!important}
+#ovWin #wText{margin:0;font-size:15px}
+#ovWin .starwhy{gap:5px;flex-wrap:nowrap}
+#ovWin .starwhy.many{flex-wrap:wrap}
+#ovWin .starwhy .wt{width:auto;flex:1 1 44px;min-width:0;max-width:74px;padding:5px 2px 4px;border-radius:12px}
+#ovWin .starwhy .wt i{font-size:20px}#ovWin .starwhy .wt i svg{width:22px;height:22px}
+#ovWin .starwhy .wt b{font-size:14px}
+#ovWin .starwhy .wt small{font-size:10.5px}
+#ovWin #wPic,#ovWin #wTown{max-width:none;margin:0!important;gap:12px;padding:8px 10px;border-radius:14px;align-items:center;text-align:left}
+#ovWin #wPic{background:rgba(43,36,64,.07);font-size:16px;line-height:1.25;font-weight:800;cursor:pointer}
+#ovWin #wPic canvas{height:clamp(120px,24vh,230px);width:auto;max-width:55%;border-radius:8px}
+#ovWin #wPic small{font-size:12px;margin-bottom:3px}
+#ovWin #wPic em{display:block;margin-top:8px;font-style:normal;font-size:12.5px;font-weight:800;color:#c2611c}
+#ovWin #wTown{padding:5px 10px}
+#ovWin #wTown canvas{width:40px!important;height:40px!important}
+#picView{position:fixed;inset:0;z-index:40;background:rgba(14,16,26,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#fff;text-align:center;cursor:pointer;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+#picView canvas{image-rendering:pixelated;border-radius:12px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 18px 50px rgba(0,0,0,.5);max-width:92vw;max-height:72vh;width:auto;height:auto}
+#picView b{font-family:var(--display);font-size:22px;line-height:1.2;max-width:90vw}
+#picView small{font-weight:800;font-size:13px;opacity:.75}
+#picView.moment{background:rgba(14,16,26,.86)}
+#picView.moment canvas{animation:picIn .9s cubic-bezier(.2,1.2,.4,1) both}
+#picView.moment b{animation:picIn .7s .35s both}
+#picView .pvBar{width:min(220px,60vw);height:5px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+#picView .pvBar i{display:block;height:100%;width:100%;background:#ffd23f;transform-origin:left;animation:pvRun var(--pv,2.8s) linear both}
+@keyframes picIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes pvRun{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#picView.moment canvas,#picView.moment b{animation:none}}
+#ovWin::before{display:none}
+#ovWin{background:rgba(20,24,40,.3)}
+#ovWin #wTown b{font-size:13px}#ovWin #wTown small{font-size:11.5px}
+#ovWin .tease{padding:6px 10px;font-size:13px;line-height:1.3}
+#ovWin #wFlaw3{font-size:13.5px;padding:6px 10px;max-width:none}
+#ovWin .wmiss{font-size:13px;line-height:1.3}
+#ovWin #wNext,#ovWin #wNight{flex:1 1 calc(50% - 4px);height:50px}
+#ovWin #wNight{font-size:16px}
+#ovWin .row .btn{height:42px;font-size:16px}
+#ovLose .card,#ovIntro .card{max-height:none;overflow:hidden}
+
 </style>
 
 <div id="app">
@@ -2934,7 +2978,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612062130';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612062149';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -5215,6 +5259,22 @@ function eight3D(){if(!V3.carObj||V3.carObjL!==L)return;for(const k in V3.carObj
  o.e8.g.visible=true;if(o.e8.hex!==r.col.stripe){o.e8.hex=r.col.stripe;const pm=V3.paint(r.col.stripe);for(const m of o.e8.ms)m.material=pm}
  const bm=V3.paint(EIGHT_BODY,r.glow?'glow':'');for(const m of o.meshes)if(m.userData.k==='paint')m.material=bm;o.hex='e8'}
 V3.syncCars=(f=>function(){const out=f.apply(this,arguments);try{eight3D()}catch(e){}return out})(V3.syncCars);
+
+// ---------- no scrolling on result cards: shrink the whole card to fit the screen; keep the goal chip under the top bar ----------
+function fitCard(ov){const c=ov&&ov.querySelector('.card');if(!c||ov.hidden)return;c.style.zoom='';const cs=getComputedStyle(ov),av=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-10;const h=c.offsetHeight;if(h>av)c.style.zoom=String(Math.max(0.5,Math.floor(av/h*1000)/1000))}
+const FIT_OV=['ovWin','ovLose','ovIntro'];let fitRaf=0;const fitAll=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{for(const id of FIT_OV)fitCard($(id))})};
+for(const id of FIT_OV){const o=$(id);if(o)new MutationObserver(fitAll).observe(o,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true})}
+window.addEventListener('resize',fitAll);
+try{new ResizeObserver(()=>placeChips()).observe($('hud'))}catch(e){}
+// the finished picture: big on the Lot cleared card, tap it to see it full screen
+function openPicView(moment){if(!pic)return;let v=$('picView');if(v)v.remove();v=document.createElement('div');v.id='picView';v.setAttribute('role','dialog');v.setAttribute('aria-label','Picture');
+ const c=document.createElement('canvas');c.width=pic.w;c.height=pic.h;const g=c.getContext('2d');g.drawImage(pic.bg,0,0);g.drawImage(pic.fg,0,0);
+ const k=Math.max(1,Math.floor(Math.min(innerWidth*0.92/pic.w,innerHeight*0.72/pic.h)));c.style.width=(pic.w*k)+'px';c.style.height=(pic.h*k)+'px';
+ const b=document.createElement('b');b.textContent=pic.name;const sm=document.createElement('small');sm.textContent='Picture '+pic.n+' of 1000 \u00b7 tap to '+(moment?'continue':'close');
+ v.append(c,b,sm);let tm=0;const close=()=>{clearTimeout(tm);v.remove()};v.onclick=()=>{sfx('ui');close()};
+ if(moment){v.classList.add('moment');const bar=document.createElement('div');bar.className='pvBar';bar.innerHTML='<i></i>';v.appendChild(bar);tm=setTimeout(close,2800)}else sfx('ui');document.body.appendChild(v)}
+showWin=(f=>function(){f();const sw=$('wStarWhy');if(sw)sw.classList.toggle('many',sw.querySelectorAll('.wt').length>6);const d=$('wPic');if(!d)return;const sp=d.querySelector('span');if(sp&&!sp.querySelector('em')){const e=document.createElement('em');e.textContent='Tap to see it big';sp.appendChild(e)}d.onclick=()=>openPicView(false);
+ if(mode.type==='level'&&pic&&pic.L===L)openPicView(true)})(showWin);window.addEventListener('resize',()=>placeChips());
 // ---------- boot ----------
 applyTheme();setMusic(save.settings.music);
 applyUiPrefs();
