@@ -2622,7 +2622,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060037';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060302';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -3235,7 +3235,7 @@ function frameInner(){
   cx.save();rr(bx0,by0,bx1-bx0,bh,bh/2);cx.clip();cx.fillStyle='rgba(30,40,60,.15)';cx.fillRect(bx0,by0,bx1-bx0,bh);
   for(const c_ of keys){const w_=(bx1-bx0)*cnt[c_]/tot;cx.fillStyle=c_<0?'#ffffff':COL[c_].c;cx.fillRect(xx,by0,w_+0.5,bh);cx.font='900 '+Math.max(8,bh*0.82)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';const lbl=String(cnt[c_]);if(cx.measureText(lbl).width<w_-3)colText(lbl,xx+w_/2,by0+bh/2+0.5,c_);xx+=w_}
   cx.restore();cx.strokeStyle='rgba(43,36,64,.35)';cx.lineWidth=1.5;rr(bx0,by0,bx1-bx0,bh,bh/2);cx.stroke()};
-  {const bx0=Math.max(10,bayX0-cell*0.1),bx1=cw-bx0,bh=Math.max(8,ps*0.32),by0=topY+Math.max(2,ps*0.06);if(!V3.on)drawBar(bx0,bx1,bh,by0);else late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P0=V3.toScreen(bx0,by0),P1=V3.toScreen(bx1,by0),h=Math.max(18,bh*1.4);drawBar(Math.max(6,P0[0]),Math.min(cw-6,P1[0]),h,P0[1]-h*0.9);cx.restore()})}}
+  {const bx0=Math.max(10,bayX0-cell*0.1),bx1=cw-bx0,bh=Math.max(8,ps*0.32),by0=topY+Math.max(2,ps*0.06);if(!V3.on)drawBar(bx0,bx1,bh,by0);else late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P0=V3.toScreen(bx0,by0),P1=V3.toScreen(bx1,by0),h=Math.max(18,bh*1.4);drawBar(Math.max(6,P0[0]),Math.min(cw-6,P1[0]),h,P0[1]-h*0.9);barBot=P0[1]+h*0.1;cx.restore()})}}
  qOff+=(started-qOff)*Math.min(1,dt*10);
  if(ringC){drawRingQueue(t,dt,started,T);drawLateSign()}else{drawLateSign();
  cx.lineCap='round';cx.lineJoin='round';strokePoly(qPath,laneW+7,T.curb);strokePoly(qPath,laneW,T.night?'#2c3462':mixHex(T.walk,'#000000',0.06));
@@ -3354,6 +3354,7 @@ function drawParade(t){const P=L.parade;if(!P)return;const left=P.a-S.dep;if(S.d
  else{cx.fillStyle='rgba(139,78,224,'+(left<=2?0.22:0.12)+')';cx.fillRect(x0,lotY,cell,L.h*cell);cx.strokeStyle='rgba(139,78,224,.6)';cx.lineWidth=Math.max(2,cell*0.05);cx.setLineDash([cell*0.15,cell*0.1]);cx.strokeRect(x0+2,lotY+2,cell-4,L.h*cell-4);cx.setLineDash([]);drawPill(x0+cell/2,lotY-cell*0.32,'🎉 in '+left,'#8b4ee0')}
  cx.restore()}
 // in 3D the riders stand on the 2D ground, so labels drawn on the ground get hidden: draw them on the overlay in screen space instead
+let barBot=-1;const SHOW_RING_COUNTS=false;// Jonathan asked to drop the count bubbles among the riders (the color bar shows the counts)
 function scrDraw(x,y,fn){if(!V3.on){fn(x,y,1);return}late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P=V3.toScreen(x,y),Q=V3.toScreen(x+cell,y),k=Math.max(0.5,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell);fn(P[0],P[1],k);cx.restore()})}
 function visEnd(){if(!(L.lateFrom>=0)||S.dep>=L.lateAt)return S.q.length;for(let j=S.qi;j<S.q.length;j++)if(isHidden(L,S,j))return j;return S.q.length}
 function drawLateSign(){if(!(L.lateFrom>=0)||S.dep>=L.lateAt||ended)return;let n=0;for(let j=S.qi;j<S.q.length;j++)if(isHidden(L,S,j))n++;if(!n)return;const k=L.lateAt-S.dep;
@@ -4051,12 +4052,13 @@ function drawRingQueue(t,dt,started,T){const qEnd=visEnd(),W=Math.min(L.ring,Mat
   for(const c in grp){const ids=grp[c],mid=ids[(ids.length-1)>>1],sl=ringSlots[tgt[mid]];if(!sl)continue;let a=sl.a+rot,B=bub[c];if(B==null)B=bub[c]=a;else{let d=((a-B)%6.2832+9.4248)%6.2832-3.1416;B+=d*Math.min(1,dt*2.2);bub[c]=B}
    BB.push({x:cx0+Math.cos(B)*rb,y:cy0+Math.sin(B)*rb*(R?ringR/R:1),ci:+c,n:ids.length})}
   const drawB=(b,r)=>{cx.fillStyle=b.ci<0?'#ffffff':COL[b.ci].c;cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,r,0,7);cx.fill();cx.stroke();cx.strokeStyle='rgba(43,36,64,.5)';cx.lineWidth=1;cx.beginPath();cx.arc(b.x,b.y,r+1.5,0,7);cx.stroke();cx.font='900 '+(r*1.15)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';colText(String(b.n),b.x,b.y+0.5,b.ci)};
-  late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();if(V3.on)cx.setTransform(od,0,0,od,0,0);const M=V3.on?(x,y)=>V3.toScreen(x,y):(x,y)=>[x,y];const C=M(cx0,cy0),Q=M(cx0+cell,cy0),k=Math.max(0.5,Math.hypot(Q[0]-C[0],Q[1]-C[1])/cell),r=V3.on?Math.max(11,bs*k*1.1):bs,gap=r*2+3,hub=V3.on?r*2.2:Math.max(r*2.2,ps*0.75);
+  if(!SHOW_RING_COUNTS)BB.length=0;
+  if(BB.length)late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();if(V3.on)cx.setTransform(od,0,0,od,0,0);const M=V3.on?(x,y)=>V3.toScreen(x,y):(x,y)=>[x,y];const C=M(cx0,cy0),Q=M(cx0+cell,cy0),k=Math.max(0.5,Math.hypot(Q[0]-C[0],Q[1]-C[1])/cell),r=V3.on?Math.max(11,bs*k*1.1):bs,gap=r*2+3,hub=V3.on?r*2.2:Math.max(r*2.2,ps*0.75);
    const P=BB.map(b=>{const p=M(b.x,b.y);return{x:p[0],y:p[1],ci:b.ci,n:b.n}});
    for(let it=0;it<30;it++){for(const a of P){let dx=a.x-C[0],dy=a.y-C[1],d=Math.hypot(dx,dy)||1;if(d<hub){a.x=C[0]+dx/d*hub;a.y=C[1]+dy/d*hub}}
     for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<gap){if(d<0.01){dx=1;dy=0;d=1}const m=(gap-d)/2;a.x-=dx/d*m;a.y-=dy/d*m;b.x+=dx/d*m;b.y+=dy/d*m}}}
    for(const b of P)drawB(b,r);cx.restore()})}
- for(let sd=0;sd<2;sd++){if(!over[sd])continue;const lbl='+'+over[sd];cx.font='800 '+Math.max(12,ps*0.5)+'px Nunito, system-ui, sans-serif';const w=cx.measureText(lbl).width+14;const E=ringPaths[sd].P[ringPaths[sd].P.length-1];scrDraw(Math.min(cw-6-w/2,Math.max(6+w/2,E[0])),E[1]-ps*0.95,(hx,hy,k)=>{const h_=V3.on?Math.max(22,ps*0.68*k):ps*0.68;cx.font='800 '+(V3.on?Math.max(13,h_*0.7):Math.max(12,ps*0.5))+'px Nunito, system-ui, sans-serif';const w_=cx.measureText(lbl).width+14;if(V3.on)hy-=h_*0.6;cx.fillStyle='#22283a';rr(hx-w_/2,hy-h_/2,w_,h_,h_/2);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lbl,hx,hy+1)})}
+ for(let sd=0;sd<2;sd++){if(!over[sd])continue;const lbl='+'+over[sd];cx.font='800 '+Math.max(12,ps*0.5)+'px Nunito, system-ui, sans-serif';const w=cx.measureText(lbl).width+14;const E=ringPaths[sd].P[ringPaths[sd].P.length-1];scrDraw(Math.min(cw-6-w/2,Math.max(6+w/2,E[0])),E[1]-ps*0.95,(hx,hy,k)=>{const h_=V3.on?Math.max(22,ps*0.68*k):ps*0.68;cx.font='800 '+(V3.on?Math.max(13,h_*0.7):Math.max(12,ps*0.5))+'px Nunito, system-ui, sans-serif';const w_=cx.measureText(lbl).width+14;if(V3.on)hy=Math.max(hy+h_*0.4,barBot+h_/2+6);cx.fillStyle='#22283a';rr(hx-w_/2,hy-h_/2,w_,h_,h_/2);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lbl,hx,hy+1)})}
  if(Object.keys(dispPos).length>S.q.length+40){const keep=new Set(S.qid.slice(started));for(const k in dispPos)if(!keep.has(+k))delete dispPos[k]}}
 // ---------- sceneries: 20 looks with animals, weather, landmarks, seasons and map extras ----------
 // extra looks (the first five live in THEMES at the top)
