@@ -504,6 +504,12 @@ body.toasting #chipStack{visibility:hidden}#toast{max-height:3.9em;overflow:hidd
 @keyframes pfPop{50%{transform:scale(1.08) rotate(4deg)}}
 @keyframes pfSpark{0%,100%{opacity:.15}50%{opacity:1}}
 #wFlaw3{margin:6px auto 4px;padding:8px 12px;border-radius:14px;background:#fff4cf;color:#7a5200;font-size:15px;max-width:330px;animation:lsMend .5s cubic-bezier(.3,1.6,.5,1)}
+#hud{flex-wrap:wrap;row-gap:6px}#hud.hasPic{padding-bottom:0}
+#picBar{flex:0 0 100vw;box-sizing:border-box;margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:6px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));text-align:center;background:color-mix(in srgb,var(--ink) 7%,transparent);border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+#picBar[hidden]{display:none}
+#picBar #lvlPic{font-family:var(--display);font-size:clamp(22px,5.6vw,30px);line-height:1.15;margin:0;letter-spacing:.01em}
+#picBar #lvlPic u::after{height:3px}
+body.big #picBar #lvlPic{font-size:clamp(24px,6.2vw,34px)}
 @media (prefers-reduced-motion:reduce){#lvStars .ls.crack,#lvStars .ls.mend.go,#bRestart.glowR,.pfBig svg,.pfBig i{animation:none}}
 /* Lot cleared fits one screen (Jonathan 2026-12-06): compact rows, picture + town side by side, buttons paired, then zoom to fit if still too tall */
 #ovWin{grid-template-columns:minmax(0,1fr)}
@@ -2978,7 +2984,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612062149';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612062315';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -5059,6 +5065,19 @@ function catalogue(){if(CAT)return CAT;const all=[];
   o.vi=lim(o);useSS[o.sb+'|'+o.sc+'|'+o.k]=lim(o)+1;useS[o.sb]=(useS[o.sb]||0)+1;out.push(o)}
  return CAT=out}
 
+// short picture names (Jonathan 2026-12-06: the long ones were too long): about 2 to 4 words, still one of a kind across all 1000
+const TAIL={beach:'at the beach',city:'in town',desert:'in the desert',forest:'in the woods',meadow:'in a field',mount:'in the hills',night:'at night',picnic:'at a picnic',rainbow:'by a rainbow',sea:'at sea',snow:'in the snow',space:'in space',sunset:'at sunset',under:'under the sea'};
+const SN={'hot air balloon':'balloon','flying saucer':'UFO','fruit tree':'fruit tree','palm tree':'palm','pine tree':'pine','steam train':'train'};
+let SHORTS=null;
+function shortName(n){const C=catalogue();if(!SHORTS){SHORTS=[];const seen=new Set();const cap=x=>x[0].toUpperCase()+x.slice(1);
+  for(let i=0;i<C.length;i++){const o=C[i],nn=i+1,noun0=nounOf(o.sb,o.k),noun=SN[noun0]||noun0,pl=plOf(noun),hu=HUES[o.h][0],t=TAIL[o.sc]||SCENES[o.sc].p,opts=[];
+   if(o.lay==='one')opts.push(cap(hu)+' '+noun,cap(noun)+' '+t,cap(hu)+' '+noun+' '+t);
+   else if(o.lay==='two'){const h2=HUES[(o.h+5)%HUES.length][0];opts.push('Two '+pl,cap(hu)+' and '+h2+' '+pl,'Two '+pl+' '+t,cap(pl)+' '+t,cap(hu)+' and '+h2+' '+pl+' '+t)}
+   else if(o.lay==='three'){const c3=list([0,1,2].map(j=>HUES[(o.h+j*2)%HUES.length][0]));opts.push('Three '+pl,'Three '+pl+' '+t,cap(pl)+' '+t,cap(c3)+' '+pl,cap(c3)+' '+pl+' '+t)}
+   else{const bd=buddyFor(o.sb,o.sc,nn),bk=kindsFor(bd,o.sc),k2=bk[nn%bk.length]||null,b0=nounOf(bd,k2),b=SN[b0]||b0;if(b===noun){const h2=HUES[(o.h+7)%HUES.length][0];opts.push('Two '+pl,'Two '+pl+' '+t,cap(hu)+' and '+h2+' '+pl,cap(hu)+' and '+h2+' '+pl+' '+t)}else opts.push(cap(noun)+' and '+b,cap(hu)+' '+noun+' and '+b,cap(noun)+' and '+b+' '+t,cap(hu)+' '+noun+' and '+b+' '+t)}
+   let pick=opts.find(x=>!seen.has(x.toLowerCase()));if(!pick){let k=2;while(seen.has((opts[0]+' '+k).toLowerCase()))k++;pick=opts[0]+' '+k}
+   seen.add(pick.toLowerCase());SHORTS.push(pick)}}
+ return SHORTS[((n-1)%C.length+C.length)%C.length]}
 function bgColorAt(g,x,y){const c=g.d[Math.round(y)*g.w+Math.round(x)];if(!c)return'#ffffff';const[r_,g_,b_]=rgbOf(c);return toHex(r_,g_,b_)}
 // draw picture n (1..1000) at w x h art pixels
 function make(n,w,h){const C=catalogue(),o=C[((n-1)%C.length+C.length)%C.length],r=rng(n*7919+13),sc=SCENES[o.sc];
@@ -5074,10 +5093,10 @@ function make(n,w,h){const C=catalogue(),o=C[((n-1)%C.length+C.length)%C.length]
  else if(o.lay==='three'){const s=big*0.46;let a='';for(let i=0;i<3;i++){const t=one(o.sb,o.k,w*(0.18+i*0.32),baseY-(i===1&&fly?h*0.1:0),s*(i===1?1.12:1),(o.h+i*2)%HUES.length,n*101+i*2,w*0.31);}name='Three '+plOf(nounOf(o.sb,o.k))+', '+list([0,1,2].map(i=>HUES[(o.h+i*2)%HUES.length][0]))+',';short=cap(list([0,1,2].map(i=>HUES[(o.h+i*2)%HUES.length][0])))+' '+plOf(nounOf(o.sb,o.k))}
  else{const bd=buddyFor(o.sb,o.sc,n),bk=kindsFor(bd,o.sc),k2=bk[n%bk.length]||null;const bfly=/^(balloon|kite|ufo|planet|butterfly|bird)$/.test(bd)&&k2!=='penguin';
   const wide=/^(train|car|boat|whale)$/.test(o.sb)||o.k==='whale';const a=one(o.sb,o.k,w*(wide?0.36:0.4),baseY,big*(wide?0.6:0.8),o.h,n*101,w*(wide?0.66:0.6));const b=one(bd,k2,w*(wide?0.84:0.78),bfly?Math.round(h*0.4):gy,big*0.42,(o.h+7)%HUES.length,n*107,w*0.32);name=a[0].toUpperCase()+a.slice(1)+' and a little '+nounOf(bd,k2)}
- if(!short)short=name;short=short.replace(/,$/,'')+' '+sc.p;name=name+' '+sc.p;
+ if(!short)short=name;short=short.replace(/,$/,'')+' '+sc.p;name=name+' '+sc.p;short=shortName(n)||short;
  return{bg,fg,name,short,o}}
 function toCanvas(g,cv){cv=cv||document.createElement('canvas');cv.width=g.w;cv.height=g.h;const x=cv.getContext('2d'),im=x.createImageData(g.w,g.h);for(let i=0;i<g.d.length;i++){const c=g.d[i];if(!c)continue;im.data[i*4]=(c>>16)&255;im.data[i*4+1]=(c>>8)&255;im.data[i*4+2]=c&255;im.data[i*4+3]=255}x.putImageData(im,0,0);return cv}
-return{make,toCanvas,catalogue,HUES,SUBS}})();
+return{make,toCanvas,catalogue,HUES,SUBS,shortName}})();
 
 
 // ---------- Stars that crack: the 3 stars are yours from the first tap and shatter into dust the moment a star rule breaks ----------
@@ -5225,9 +5244,10 @@ showWin=(f=>function(){f();const o=$('wFlaw3');if(o)o.remove();if(mode.type!=='l
 let pnState=null;
 function pnOrder(name,n){const idx=[];for(let i=0;i<name.length;i++)if(/[A-Za-z]/.test(name[i]))idx.push(i);const r=mulberry32(n*7919+13);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx}
 function pnUpdate(){let el=$('lvlPic');const on=pic&&pic.L===L&&picOn();
- if(!on){if(el)el.hidden=true;pnState=null;return}
- if(!el){el=document.createElement('div');el.id='lvlPic';const nm=$('lvlName');nm.parentNode.insertBefore(el,nm.nextSibling)}
- el.hidden=false;const name=pic.name;if(!pnState||pnState.L!==L)pnState={L,order:pnOrder(name,pic.n),shown:-1,map:null};
+ const bar=pnBar();if(!on){if(el)el.hidden=true;if(bar.hidden===false){bar.hidden=true;$('hud').classList.remove('hasPic');placeChips()}pnState=null;return}
+ if(!el){el=document.createElement('div');el.id='lvlPic';bar.appendChild(el)}
+ el.hidden=false;if(bar.hidden){bar.hidden=false;$('hud').classList.add('hasPic');placeChips()}
+ pnFit(el);const name=pic.name;if(!pnState||pnState.L!==L)pnState={L,order:pnOrder(name,pic.n),shown:-1,map:null};
  const total=L.cars.length;let gone=0;for(let i=0;i<total;i++)if(S.gone[i])gone++;
  const win=ended&&status(L,S)==='win';const ord=pnState.order;
  let k=win?ord.length:Math.min(ord.length-1,Math.floor(ord.length*gone/Math.max(1,total)));
@@ -5236,7 +5256,18 @@ function pnUpdate(){let el=$('lvlPic');const on=pic&&pic.L===L&&picOn();
  let h='<span>';for(let i=0;i<name.length;i++){const ch=name[i];if(!/[A-Za-z]/.test(ch)){h+=ch===' '?'</span> <span>':pnEsc(ch);continue}
   if(open.has(i))h+='<b'+(fresh.has(i)?' class="nw" style="animation-delay:'+(Math.random()*0.35).toFixed(2)+'s"':'')+'>'+pnEsc(ch)+'</b>';else h+='<u>'+pnEsc(ch)+'</u>'}
  el.innerHTML=h+'</span>';el.setAttribute('aria-label',win?('Picture: '+name):('Picture name, '+k+' of '+ord.length+' letters shown'));
- if(win&&prev<k)el.classList.add('done');else if(!win)el.classList.remove('done')}
+ if(win&&prev<k)el.classList.add('done');else if(!win)el.classList.remove('done');pnGrow(el)}
+// the picture name has its own full-width strip at the bottom of the top bar (Jonathan 2026-12-06), so it can be big; the goal chip follows the top bar's bottom
+function pnBar(){let b=$('picBar');if(!b){b=document.createElement('div');b.id='picBar';b.hidden=true;$('hud').appendChild(b)}return b}
+// reserve the height of the whole name so the strip (and the board under it) never jumps as letters fill in
+let pnFitKey='';function pnFit(el){const w=el.clientWidth,k=pic.name+'|'+w+'|'+document.body.className;if(k===pnFitKey||!w)return;pnFitKey=k;
+ const m=el.cloneNode(false);m.removeAttribute('id');m.className='';m.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:'+w+'px;min-height:0';
+ m.innerHTML='<span style="white-space:nowrap">'+pic.name.split(' ').map(pnEscW).join('</span> <span style="white-space:nowrap">')+'</span>';el.parentNode.appendChild(m);
+ const cs=getComputedStyle(el);m.style.font=cs.font;m.style.letterSpacing=cs.letterSpacing;m.style.lineHeight=cs.lineHeight;
+ pnFitH=m.offsetHeight;el.style.minHeight=pnFitH+'px';m.remove();if(el.childNodes.length)pnGrow(el)}
+let pnFitH=0;function pnGrow(el){el.style.minHeight='';const h=el.offsetHeight;if(h>pnFitH)pnFitH=h;el.style.minHeight=pnFitH+'px'}
+window.addEventListener('resize',()=>{const el=$('lvlPic');if(el&&!el.hidden&&pic)try{pnFit(el)}catch(e){}});
+function pnEscW(w){let o='';for(const c of w)o+=pnEsc(c);return o}
 function pnEsc(c){return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c}
 updateHUD=(f=>function(){f();try{pnUpdate()}catch(e){console.error(e)}})(updateHUD);
 checkEnd=(f=>function(){f();try{pnUpdate()}catch(e){}})(checkEnd);
