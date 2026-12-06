@@ -1507,6 +1507,9 @@ function sfx(kind,x){
   case'drop':[0,2,4,7,9].forEach((iv,i)=>voice('sine',mtof(R+12+iv),t+i*0.06,0.004,0.05,0.15,sfxG));break;
   case'pop':{voice('triangle',mtof(R+24+song.scale[(x||0)%5]),t,0.003,0.1,0.25,sfxG);const s=AC.createBufferSource();s.buffer=noiseBuf;const hp=AC.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2500;const g=AC.createGain();env(g,t,0.002,0.12,0.12);s.connect(hp);hp.connect(g);g.connect(sfxG);s.start(t);s.stop(t+0.2);break}
   case'star':[0,7,12].forEach((iv,i)=>voice('sine',mtof(R+24+iv+(x||0)*2),t+i*0.04,0.003,0.09,0.35,sfxG));break;
+  case'land':{const i=Math.min(x||0,10),n=R+12+song.scale[i%5]+12*Math.floor(i/5);voice('triangle',mtof(n),t,0.003,0.11,0.2,sfxG);if(i>=3)voice('sine',mtof(n+12),t+0.012,0.003,0.03+0.004*i,0.25,sfxG);const o=voice('sine',220,t,0.002,0.06,0.07,sfxG);o.frequency.exponentialRampToValueAtTime(95,t+0.07);break}
+  case'cheer':{const k=Math.min(6,2+(x||1));for(let i=0;i<k;i++)voice('triangle',mtof(R+24+song.scale[(i*3+((Math.random()*5)|0))%5]+(i%2?12:0)),t+i*0.04+Math.random()*0.02,0.003,0.035,0.07,sfxG);break}
+  case'wave':{const s_=AC.createBufferSource();s_.buffer=noiseBuf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(2600,t+0.45);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.05,t+0.18);g.gain.linearRampToValueAtTime(0,t+0.5);s_.connect(bp);bp.connect(g);g.connect(sfxG);s_.start(t);s_.stop(t+0.52);break}
   case'hint':[0,7,12].forEach((iv,i)=>voice('sine',mtof(R+24+iv),t+i*0.07,0.005,0.06,0.4,sfxG));break;
  }
 }
@@ -1722,7 +1725,7 @@ V3.car=function(c,pts,opt){const a=(cx.globalAlpha)*(opt.alpha==null?1:opt.alpha
  const P=pts.map(p=>V3.px(p[0],p[1])),h=P[P.length-1],t=P[0],k=V3.scl();let dx=h[0]-t[0],dy=h[1]-t[1],dl=Math.hypot(dx,dy);
  const th=(opt.th||cell*0.74)*k;if(opt.dir&&(dl<1||opt.back)){dx=opt.dir[0];dy=opt.dir[1]}else if(dl>=1&&opt.back){dx=-dx;dy=-dy}
  const m=Math.hypot(dx,dy)||1;V3.cars.set(c.id,{c,x:(h[0]+t[0])/2,y:(h[1]+t[1])/2,dx:dx/m,dy:dy/m,len:Math.max(dl+th,th*1.15),th,col:opt.col||carColor(c),state:opt.state!==false,cap:!opt.noCap,bay:!!(opt.noCap&&opt.noShape),glow:!!opt.glow,flash:!!opt.flash,sq:opt.sq,alpha:a})};
-V3.person=function(x,y,s,col,bob,seed){const p=V3.px(x,y),k=V3.scl();V3.ppl.push({x:p[0],y:p[1],s:s*k*(save.settings.easy?1.22:1),col,seed:seed||0,bob})};
+V3.person=function(x,y,s,col,bob,seed,h,r,ch){const p=V3.px(x,y),k=V3.scl();V3.ppl.push({x:p[0],y:p[1],s:s*k*(save.settings.easy?1.22:1),col,seed:seed||0,bob,h:(h||0)*k,r:r||0,ch:ch||0})};
 V3.crown=function(x,y,s){const p=V3.px(x,y);V3.crowns.push({x:p[0],y:p[1],s:s*V3.scl()})};
 V3.tree=function(x,y,s){const p=V3.px(x,y);V3.trees.push({x:p[0],y:p[1],s:s*V3.scl()})};
 V3.cone=function(x,y,s){const p=V3.px(x,y);V3.cones.push({x:p[0],y:p[1],s:s*V3.scl()})};
@@ -1841,12 +1844,14 @@ V3.syncInst=function(){const T=V3.T,M=V3.tmpM,Q=V3.tmpQ,P=V3.tmpV,Sc=V3.tmpS,C=V
  const wd=Math.min(2.1,V3.wide||1),F=V3.F;V3.pR=(F.ps||1)>1?1.15+0.08*Math.min(1,((F.ps||1)-1)):1; // riders keep one body shape: they grow evenly, never only wider or only taller
  const rc_=(typeof ringC!=='undefined'&&ringC)?ringC:null,K_=V3.tight||0.84;
  for(let i=0;i<n;i++){const p=ppl[i];let px=p.x,py=p.y;if(rc_){const ex=(px-rc_[0])/(ringRX+laneW*0.3),ey=(py-rc_[1])/(ringR+laneW*0.3);if(ex*ex+ey*ey<1){px=rc_[0]+(px-rc_[0])*K_;py=rc_[1]+(py-rc_[1])*K_}}const w=V3.W(px,py),s=p.s/cell*1.6;Q.setFromAxisAngle(V3.up,0);P.set(w[0],0,w[1]+0.02);Sc.set(s*wd,s*wd*V3.pR,s*wd);M.compose(P,Q,Sc);
-  V3.iBody.setMatrixAt(i,M);V3.iHair.setMatrixAt(i,M);if(V3.iAO){Sc.set(s*wd*1.25,1,s*wd*1.1);M.compose(P,Q,Sc);V3.iAO.setMatrixAt(i,M);Sc.set(s*wd,s*wd*V3.pR,s*wd);M.compose(P,Q,Sc)}
+  if(V3.iAO){const ak=p.h?Math.max(0.4,1-p.h/(p.s*2.2)):1;Sc.set(s*wd*1.25*ak,1,s*wd*1.1*ak);M.compose(P,Q,Sc);V3.iAO.setMatrixAt(i,M);Sc.set(s*wd,s*wd*V3.pR,s*wd);M.compose(P,Q,Sc)}
+  if(p.h||p.r){const lh=(p.h||0)/cell*(V3.LIFT||1.5),c_=0.3*s*wd*V3.pR,r_=p.r||0;if(r_)Q.setFromAxisAngle(V3.ax||(V3.ax=new T.Vector3(1,0,0)),r_);P.set(P.x,lh+c_-c_*Math.cos(r_),P.z-c_*Math.sin(r_));M.compose(P,Q,Sc)}
+  V3.iBody.setMatrixAt(i,M);V3.iHair.setMatrixAt(i,M);
   if(F.toyPpl){const M2=V3.tmpM2||(V3.tmpM2=new T.Matrix4()),S2=V3.tmpS2||(V3.tmpS2=new T.Vector3());S2.set(1.35,1.35,1.35);M2.makeScale(1.35,1.35,1.35);M2.setPosition(0,0.5*(1-1.35)*0,0);const H=M.clone();H.multiply(new T.Matrix4().makeTranslation(0,0.5,0)).multiply(M2).multiply(new T.Matrix4().makeTranslation(0,-0.5,0));V3.iHead.setMatrixAt(i,H);if(V3.iEyes)V3.iEyes.setMatrixAt(i,H)}
   else{V3.iHead.setMatrixAt(i,M);if(V3.iEyes)V3.iEyes.setMatrixAt(i,M)}
   if(F.ppl){const ph=Math.sin(tt*7+p.seed*3.1)*0.5,mk_=(y,rx)=>{const Z=new T.Matrix4().makeTranslation(0,y,0).multiply(new T.Matrix4().makeRotationX(rx));return M.clone().multiply(Z)};
    V3.iLegL.setMatrixAt(i,mk_(0.15,ph));V3.iLegR.setMatrixAt(i,mk_(0.15,-ph));
-   const Z2=(x,rx)=>M.clone().multiply(new T.Matrix4().makeTranslation(x,0.36,0)).multiply(new T.Matrix4().makeRotationX(rx));V3.iArmL.setMatrixAt(i,Z2(-0.165,-ph*0.9));V3.iArmR.setMatrixAt(i,Z2(0.165,ph*0.9));V3.iPack.setMatrixAt(i,M);V3.iNeck.setMatrixAt(i,M);V3.iLegs.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0))}
+   const Z2=(x,rx,rz)=>M.clone().multiply(new T.Matrix4().makeTranslation(x,0.36,0)).multiply(rz?new T.Matrix4().makeRotationZ(rz):new T.Matrix4().makeRotationX(rx));const wv=p.ch?2.45+0.3*Math.sin(tt*17+p.seed*1.7):0;V3.iArmL.setMatrixAt(i,Z2(-0.165,-ph*0.9,-wv));V3.iArmR.setMatrixAt(i,Z2(0.165,ph*0.9,wv));V3.iPack.setMatrixAt(i,M);V3.iNeck.setMatrixAt(i,M);V3.iLegs.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0))}
   else V3.iLegs.setMatrixAt(i,M);
   if(p.col===-1)C.setHSL((tt*0.25+p.seed*0.13)%1,0.75,0.6);else if(p.col===-2)C.set(FOGC.c);else C.set(COL[p.col]?COL[p.col].c:'#ffffff');V3.iBody.setColorAt(i,C);
   if(p.col>=0&&COL[p.col]&&COL[p.col].n==='white')C.set('#a3abba');V3.iLegs.setColorAt(i,C);
@@ -1891,6 +1896,7 @@ V3.pick=function(sx,sy){const T=V3.T,v=new T.Vector2(sx/cw*2-1,-(sy/ch)*2+1);V3.
 let dpr=1,cw=0,ch=0,cell=40,lotX=0,lotY=0,qY=0,qX0=0,sp=20,ps=18,bayY=0,bayW=60,bayH=50,bayX0=0,bayGap=6,topY=0;
 const LATE=[],late=f=>{if(V3.on)LATE.push(f);else f()};let anims={},visits=[],pList=[],qBase=0,qOff=0,qClock=0,bayFree=[],fx=[],parts=[],floaters=[],flakes=[],hintCar=-1,hintUntil=0,flash={},shakeBays=0,combo=0,lastLeave=-9,decor=[];
 var riderStyle=-1,lowQ=0,qSamp=[],sprC=new Map(),lotC=null,ringHold=false,ringC=null,ringR=0,ringPaths=null,dispPos={},ringSlots=[],ringRX=0,ringIsl=0,ringSlotOf={};
+let pLift=0,pSpin=0,pCheer=0,pFxIn=0,waves=[],cascN=0,cascT=-9;const RIDER_AN=0.14,RIDER_LEAP=0.12;
 let vClock=performance.now()/1000,vReal=performance.now();const now=()=>{const r=performance.now();if(!appFreeze)vClock+=(r-vReal)/1000*(save.settings.fast?1.6:1)*(ringHold?2.6:1)*((S&&L&&!ended&&S.dep===L.cars.length&&S.qi<S.q.length)?2.2:1);vReal=r;return vClock};
 const ccol=c=>(S&&S.paint&&S.paint[c.id]!=null)?S.paint[c.id]:c.color;
 const tailHead=id=>(S.flip&&S.flip[id])?L.cells[id].map(p=>[p[0],p[1]]):L.cells[id].slice().reverse().map(p=>[p[0],p[1]]);
@@ -2014,6 +2020,7 @@ function beginPlay(){
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function resetView(){
  anims={};pList=[];fx=[];parts=[];floaters=[];visits=[];qBase=S.qi;qOff=S.qi;qClock=0;combo=0;flash={};hintCar=-1;
+ waves=[];cascN=0;cascT=-9;
  bayFree=Array(S.bays.length).fill(0);
  S.bays.forEach((b,i)=>{if(b){visits.push({car:b.car,bay:i,lb:i,arriveAt:-1,driveEnd:-1,boards:Array(b.n).fill(-1),leaveAt:Infinity,closed:false});bayFree[i]=Infinity}});
 }
@@ -2178,8 +2185,8 @@ function playEvents(ev){
    visits.push({car:e.car,bay:vb,lb:e.b,arriveAt,driveEnd,boards:[],leaveAt:Infinity,closed:false,exit:true});
    bayFree[vb]=Infinity;fx.push({at:arriveAt,fn:()=>{sfx('park');const[x,y]=bayCenter(vb);for(let k=0;k<6;k++)puff(x+(Math.random()-0.5)*bayW*0.7,y+bayH*0.25,cell*0.16);}});
   }else if(e.t==='board'){
-   const v=curVisit(e.b),st=Math.max(qClock,v.arriveAt,t),seat=v.boards.length,[bx_,by_]=bayCenter(v.bay),dur=0.16+(Math.abs(walkY-qFront[1])+Math.abs(bx_-qFront[0])+Math.abs(by_-walkY))/(cell*9);
-   const pc=S.q[e.q],pr=S.qid[e.q];pList.push({q:e.q,col:pc,rid:pr,st,dur,v,seat});v.boards.push(st+dur);(v.boardQ||(v.boardQ=[])).push(pr);qClock=st+(st-t>2?0.03:st-t>1?0.045:0.07);fx.push({at:st+dur,fn:()=>{sfx('board',seat);const thB=Math.min(bayH*0.46,cell*0.7),lenB=bayW*0.78-thB,[bx,by]=bayCenter(v.bay),p=seatPos(bx,by,lenB,thB,L.cars[v.car].cap,seat);const qc=pc,rc=qc<0?'#ffffff':COL[qc].c;sparks(p[0],p[1],6,qc<0?'#fff6c8':COL[qc].l);ring(p[0],p[1],rc,cell*0.55);floaters.push({x:p[0],y:p[1]-thB*0.5,t0:now(),txt:'+1',col:rc,small:true,dur:0.6})}});
+   const v=curVisit(e.b),st=Math.max(qClock,v.arriveAt,t),seat=v.boards.length,[bx_,by_]=bayCenter(v.bay),dur=0.16+(Math.abs(walkY-qFront[1])+Math.abs(bx_-qFront[0])+Math.abs(by_-walkY))/(cell*9)+(fxOn('motion')?RIDER_AN+RIDER_LEAP:0);
+   const pc=S.q[e.q],pr=S.qid[e.q];pList.push({q:e.q,col:pc,rid:pr,st,dur,v,seat});v.boards.push(st+dur);(v.boardQ||(v.boardQ=[])).push(pr);qClock=st+(st-t>2?0.03:st-t>1?0.045:0.07);fx.push({at:st+dur,fn:()=>{sfx('land',cascNext());const thB=Math.min(bayH*0.46,cell*0.7),lenB=bayW*0.78-thB,[bx,by]=bayCenter(v.bay),p=seatPos(bx,by,lenB,thB,L.cars[v.car].cap,seat);const qc=pc,rc=qc<0?'#ffffff':COL[qc].c;sparks(p[0],p[1],6,qc<0?'#fff6c8':COL[qc].l);ring(p[0],p[1],rc,cell*0.55);floaters.push({x:p[0],y:p[1]-thB*0.5,t0:now(),txt:'+1',col:rc,small:true,dur:0.6})}});
   }else if(e.t==='crack'){const i=e.i;fx.push({at:t+0.35,fn:()=>{sfx('bump');const X=gx(i%L.w),Y=gy((i/L.w)|0);for(let k=0;k<6;k++)puff(X+(Math.random()-0.5)*cell*0.6,Y+(Math.random()-0.5)*cell*0.6,cell*0.14);floaters.push({x:X,y:Y,t0:now(),txt:'CRACK!',col:'#8b5a36',small:true})}});
   }else if(e.t==='plow'){const i=e.i;fx.push({at:t+0.2,fn:()=>{const X=gx(i%L.w),Y=gy((i/L.w)|0);sparks(X,Y,8,'#ff8a2a');floaters.push({x:X,y:Y,t0:now(),txt:'POW!',col:'#ff8a2a',small:true})}});
   }else if(e.t==='home'){const nm=e.col<0?'rainbow':COL[e.col].n;setTimeout(()=>toast(e.imp?(e.n+' impatient rider'+(e.n>1?'s':'')+' got tired of waiting and walked home.'):(e.n+' '+nm+' rider'+(e.n>1?'s':'')+' had no seat left and took a taxi home.')),300);
@@ -2199,6 +2206,7 @@ function onLeave(v){
  {const car=L.cars[v.car];if(car){const vr=carVariant(car);save.garage[vr]=(save.garage[vr]||0)+1;stat('cars');stat('riders',v.boards.length);persist()}}
  const t=v.leaveAt;combo=(t-lastLeave<2.4)?combo+1:1;lastLeave=t;statMax('combo',combo);if(mode.type==='endless')endlessCar();
  const[x,y]=bayCenter(v.bay),c=COL[ccol(L.cars[v.car])];
+ startWave(x,y);
  burst(x,y,c.c,30+combo*8);ring(x,y,c.c,bayW*0.9);sparks(x,y,8);sfx('full');setTimeout(()=>sfx('honk'),120);
  if(combo<2||turboOn()){const PW_=['Vroom!','Zoom!','Beep beep!','Off we go!','Full!','Toot toot!'];floaters.push({x,y:y-bayH*0.55,t0:now(),txt:PW_[(Math.random()*PW_.length)|0],col:c.c,pow:true,dur:0.9})}
  if(combo>=2&&!turboOn()){const W=['','','Nice!','Great!','Awesome!','Amazing!','Unstoppable!'];floaters.push({x,y:y-bayH*0.3,t0:now(),txt:(W[Math.min(6,combo)])+' \u00d7'+combo,col:c.c,big:Math.min(1.6,1+combo*0.12)});sfx('combo',combo);shake(Math.min(9,1.5+combo*1.2),0.25);if(combo>=3){flashT=now();flashCol='255,255,255'}buzz([15,40,15,40,25].slice(0,Math.min(5,combo+1)))}else{shake(1.5,0.12);buzz(20)}
@@ -2622,7 +2630,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060037';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060039';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -2813,7 +2821,44 @@ function drawHead(x,y,r,v,blink){
  }
 }
 const MYST={l:'#d5d9e2',c:'#aeb5c2',d:'#8b93a3',dd:'#5d6577',n:'grey'};
+// ===== riders come alive: they cheer when their car pulls in, hop then sprint and flip into the seat, and a wave runs round the circle when a car leaves full =====
+function cascNext(){const n=now();cascN=n-cascT<0.55?cascN+1:0;cascT=n;return cascN}
+function startWave(x,y){if(!ringC||!fxOn('motion'))return;waves.push({t0:now()+0.05,a:Math.atan2(y-ringC[1],x-ringC[0])});if(waves.length>4)waves.shift();setTimeout(()=>sfx('wave'),60)}
+function riderReact(rid,col,t,s){let h=0,ch=0;
+ for(const v of visits){const a=t-v.arriveAt;if(a<0||a>1.05||v.car==null)continue;const c=L.cars[v.car];if(!c)continue;const cc=ccol(c);
+  if(col===cc||col===-1||(c.col2>=0&&c.col2===col)){const u=a-((rid*0.137)%1)*0.16;if(u>0&&u<0.84){const k=(u/0.42)%1;h=Math.max(h,Math.sin(Math.PI*k)*s*(u<0.42?0.42:0.28));ch=1}}}
+ const D=dispPos[rid];if(D&&ringC&&waves.length){const an=Math.atan2(D.y-ringC[1],(D.x-ringC[0])*(ringR/(ringRX||ringR||1)));
+  for(const w of waves){const d=Math.abs(((an-w.a)%6.2832+9.4248)%6.2832-3.1416)/Math.PI,u=(t-w.t0-d*0.6)/0.42;if(u>0&&u<1){h=Math.max(h,Math.sin(Math.PI*u)*s*0.72);ch=1}}}
+ return h>0.5||ch?{h,ch}:null}
+// draws a rider lifted off the ground, spun or with arms up; returns true when it drew
+function riderFx(x,y,s,colIdx,t,bob,seed){let h=pLift,sp=pSpin,ch=pCheer;
+ if(!h&&!sp&&!ch){if(!bob||seed==null||!S||!fxOn('motion'))return false;const r=riderReact(seed,colIdx,t,s);if(!r)return false;h=r.h;ch=r.ch}
+ pFxIn=1;const om=riderMood;try{
+  if(V3.rec){V3.person(x,y,s,colIdx,bob&&!h,seed,h,sp,ch);return true}
+  if(h>1){const m=Math.max(0.35,1-h/(s*2.2));cx.fillStyle='rgba(0,0,0,'+(0.16*m).toFixed(3)+')';cx.beginPath();cx.ellipse(x,y+s*0.47,s*0.3*m,s*0.075*m,0,0,7);cx.fill()}
+  cx.save();cx.translate(x,y-h);if(sp){cx.translate(0,-s*0.05);cx.rotate(sp);cx.translate(0,s*0.05)}
+  if(h>0.5){const st=1+Math.min(0.14,h/(s*3));cx.scale(1/Math.sqrt(st),st)}
+  if(ch)riderMood='happy';drawPerson(0,0,s,colIdx,t,bob&&!h,seed);cx.restore()}finally{pFxIn=0;riderMood=om}
+ return true}
+// a boarding rider: a little hop with arms up, a sprint along the walkway, then a flip into the seat
+function boardRider(p,t,sp_,bx){
+ const W=ringC?[[p.from[0],p.from[1]],[ringC[0],ringC[1]+ps*0.3],[qFront[0],walkY],[bx,walkY],[sp_[0],sp_[1]]]:[[p.from[0],p.from[1]],[qFront[0],walkY],[bx,walkY],[sp_[0],sp_[1]]],WC=cumOf(W),tot=WC[WC.length-1];
+ const mo=fxOn('motion'),el=t-p.st,an=mo?Math.min(RIDER_AN,p.dur*0.3):0;let x,y,h=0,sp=0,sc=1,rot=0;const dir=(p.rid&1)?1:-1;
+ if(el<an){const k=el/an;x=p.from[0];y=p.from[1];h=Math.sin(Math.PI*k)*ps*0.4;sc=1}
+ else if(!mo){const u=(el-an)/(p.dur-an),A=along(W,WC,u*tot);x=A.p[0];y=A.p[1];const k=u>0.82?1-(u-0.82)/0.18:1;sc=u>0.82?0.4+0.6*k:1}
+ else{const u=(el-an)/(p.dur-an),LJ=Math.min(tot*0.42,cell*1.6),lt=Math.min(0.55,(RIDER_LEAP+0.2)/Math.max(0.3,p.dur-an)),fr=1-lt;
+  if(u<fr){const v=u/fr,d=(tot-LJ)*Math.pow(v,1.12),A=along(W,WC,d);x=A.p[0];y=A.p[1];h=Math.abs(Math.sin(d/(ps*0.34)))*ps*0.13;rot=A.t[0]*0.16;
+   if(Math.random()<0.1)puff(x,y+ps*0.4,ps*0.12)}
+  else{const v=(u-fr)/lt,A0=along(W,WC,tot-LJ).p,e=v;x=A0[0]+(sp_[0]-A0[0])*e;y=A0[1]+(sp_[1]-A0[1])*e;
+   h=Math.sin(Math.PI*Math.min(1,v*1.05))*Math.max(ps*0.9,LJ*0.55);sp=dir*Math.min(1,v*1.15)*Math.PI*2;sc=v>0.8?1-(v-0.8)/0.2*0.55:1}}
+ pLift=h;pSpin=sp;pCheer=1;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(sc!==1)cx.scale(sc,sc);
+ try{drawPerson(0,0,ps*0.92,p.col,t,false,p.rid)}finally{pLift=0;pSpin=0;pCheer=0}
+ if(isVip(p.rid)&&!sp)drawCrown(0,-h,ps*0.92);cx.restore()}
+// a quick cheer chirp when a car pulls in and riders of its color are waiting in the circle
+function riderTick(t){if(!fxOn('motion'))return;for(const v of visits){if(v.hy||v.car==null||t<v.arriveAt)continue;v.hy=1;if(t-v.arriveAt>0.3)continue;const c=L.cars[v.car];if(!c)continue;const cc=ccol(c);let n=0;const qe=Math.min(S.q.length,S.qi+(L.ring||8));for(let q=S.qi;q<qe;q++)if(S.q[q]===cc||S.q[q]===-1)n++;if(n)sfx('cheer',n)}
+ if(waves.length&&t-waves[0].t0>1.4)waves.shift()}
 function drawPerson(x,y,s,colIdx,t,bob,seed){
+ if(!pFxIn&&cx===mainCx&&riderFx(x,y,s,colIdx,t,bob,seed))return;
  if(V3.rec&&cx===mainCx)return V3.person(x,y,s,colIdx,bob,seed);
  if(save.settings.easy)s*=1.22;
  if(cx!==mainCx||seed==null||s>90)return drawPersonRaw(x,y,s,colIdx,t,bob,seed);
@@ -3252,16 +3297,11 @@ function frameInner(){
  if(over>0){over=Math.min(over,qEnd_-started);const E=qPath[qPath.length-1];const lbl='+'+over;cx.font='800 '+Math.max(12,ps*0.5)+'px Nunito, system-ui, sans-serif';const w=cx.measureText(lbl).width+14,hx=Math.min(cw-6-w/2,Math.max(6+w/2,E[0])),hy=E[1]-ps*0.95;cx.fillStyle='#22283a';rr(hx-w/2,hy-ps*0.34,w,ps*0.68,ps*0.34);cx.fill();cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lbl,hx,hy+1)}
  }
  // boarding riders
- riderMood='happy';
+ riderMood='happy';riderTick(t);
  for(let i=0;i<pList.length;i++){const p=pList[i];if(t<p.st)continue;const u=(t-p.st)/p.dur;if(u>=1){if(t>p.st+p.dur+1){pList.splice(i--,1);qBase++}continue}
   const[bx,by]=bayCenter(p.v.bay);const sp_=seatPos(bx,by,lenB,thB,L.cars[p.v.car].cap,p.seat);
   if(!p.from){const dp=dispPos[p.rid];p.from=dp?[dp.x,dp.y]:[qFront[0],qFront[1]]}
-  const W=ringC?[[p.from[0],p.from[1]],[ringC[0],ringC[1]+ps*0.3],[qFront[0],walkY],[bx,walkY],[sp_[0],sp_[1]]]:[[p.from[0],p.from[1]],[qFront[0],walkY],[bx,walkY],[sp_[0],sp_[1]]],WC=cumOf(W),A=along(W,WC,u*WC[3]);
-  const qc=p.col,step=Math.abs(Math.sin(u*WC[WC.length-1]/(ps*0.32)));
-  const k=u>0.82?1-(u-0.82)/0.18:1,sc=u>0.82?0.4+0.6*k:1;
-  cx.save();cx.translate(A.p[0],A.p[1]-step*ps*0.12-(u>0.82?Math.sin((1-k)*Math.PI)*ps*0.35:0));cx.rotate(A.t[0]*0.12*(step-0.5));cx.scale(sc,sc);
-  drawPerson(0,0,ps*0.92,qc,t,false,p.rid);if(isVip(p.rid))drawCrown(0,0,ps*0.92);cx.restore();
-  if(u>0.82&&Math.random()<0.5)sparks(sp_[0],sp_[1],1,qc<0?'#fff6c8':COL[qc].l)}
+  boardRider(p,t,sp_,bx)}
  hatOn=null;riderMood=null;
  finOn=null;carMood=null;
  if(V3.on)V3.fxLayer();else V3.rec=false;
