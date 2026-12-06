@@ -23,7 +23,7 @@ body{margin:0;background:var(--page);color:var(--hudInk);font-family:var(--body)
 #hud{display:flex;align-items:center;gap:10px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .lvl{flex:1;min-width:0;text-align:center}
 #lvlName{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.01em;line-height:1.1}
-#lvlSub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvlSub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.2}#pzInfo{text-align:left;margin:4px 0 12px;display:flex;flex-direction:column;gap:6px}#pzInfo .liRow{display:flex;gap:10px;font-size:14px;line-height:1.3}#pzInfo .liRow b{flex:0 0 74px;color:var(--muted)}#pzInfo .liRow span{flex:1;min-width:0;overflow-wrap:anywhere}#pzInfo:empty{display:none}
 .tag{display:inline-block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--gold);color:#3a2a00;vertical-align:3px;margin-left:6px}
 button{font:inherit;color:inherit;cursor:pointer}
 .icon{width:44px;height:44px;border-radius:14px;border:0;background:var(--hud);color:var(--hudInk);display:grid;place-items:center;box-shadow:0 2px 0 var(--line)}
@@ -406,7 +406,7 @@ body.easyvis .btn.primary{background:linear-gradient(180deg,#ffa04d 0%,#c75400 1
 body.easyvis .card{border:0;box-shadow:0 8px 0 rgba(23,50,92,.18),0 20px 40px rgba(0,0,0,.2)}
 body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 #lvLoad{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,24,40,.45)}#lvLoad[hidden]{display:none}#lvLoad>div{background:#fff;border-radius:22px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;font:800 18px Nunito,system-ui,sans-serif;color:#2b2440;box-shadow:0 10px 30px rgba(0,0,0,.25)}#lvLoad i{width:40px;height:40px;border-radius:50%;border:5px solid #ffd23f;border-top-color:#e8484b;animation:lvspin .7s linear infinite}@keyframes lvspin{to{transform:rotate(360deg)}}
-#chipStack{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;max-width:92vw}#bonusChip{max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#comboChip{white-space:nowrap;background:rgba(34,40,58,.82);color:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:4px 14px;border-radius:99px;pointer-events:none;display:flex;gap:14px;align-items:center}#comboChip .tb{color:#bfe3ff}#comboChip .gd{color:#ffd23f}#comboChip.pop{animation:cpop .35s ease-out}@keyframes cpop{0%{transform:scale(1.2)}100%{transform:scale(1)}}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
+#chipStack{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;max-width:92vw}#bonusChip{max-width:92vw;white-space:normal;text-align:center;background:#fff;color:#2b2440;font:800 12.5px Nunito,system-ui,sans-serif;padding:4px 12px;border-radius:99px;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}#bonusChip.ok{background:#45c07f;color:#fff}#comboChip{white-space:nowrap;background:rgba(34,40,58,.82);color:#fff;font:900 15px Nunito,system-ui,sans-serif;padding:4px 14px;border-radius:99px;pointer-events:none;display:flex;gap:14px;align-items:center}#comboChip .tb{color:#bfe3ff}#comboChip .gd{color:#ffd23f}#comboChip.pop{animation:cpop .35s ease-out}@keyframes cpop{0%{transform:scale(1.2)}100%{transform:scale(1)}}#bonusChip.fail{background:#e9e9ef;color:#8a8fa0}
 .townbox{max-height:62vh;overflow:auto;border-radius:16px;margin:8px 0;background:#8a919e}.townbox canvas{display:block;margin:0 auto}.wtown{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:8px 10px;border:0;border-radius:16px;background:#eef7e8;text-align:left;font:inherit;color:inherit;cursor:pointer}.wtown canvas{flex:none;border-radius:8px}.wtown span{display:flex;flex-direction:column;gap:2px}.wtown b{font-weight:900;font-size:14.5px}.wtown small{font-size:12.5px;color:var(--muted);font-weight:700}
 .upnext{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:72vw}.upnext big{font:900 30px var(--display,Nunito),system-ui,sans-serif;color:#2b2440}.upnext small{font-size:13px;color:#7a7f93;font-weight:800}.upnext em{font-style:normal;font-size:14.5px;font-weight:800;color:#2b2440;background:#fff4c8;border-radius:12px;padding:6px 10px}
 #goalPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);z-index:30;pointer-events:none;opacity:0;background:rgba(255,255,255,.96);border-radius:28px;padding:12px 26px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;font:900 34px Nunito,system-ui,sans-serif;color:#2b2440}
@@ -530,7 +530,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 </div></div>
 
 <div class="ov" id="ovPause" hidden><div class="card">
- <h2>Paused</h2><p id="pzSub"></p>
+ <h2>Paused</h2><p id="pzSub"></p><div id="pzInfo"></div>
  <button class="btn primary" id="pzResume">Resume</button>
  <div class="row"><button class="btn" id="pzRestart">Restart</button><button class="btn" id="pzSettings">Settings</button></div>
  <button class="btn" id="pzMenu">Main menu</button>
@@ -2050,9 +2050,9 @@ function bonusFor(n){if(mode.type!=='level'||n<6||L.isNight)return null;let i=bo
   else if(b==='expert'){if(L.par>=2)return{k:b,K:L.par-1}}}return null}
 function setupBonus(){playT=0;lastBonus=null;if(L&&L._gold===undefined)L._gold=L.gold||null;bonus=mode.type==='level'?bonusFor(mode.n):null;if(mode.type==='level')L.gold=bonus&&bonus.k==='vip'?L._gold:null;S.bc=bonus&&bonus.k==='coins'?bonus.cells.map(()=>0):null;updateBonusChip();if(bonus)setTimeout(()=>goalPop(),650)}
 // one big goal icon for a second at the start of the level
-(()=>{const el=document.getElementById('bonusChip');if(el)el.addEventListener('click',()=>{if(bonus)toast((bonus.k==='noundo'?'':GOAL_ICON[bonus.k]+' ')+bonusText(bonus))})})();
+(()=>{const el=document.getElementById('bonusChip');if(el)el.addEventListener('click',()=>{if(bonus)toast(goalName(bonus)+': '+bonusText(bonus))})})();
 function goalPop(){if(!bonus||!$('ovIntro').hidden||anyOverlay())return;let el=$('goalPop');if(!el){el=document.createElement('div');el.id='goalPop';document.body.appendChild(el)}
- el.innerHTML='<i>'+GOAL_ICON[bonus.k]+'</i><b>'+goalNum(bonus)+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('star',2)}
+ el.innerHTML='<b>'+esc_(goalName(bonus))+(goalNum(bonus)&&bonus.k!=='expert'?' '+goalNum(bonus):'')+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('star',2)}
 function goalNum(b){return b.k==='coins'?'\u00d7'+b.cells.length:b.k==='clock'?mmss(b.lim):b.k==='expert'?'\u2264'+b.K:b.k==='chain'?'\u00d7'+b.K:b.k==='vip'?'\u00d7'+Object.keys(L._gold||{}).length:''}
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function goalName(b){const K=b.K;return{vip:'Crowns',coins:'Coins',chain:'Chain',clock:'Time',expert:'Max '+stopsTxt(K),noundo:'No undo',solo:'No boosts'}[b.k]||'Goal'}
@@ -2066,9 +2066,10 @@ function bonusState(){if(!bonus)return null;const b=bonus;
  if(b.k==='solo')return{ok:false,fail:!!(hints||pwUsedLevel),prog:''};
  return{ok:false,fail:(S.peak||0)>b.K,prog:'now '+(S.bays.filter(x=>x).length)}}
 function bonusWon(){const st=bonusState();if(!st)return false;if(bonus.k==='coins'||bonus.k==='vip'||bonus.k==='chain')return st.ok;return!st.fail}
+const esc_=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function updateBonusChip(){const el=$('bonusChip');if(!el)return;if(!bonus||!S){el.hidden=true;return}const st=bonusState(),done=st.ok&&!st.fail;
  const pr=bonus.k==='clock'?mmss(Math.max(0,bonus.lim-playT)):bonus.k==='expert'?(S.bays.filter(x=>x).length)+' / '+bonus.K:bonus.k==='noundo'||bonus.k==='solo'?'':st.prog;
- const txt=GOAL_ICON[bonus.k]+(pr?' '+pr:'')+(st.fail?' \u2716':done?' \u2714':'')+(save.bonus&&save.bonus[mode.n]?' \u2605':'');if(el._t!==txt){el._t=txt;el.innerHTML=txt;if(done){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}el.className=st.fail?'fail':done?'ok pop':'';el.hidden=false;
+ const txt=esc_(goalName(bonus))+(pr?': '+pr:'')+(st.fail?' (missed)':done?' (done)':'');if(el._t!==txt){el._t=txt;el.innerHTML=txt;if(done){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}el.className=st.fail?'fail':done?'ok pop':'';el.hidden=false;
  placeChips()}
 function placeChips(){const h=$('hud'),st=$('chipStack');if(h&&st){const r=h.getBoundingClientRect();st.style.top=(r.bottom+6)+'px'}}
 function drawBonusCoins(t){if(!bonus||bonus.k!=='coins'||!S.bc)return;bonus.cells.forEach((i,k)=>{if(S.bc[k])return;const x=gx(i%L.w),y=gy((i/L.w)|0),r=cell*0.24,b=fxOn('motion')?Math.sin(t*3+k)*cell*0.04:0;
@@ -2136,13 +2137,23 @@ function resetView(){
  bayFree=Array(S.bays.length).fill(0);
  S.bays.forEach((b,i)=>{if(b){visits.push({car:b.car,bay:i,lb:i,arriveAt:-1,driveEnd:-1,boards:Array(b.n).fill(-1),leaveAt:Infinity,closed:false});bayFree[i]=Infinity}});
 }
+function hudSubText(left){if(rushOn)return'Time '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0');if(mode.type==='endless')return mode.cars+' cars cleared';if(parMode())return'Max '+stopsTxt(L.par)+(parOk()?'':' missed');return left+' riders waiting'}
+function levelInfoHTML(){if(!L||!S)return'';const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const rows=[];const add=(k,v)=>{if(v)rows.push('<div class="liRow"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>')};const left=S.q.length-S.qi;
+ const kinds=[];if(L.isNight)kinds.push('Night');if(mode.type==='level'&&!L.isNight&&!L.hard&&hardKind(mode.n))kinds.push(hardKind(mode.n)===2?'Super hard, extra coins':'Hard, extra coins');if(L.boss&&mode.type==='level')kinds.push(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss');if(L.chal&&mode.type==='level')kinds.push(CHALLENGES[L.chal].title);if(L.combo&&mode.type==='level')kinds.push(L.combo);if(L.hard&&mode.type==='level'&&!L.boss)kinds.push('Hard level');add('Type',kinds.join(', '));
+ if(L.flavor&&mode.type==='level')add(L.flavor.name,L.flavor.text);
+ if(parMode())add('Stops',(parOk()?'Use at most ':'Missed: use at most ')+stopsTxt(L.par)+' for 3 stars');
+ if(bonus){const st=bonusState();add('Goal',goalName(bonus)+': '+bonusText(bonus)+(st.fail?' (missed)':st.ok?' (done)':''))}
+ if(rushOn)add('Time',Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0')+' left');
+ if(mode.type==='endless'){const b=save.best[mode.key];add('Cleared',mode.cars+' cars'+(b?' (best '+b.cars+')':''))}
+ add('Riders',left+' waiting');
+ if(mode.type==='level'&&hotNew&&save.hot.n>0)add('Streak',save.hot.n+' new levels in a row. '+hotNextText(save.hot.n));
+ const wx=[];if(L.fog)wx.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!wx.includes(wl))wx.push(wl)}if(L.feats.includes('frozen')&&!wx.includes('Snow'))wx.push('Snow');add('Weather',wx.join(', '));
+ return rows.join('')}
 function updateHUD(){
  const left=S.q.length-S.qi;{const b=$('lvlBar');if(b)b.style.width=(S.q.length?100*S.qi/S.q.length:0)+'%'}
- $('lvlName').innerHTML=levelLabel()+(L.isNight?'<span class="tag">\u{1F319}</span>':'')+(mode.type==='level'&&!L.isNight&&hardKind(mode.n)?'<span class="tag">'+'\u{1F525}'.repeat(hardKind(mode.n))+'</span>':'')+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
- const bits=[left+' riders waiting'];if(parMode())bits.unshift(parOk()?'\u2B50 Max '+stopsTxt(L.par):'\u2B50 Max '+stopsTxt(L.par)+' missed');if(mode.type==='endless'){const b=save.best[mode.key];bits.unshift(mode.cars+' cars cleared');if(b)bits.push('Best '+b.cars)}
- {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}if(mode.type==='level'&&hotNew&&save.hot.n>0)bits.unshift('\u{1F525} '+save.hot.n+' in a row');
- if(rushOn)bits.unshift('\u23F1 '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'));if(L.fog)bits.push('Fog');{const wl=weatherLabel();if(wl&&wxK!=='clear'&&!bits.includes(wl))bits.push(wl)}if(L.feats.includes('frozen')&&!bits.includes('Snow'))bits.push('Snow');
- $('lvlSub').textContent=bits.join(' · ');updateBonusChip();updateComboChip();
+ $('lvlName').innerHTML=levelLabel()+(L.isNight?'<span class="tag">Night</span>':'')+(mode.type==='level'&&!L.isNight&&!L.hard&&hardKind(mode.n)?'<span class="tag">'+(hardKind(mode.n)===2?'Super hard':'Hard')+'</span>':'')+(L.boss&&mode.type==='level'?'<span class="tag">'+(isFinale(mode.n)?'Finale: '+CHAPTERS[chapterOf(mode.n)].finale:mode.n%25===0?'District boss':'Boss')+'</span>':'')+(L.chal&&mode.type==='level'?'<span class="tag chal">'+CHALLENGES[L.chal].title+'</span>':'')+(L.combo&&mode.type==='level'?'<span class="tag combo">'+L.combo+'</span>':'')+(L.hard&&mode.type==='level'&&!L.boss?'<span class="tag hard">Hard level</span>':'')+(L.flavor&&mode.type==='level'?'<span class="tag flv">'+L.flavor.name+'</span>':'');
+ {const n=(invTotal?invTotal():0)+tixTotal();const el=$('bBoostN');if(el)el.textContent=n}
+ $('lvlSub').textContent=hudSubText(left)+' \u00b7 Info';updateBonusChip();updateComboChip();
  const u=$('bUndo');u.disabled=!hist.length||L.chal==='noundo';$('bRedo').hidden=!redo.length;$('bUndo').parentElement.classList.toggle('tight',!!redo.length);$('bHint').disabled=L.chal==='noundo';updateHintBtn();$('bBoost').disabled=L.chal==='nopower';
 }
 
@@ -2797,9 +2808,10 @@ $('sVer').textContent='Version '+verLabel(PARKLE_VER);
 $('sUpd').onclick=()=>{sfx('ui');checkUpdate(true)};
 if(canUpd)setTimeout(()=>checkUpdate(false),2500);
 $('sBack').onclick=()=>{sfx('ui');if(setFromPause&&L&&!ended){setFromPause=false;showPause()}else hideAll()};
+{const lv=document.querySelector('.lvl');if(lv){lv.style.cursor='pointer';lv.addEventListener('click',()=>{if(L&&!ended&&!anyOverlay()){ensureAudio();sfx('ui');showPause()}})}}
 $('bMenu').onclick=()=>{ensureAudio();sfx('ui');if(L&&!ended)showPause();else showMenu()};
 let setFromPause=false;
-function showPause(){$('pzSub').textContent=levelLabel()+(rushOn?' \u00b7 clock paused at '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'):'');showOv('ovPause')}
+function showPause(){{const pi=$('pzInfo');if(pi)pi.innerHTML=levelInfoHTML()}$('pzSub').textContent=levelLabel()+(rushOn?' \u00b7 clock paused at '+Math.floor(rushLeft/60)+':'+String(Math.floor(rushLeft%60)).padStart(2,'0'):'');showOv('ovPause')}
 $('pzResume').onclick=()=>{sfx('ui');hideAll()};
 $('pzRestart').onclick=()=>{sfx('ui');doRestart()};
 $('pzSettings').onclick=()=>{sfx('ui');showSettings();setFromPause=true};
@@ -3909,7 +3921,7 @@ function hotGiftText(t){const st=L&&L.chal==='fourstops'?0:t===3?2:t?1:0;const b
 function hotNextText(n){const now_=n>=3?'Your next new level starts with '+hotGiftText(hotTier(n))+'. ':'';if(n<3)return'Win '+(3-n)+' more new level'+(3-n>1?'s':'')+' in a row for a free extra stop.';if(n<5)return now_+'Win '+(5-n)+' more to add a free hint.';if(n<10)return now_+'Win '+(10-n)+' more for a super streak.';return now_+'Super streak! A loss resets it.'}
 function hotWin(){if(mode.type!=='level'||!hotNew)return;save.hot.n++;save.hot.best=Math.max(save.hot.best||0,save.hot.n);hotNew=false}
 function hotLose(){if(mode.type!=='level'||!hotNew||hotLose.tok===endToken)return;hotLose.tok=endToken;hotLost=save.hot.n;save.hot.n=0;persist()}
-function hotStartToast(){if(!hotT||mode.type!=='level')return;const n=save.hot.n,lv=mode.n;setTimeout(()=>{if(mode.type==='level'&&mode.n===lv&&!anyOverlay())toast('\u{1F525} Hot streak '+n+'! You start with '+hotGiftText(hotT)+'.')},1700)}
+function hotStartToast(){if(!hotT||mode.type!=='level')return;const n=save.hot.n,lv=mode.n;setTimeout(()=>{if(mode.type==='level'&&mode.n===lv&&!anyOverlay())toast('Hot streak '+n+'! You start with '+hotGiftText(hotT)+'.')},1700)}
 // ---------- pick a perk: every few cars, choose 1 of 3 helps ----------
 const PERK_EVERY=6,PERK_FROM=12;
 function tix(k){return S&&S.fp&&S.fp[k]||0}
