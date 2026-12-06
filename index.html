@@ -1847,7 +1847,7 @@ V3.obj=function(c){let o=V3.carObj&&V3.carObj[c.id];if(o&&o.L===L)return o;const
 V3.syncCars=function(){if(V3.carObj&&V3.carObjL===L)for(const k in V3.carObj)V3.carObj[k].g.visible=false;const T=V3.T,tt=now();
  for(const r of V3.cars.values()){const c=r.c,o=V3.obj(c);o.g.visible=true;const w=V3.W(r.x,r.y);
   let sl=(r.len/cell)/(o.G.Lz+0.0001),sw=(r.th/cell)/0.74;let s0=1,s1=1;if(r.sq){s0=r.sq[0];s1=r.sq[1]}
-  if(r.bay&&!save.settings.easy){const f=Math.min(1,(bayH*0.88/cell)/o.G.Lz,(bayW*0.84/cell)/o.G.W);sl=f;sw=f;
+  if(r.bay&&!save.settings.easy){const f=Math.min(1,(bayH*0.66/cell)/o.G.Lz,(bayW*0.84/cell)/o.G.W);sl=f;sw=f;
    // parked nose-up inside the lines, turning right when it pulls out
    const bi=Math.max(0,Math.min(S.bays.length-1,Math.round((r.x-bayX0-bayW/2)/(bayW+bayGap)))),bcx=bayX0+bi*(bayW+bayGap)+bayW/2,out=Math.max(0,Math.min(1,(r.x-bcx-bayW*0.15)/(bayW*0.5)));
    r.tx=out>0.01?Math.sin(out*Math.PI/2):0;r.ty=-Math.cos(out*Math.PI/2);r.out=out}
@@ -2133,7 +2133,8 @@ function layout(){
  let qRows=Math.min(rowsNeed,maxRows,6);if((L.ring||1)>1)qRows=Math.min(Math.max(qRows,wide?3:4),Math.max(1,maxRows));
  let qH=qRows*laneW+ps*0.6;
  let used=qH+bayBlock+lotBlock;if(bayH>bayH0&&used>ch-8){bayH=Math.max(bayH0,bayH-(used-(ch-8-chipPad)));bayBlock=bayH+cell*0.75;used=qH+bayBlock+lotBlock}topY=Math.max(4,chipPad,(ch-used)/2);
- qTop=topY+ps*0.55;qBot=topY+qH;walkY=qBot+cell*0.3;bayY=qBot+cell*0.6;
+ qTop=topY+ps*0.55+(V3.on?ps*0.85:0);qBot=topY+qH;// 3D riders stand tall, so the top of their lanes starts lower to clear the color bar
+walkY=qBot+cell*0.3;bayY=qBot+cell*0.6;
  bayX0=(cw-(bayW*nS+bayGap*(nS-1)))/2;
  lotX=(cw-L.w*cell)/2;lotY=bayY+bayH+cell*0.15+cell*0.55;
  const zw=wide?cw-32:Math.min(cw-32,Math.max(L.w*cell+cell*1.1,bayW*nS+bayGap*(nS-1)));const x0=(cw-zw)/2+laneW/2,x1=cw-x0;
@@ -2354,7 +2355,7 @@ function pickTurbo(){let n=0;for(const k in S.tb)if(!S.gone[k])n++;if(n>=TURBO_M
 function turboPop(){let fx_=null;for(const k in S.tb){const id=+k;if(S.gone[id])continue;const c=L.cars[id],m=L.cells[id][Math.floor(c.len/2)],X=gx(m[0]),Y=gy(m[1]);ring(X,Y,'#ffd23f',cell*1.8);sparks(X,Y,14,'#ffe28a');flash[id]=now()+0.5;fx_=[X,Y]}
  if(fx_)floaters.push({x:Math.min(cw-cell*2.5,Math.max(cell*2.5,fx_[0])),y:fx_[1]-cell*0.9,t0:now()+0.3,txt:'Turbo car!',col:'#ffd23f',big:1.2,dur:1.4});sfx('star',3);buzz([15,25,15])}
 function drawTurboMark(c,pts,t){if(!S.tb||!S.tb[c.id]||S.gone[c.id])return;const m=pts[Math.floor(pts.length/2)]||pts[0];let X=(pts[0][0]+pts[pts.length-1][0])/2,Y=(pts[0][1]+pts[pts.length-1][1])/2;
- late(()=>{cx.save();let r=Math.max(9,cell*0.26);if(V3.on){const P=V3.toScreen(X,Y),Q=V3.toScreen(X+cell,Y),k=Math.max(0.4,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell),od=Math.min(2,window.devicePixelRatio||1);cx.setTransform(od,0,0,od,0,0);r=Math.max(9,cell*k*0.26);X=P[0];Y=P[1]-cell*k*0.55}
+ late(()=>{cx.save();let r=Math.max(9,cell*0.26);if(V3.on){const P=V3.toScreen(X,Y),Q=V3.toScreen(X+cell,Y),k=Math.max(0.4,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell),od=Math.min(2,window.devicePixelRatio||1);cx.setTransform(od,0,0,od,0,0);r=Math.max(9,cell*k*0.24);X=P[0]+cell*k*0.42;Y=P[1]-cell*k*0.2}else{r=Math.max(9,cell*0.24);X+=cell*0.42;Y+=cell*0.1}
   const pul=1+0.12*Math.sin(t*7);cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.arc(X,Y,r*1.7*pul,0,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(X,Y,r*pul,0,7);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2.5;cx.stroke();
   boltPath(X,Y,r*0.95);cx.fillStyle='#ffffff';cx.fill();cx.strokeStyle='#8a5a00';cx.lineWidth=Math.max(1.5,r*0.12);cx.stroke();cx.restore()})}
 function boltPath(x,y,r){cx.beginPath();cx.moveTo(x+r*0.15,y-r*0.85);cx.lineTo(x-r*0.45,y+r*0.1);cx.lineTo(x-r*0.02,y+r*0.1);cx.lineTo(x-r*0.18,y+r*0.85);cx.lineTo(x+r*0.45,y-r*0.12);cx.lineTo(x+r*0.02,y-r*0.12);cx.closePath()}
@@ -2714,7 +2715,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060336';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060340';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -3358,7 +3359,7 @@ function frameInner(){
   const bk=c.back&&!(S.flip&&S.flip[c.id]);if(bk)pts=pts.slice().reverse();
   if(di>=1&&!a&&rdy.has(c.id)&&!(hintOn&&hintCar===c.id)){cx.save();cx.lineCap='round';cx.lineJoin='round';const g=fxOn('glow')?0.45+0.3*Math.sin(t*4+c.id):0.6;strokePoly(pts,cell*0.98,'rgba(255,255,255,'+g.toFixed(3)+')');strokePoly(pts,cell*1.08,'rgba(255,225,90,'+(g*0.35).toFixed(3)+')');cx.restore()}
   const tbo=S.tb&&S.tb[c.id];
-  drawCar(c,pts,{glow:(hintOn&&hintCar===c.id)||tbo,flash:flash[c.id]>t&&(!fxOn('glow')||Math.sin(t*30)>0),dir:bk?[-DX[effD(c)],-DY[effD(c)]]:[DX[effD(c)],DY[effD(c)]],sq,alpha:al,mood:md,back:bk});
+  drawCar(c,pts,{glow:(hintOn&&hintCar===c.id),flash:flash[c.id]>t&&(!fxOn('glow')||Math.sin(t*30)>0),dir:bk?[-DX[effD(c)],-DY[effD(c)]]:[DX[effD(c)],DY[effD(c)]],sq,alpha:al,mood:md,back:bk});
   if(tbo&&di>=1)drawTurboMark(c,pts,t);
  }
  if(trailP.length)drawTrails(t);
