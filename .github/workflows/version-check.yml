@@ -1,0 +1,14 @@
+name: Version stamps match
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: version.json, index.html and sw.js must carry the same build stamp
+        run: |
+          J=$(grep -o '[0-9]\{12\}' version.json)
+          H=$(grep -o "PARKLE_VER='[0-9]*'" index.html | grep -o '[0-9]\{12\}')
+          S=$(grep -o "parkle-[0-9]\{12\}" sw.js | grep -o '[0-9]\{12\}')
+          echo "version.json=$J index.html=$H sw.js=$S"
+          [ "$J" = "$H" ] && [ "$J" = "$S" ] || { echo "Stamps differ: run pub.sh so all three match, or the in-app update loops."; exit 1; }
