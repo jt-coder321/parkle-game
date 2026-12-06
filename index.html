@@ -841,7 +841,7 @@ const FEATURES=[
  {k:'cgate',at:117,title:'Color gates',text:'A color gate only opens for cars of its own color. Every other car is stopped.'},
  {k:'crack',at:122,title:'Cracked road',text:'Cracked road holds one car. After a car drives over it, it breaks and nothing else can pass.'},
  {k:'plow',at:127,title:'Snowplows',text:'A snowplow drives straight through traffic cones and clears them away for everyone else.'},
- {k:'parade',at:132,title:'Parade',text:'A parade is coming. The purple sign counts down the cars until it arrives. Then it fills one column for a long time, and no car can cross it. Get those cars out first.'},
+ {k:'paint',at:132,title:'Wet paint',text:'Painters are coming to repaint one lane. The orange sign counts down the cars until they start. Then the paint stays wet for a long time, and no car can drive on or across that lane. Get cars across it first.'},
  {k:'drawbridge',at:137,title:'Drawbridges',text:'A drawbridge stays up until enough cars have left. The number shows how many more cars must leave before it comes down.'},
  {k:'buslane',at:142,title:'Bus lanes',text:'Bus lanes are only for buses and bendy buses. Cars and taxis are stopped at the red paint.'},
  {k:'ramp',at:147,title:'Jump ramps',text:'A car that drives onto a ramp jumps right over the next square, even over cones or other cars.'},
@@ -860,7 +860,7 @@ const FEATURES=[
 ];
 FEATURES.sort((a,b)=>a.at-b.at);
 // timing tricks cause surprise losses: never more than one per lot
-const TIMING=new Set(['gates','train','meter','works','lights','parade','rush']),MAX_TRICKS=3;
+const TIMING=new Set(['gates','train','meter','works','lights','paint','rush']),MAX_TRICKS=3;
 const COMBOS=[
  {name:'Family day',k:['family','twotone','tour','vip']},
  {name:'Shift change',k:['closing','reserved','shared','towzone']},
@@ -868,7 +868,7 @@ const COMBOS=[
  {name:'Road signs',k:['arrows','noentry','round','turntable']},
  {name:'Stormy day',k:['frozen','fog','oil','works']},
  {name:'Big wheels',k:['bus','bendy','lowbridge','tunnel']},
- {name:'Busy crossing',k:['gates','lights','train','parade']},
+ {name:'Busy crossing',k:['gates','lights','train','paint']},
  {name:'Color party',k:['wash','cgate','locks','rainbow']},
  {name:'VIP rush',k:['vip','meter','mystery','towzone']},
  {name:'Winter works',k:['cones','plow','frozen','sleepy']},
@@ -879,7 +879,7 @@ const COMBOS=[
  {name:'Bus depot',k:['buslane','bus','bendy','meter']},
  {name:'Harbor bridge',k:['drawbridge','ferry','lowbridge','works']},
  {name:'Surprise lot',k:['tarp','reverse','mystery','fog']},
- {name:'Rush crossing',k:['drawbridge','lights','parade','crack']}];
+ {name:'Rush crossing',k:['drawbridge','lights','paint','crack']}];
 const COMBO_FROM=160;
 const isComboLvl=n=>n>COMBO_FROM&&n%5===0&&n%10!==0&&n%25!==0;
 function comboOf(n){if(!isComboLvl(n))return null;let k=0;for(let m=COMBO_FROM;m<n;m+=5)if(isComboLvl(m))k++;const C=COMBOS[k%COMBOS.length],cyc=Math.floor(k/COMBOS.length);
@@ -928,7 +928,7 @@ function rhythmTarget(n){if(n<11)return null;const ch=Math.floor((n-1)/100);let 
  if(n%10===1&&n>11)t=Math.max(t,0.6);if(FEATURES.some(f=>f.at===n))t=Math.max(t,0.55);return Math.max(0.04,t)}
 // ---- chapters: 10 parts of town, 100 levels each, each ending in a big finale lot ----
 const CHAPTERS=[
- {name:'Downtown',story:'You run the city ride service. Start in Downtown, learn every trick, and get the city moving.',finale:'Parade day',ftext:'The big parade is over and the whole crowd needs a ride home.'},
+ {name:'Downtown',story:'You run the city ride service. Start in Downtown, learn every trick, and get the city moving.',finale:'Big game night',ftext:'The big game just ended and the whole crowd needs a ride home.'},
  {name:'Harbor',story:'Ferries, bridges and boat crowds. The Harbor needs your help, and families start traveling together.',finale:'Ferry festival',ftext:'The ferry festival just ended. Every boat dropped off riders at once.'},
  {name:'Stadium',story:'Game days mean huge crowds. Two-tone cars carry fans of both teams.',finale:'Big game crowd',ftext:'The final whistle blew. Clear the stadium lot before the fans get restless.'},
  {name:'Airport',story:'Flights land all day. Stops close for shift changes, and some travelers will not wait long.',finale:'Holiday rush',ftext:'Every flight landed at once for the holidays.'},
@@ -1039,7 +1039,7 @@ function tracePath(L,occ,c,dep,S){
   if(L.works&&L.works[i]>=0&&dep>=L.works[i])return{ok:false,path,d,block:{k:'works',i}};
   if(!noG&&L.light&&L.light[i]>=0&&(dep+L.light[i])%3===2)return{ok:false,path,d,block:{k:'light',i}};
   if(!noA&&L.noent&&L.noent[i]>=0&&d!==L.noent[i])return{ok:false,path,d,block:{k:'noentry',i}};
-  if(L.parade&&nx===L.parade.x&&dep>=L.parade.a&&dep<L.parade.b)return{ok:false,path,d,block:{k:'parade',i}};
+  if(L.paint&&nx===L.paint.x&&dep>=L.paint.a&&dep<L.paint.b)return{ok:false,path,d,block:{k:'paint',i}};
   if(L.crack&&L.crack[i]&&S&&S.brk&&S.brk[i])return{ok:false,path,d,block:{k:'crack',i}};
   if(L.cgate&&L.cgate[i]>=0){const col=S?colorOf(L,S,c.id):L.cars[c.id].color;if(col!==L.cgate[i])return{ok:false,path,d,block:{k:'cgate',i}}}
   if(L.water&&(L.water[i]?!c.ferry:c.ferry))return{ok:false,path,d,block:{k:'water',i}};
@@ -1090,7 +1090,7 @@ function tryBuild(p,r){
  if(p.feats.has('buslane')){// a short painted strip of 2 or 3 squares
   for(let t=0;t<30;t++){const i=rc(),hz=r()<0.5,n=ri(r,2,3),cs=[];for(let k=0;k<n;k++){const x=(i%w)+(hz?k:0),y=((i/w)|0)+(hz?0:k);if(x>=w||y>=h)break;cs.push(y*w+x)}if(cs.length===n&&cs.every(tileFree)){cs.forEach(j=>blane[j]=1);break}}}
  if(p.feats.has('ramp'))place(ri(r,1,2)*X2('ramp'),i=>ramp[i]=1);
- let parade=null;if(p.feats.has('parade')){const a=ri(r,3,5),m=(w-1)>>1;parade={x:Math.max(1,Math.min(w-2,m+ri(r,-1,1))),a,b:a+ri(r,9,13)}}
+ let paint=null;if(p.feats.has('paint')){const a=ri(r,3,5),m=(w-1)>>1;paint={x:Math.max(1,Math.min(w-2,m+ri(r,-1,1))),a,b:a+ri(r,9,13)}}
  const wash=new Int8Array(W).fill(-1);
  if(p.feats.has('wash')){let k=ri(r,1,2)*X2('wash');while(k--){const i=rc();if(tileFree(i))wash[i]=ri(r,0,7)}}
  const blocked=i=>(hole&&hole[i])||dbr[i]>=0||blane[i]||ramp[i]||round[i]||noent[i]>=0||lowb[i]||works[i]>=0||light[i]>=0||oil[i]||turn[i]>=0||wall[i]||arrow[i]>=0||gate[i]>=0||water[i]||wash[i]>=0||portal[i]>=0||((i/w)|0)===rail;
@@ -1098,7 +1098,7 @@ function tryBuild(p,r){
  let free=0;for(let i=0;i<W;i++)if(!blocked(i))free++;
  const N=Math.max(3,Math.round(free*p.density/2.1));
 let nLift=0;
- const L={hole,shape:hole?p.shape:null,style:p.style||null,w,h,wall,arrow,gate,water:ferry?water:null,wash:p.feats.has('wash')?wash:null,portal:portal.some(v=>v>=0)?portal:null,turn:turn.some(v=>v>=0)?turn:null,round:round.some(v=>v)?round:null,noent:noent.some(v=>v>=0)?noent:null,lowb:lowb.some(v=>v)?lowb:null,works:works.some(v=>v>=0)?works:null,light:light.some(v=>v>=0)?light:null,oil:oil.some(v=>v)?oil:null,dbr:dbr.some(v=>v>=0)?dbr:null,blane:blane.some(v=>v)?blane:null,ramp:ramp.some(v=>v)?ramp:null,parade,rail,cars:[]};let nFerry=0;
+ const L={hole,shape:hole?p.shape:null,style:p.style||null,w,h,wall,arrow,gate,water:ferry?water:null,wash:p.feats.has('wash')?wash:null,portal:portal.some(v=>v>=0)?portal:null,turn:turn.some(v=>v>=0)?turn:null,round:round.some(v=>v)?round:null,noent:noent.some(v=>v>=0)?noent:null,lowb:lowb.some(v=>v)?lowb:null,works:works.some(v=>v>=0)?works:null,light:light.some(v=>v>=0)?light:null,oil:oil.some(v=>v)?oil:null,dbr:dbr.some(v=>v>=0)?dbr:null,blane:blane.some(v=>v)?blane:null,ramp:ramp.some(v=>v)?ramp:null,paint,rail,cars:[]};let nFerry=0;
  const occ=new Int16Array(W).fill(-1);
  const paths=[];
  for(let j=0;j<N;j++){
@@ -2368,7 +2368,7 @@ function tapCar(id){
   anims[id]={type:'bump',t0:t,dur:0.22+0.05*w.tr.path.length,poly,s0:c.len-1,peak:c.len-1+w.tr.path.length+0.3};
   {const b=w.tr.block;bvTap=(b.k in BV_ROAD&&b.i!=null)?{id,i:b.i,k:b.k,d:w.tr.d,path:w.tr.path,t0:t,L}:null}
   const b=w.tr.block;if(b.k==='train')toast('A train is crossing. It passes after the next car leaves.');
-  else{const BT={hole:'A planter is in the way. Cars can\u2019t drive through gardens.',low:'Too tall! Buses can’t fit under a low bridge.',works:'Road works closed that square for good.',light:'Red light. It changes each time a car leaves.',noentry:'No entry from this side. Follow the sign’s arrow.',parade:'The parade is marching through and will be here a while. Cars on the other side have to wait.',crack:'That cracked road already broke. Nothing can cross it now.',cgate:'This color gate only opens for cars of its own color.',bridge:'The drawbridge is still up. More cars need to leave first.',buslane:'Bus lane! Only buses and bendy buses may drive here.'};if(BT[b.k])toast(BT[b.k])}if(b.i!=null)blockMark={x:gx(b.i%L.w),y:gy((b.i/L.w)|0),t0:t+anims[id].dur*0.5};else if(b.k==='car')blockMark=null;else if(b.k==='loop')toast('That car would drive in circles. Clear a different path first.');
+  else{const BT={hole:'A planter is in the way. Cars can\u2019t drive through gardens.',low:'Too tall! Buses can’t fit under a low bridge.',works:'Road works closed that square for good.',light:'Red light. It changes each time a car leaves.',noentry:'No entry from this side. Follow the sign’s arrow.',paint:'Wet paint! That lane is closed until the paint dries. The orange sign shows how many more cars that takes.',crack:'That cracked road already broke. Nothing can cross it now.',cgate:'This color gate only opens for cars of its own color.',bridge:'The drawbridge is still up. More cars need to leave first.',buslane:'Bus lane! Only buses and bendy buses may drive here.'};if(BT[b.k])toast(BT[b.k])}if(b.i!=null)blockMark={x:gx(b.i%L.w),y:gy((b.i/L.w)|0),t0:t+anims[id].dur*0.5};else if(b.k==='car')blockMark=null;else if(b.k==='loop')toast('That car would drive in circles. Clear a different path first.');
   if(b.k==='car'){flash[b.id]=t+0.6;setTimeout(()=>{if(!anims[b.id])wiggle(b.id);shake(2.5,0.12)},(anims[id].dur*500)|0)}
   const bp=w.tr.path.length?w.tr.path[w.tr.path.length-1]:[c.x,c.y];floaters.push({x:gx(bp[0]+DX[w.tr.d]*0.6),y:gy(bp[1]+DY[w.tr.d]*0.6),t0:t+anims[id].dur*0.5,txt:'!',col:'#e8484b',small:true});
   sfx('bump');buzz(15);return}
@@ -2934,7 +2934,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612062041';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612062102';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -3503,7 +3503,7 @@ function drawTut(t){const p=tutTarget();if(!p)return;const bob=Math.sin(t*5)*cel
 // ---------- blocker visuals: a road square that is stopping a car glows red; tap a stuck car for a spotlight. Optional name tags (Settings > Look) ----------
 let bvTap=null,bvC=null;
 const bvTags=()=>!!save.settings.bvTags;
-const BV_ROAD={hole:'PLANTER',bridge:'BRIDGE UP',buslane:'BUSES ONLY',wall:'CONES',low:'TOO LOW',works:'CLOSED',light:'RED LIGHT',noentry:'NO ENTRY',parade:'PARADE',crack:'BROKEN',cgate:'',water:'WATER',train:'TRAIN',gate:'GATE SHUT'};
+const BV_ROAD={hole:'PLANTER',bridge:'BRIDGE UP',buslane:'BUSES ONLY',wall:'CONES',low:'TOO LOW',works:'CLOSED',light:'RED LIGHT',noentry:'NO ENTRY',paint:'WET PAINT',crack:'BROKEN',cgate:'',water:'WATER',train:'TRAIN',gate:'GATE SHUT'};
 const bvLabel=(k,i)=>k==='cgate'?(COL[L.cgate[i]]?COL[L.cgate[i]].n.toUpperCase()+' ONLY':'COLOR ONLY'):BV_ROAD[k];
 // every road square that is stopping a car right now: index -> {k,d (direction the car drives in),ids}
 function bvBlocked(){if(!L||!S)return new Map();const key=S.dep+'|'+S.gone.join('')+'|'+(hist?hist.length:0)+'|'+Object.keys(S.brk||{}).length+'|'+(S.gatesOpen?1:0)+(S.noCones?1:0)+(S.noArrows?1:0);
@@ -3599,7 +3599,7 @@ function frameInner(){
   if(L.portal&&L.portal[i]>=0)drawPortal(x,y,cell,t);
   if(L.turn&&L.turn[i]>=0)drawTurntable(x,y,cell,(L.turn[i]+(S.noArrows?0:S.dep))%4,t,S.noArrows);}
  if(L.rail>=0)drawRail(t);
- if(L.parade)drawParade(t);
+ if(L.paint)drawPaint(t);
  bvGround(t);
  // bays
  const shk=shakeBays>t?Math.sin(t*60)*4:0;
@@ -3819,12 +3819,25 @@ function drawBusLane(x,y,s){cx.save();cx.fillStyle='rgba(214,58,58,.55)';cx.fill
 function drawRamp(x,y,s){cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+s*0.3,s*0.4,s*0.1,0,0,7);cx.fill();cx.fillStyle='#f5b82e';rr(x-s*0.38,y-s*0.34,s*0.76,s*0.68,s*0.1);cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.max(2,s*0.04);cx.stroke();
  cx.strokeStyle='#2b2440';cx.lineWidth=Math.max(2,s*0.07);cx.lineCap='round';for(let k=0;k<2;k++){const yy=y+s*0.12-k*s*0.2;cx.beginPath();cx.moveTo(x-s*0.18,yy+s*0.08);cx.lineTo(x,yy-s*0.06);cx.lineTo(x+s*0.18,yy+s*0.08);cx.stroke()}txtC(x,y+s*0.44,'JUMP',s*0.15,'#ffffff');cx.restore()}
 const TARPC={c:'#8ea36a',d:'#5f7044',l:'#b5c48e',dd:'#46532f'};
-function drawParade(t){const P=L.parade;if(!P)return;const left=P.a-S.dep;if(S.dep>=P.b)return;const x0=lotX+P.x*cell,on=left<=0;cx.save();
- if(on){cx.fillStyle='rgba(255,210,63,.35)';cx.fillRect(x0,lotY,cell,L.h*cell);const cols=['#e8484b','#2c66e0','#45c07f','#f5b82e','#8b4ee0'];
-  for(let k=0;k<L.h;k++){const y=lotY+((k+((t*0.8)%1))*cell)%(L.h*cell);drawPerson(x0+cell*0.5,y+cell*0.6,cell*0.9,k%6,t+k,false,k);cx.fillStyle=cols[k%5];cx.beginPath();cx.moveTo(x0+cell*0.68,y+cell*0.02);cx.lineTo(x0+cell*0.9,y+cell*0.1);cx.lineTo(x0+cell*0.68,y+cell*0.18);cx.closePath();cx.fill()}
-  drawPill(x0+cell/2,lotY-cell*0.32,'🎉 '+(P.b-S.dep),'#8b4ee0')}
- else{cx.fillStyle='rgba(139,78,224,'+(left<=2?0.22:0.12)+')';cx.fillRect(x0,lotY,cell,L.h*cell);cx.strokeStyle='rgba(139,78,224,.6)';cx.lineWidth=Math.max(2,cell*0.05);cx.setLineDash([cell*0.15,cell*0.1]);cx.strokeRect(x0+2,lotY+2,cell-4,L.h*cell-4);cx.setLineDash([]);drawPill(x0+cell/2,lotY-cell*0.32,'🎉 in '+left,'#8b4ee0')}
+const PAINT='#f2c230',PAINT_D='#c9900f',PAINT_SIGN='#d9741a';let paintOn0=null;
+function drawRoller(x,y,s){// paint roller seen from above: frame + handle, yellow drum
+ cx.save();cx.lineCap='round';cx.strokeStyle='#5a5f6b';cx.lineWidth=Math.max(2,s*0.06);cx.beginPath();cx.moveTo(x+s*0.38,y);cx.lineTo(x+s*0.46,y);cx.lineTo(x+s*0.46,y-s*0.22);cx.lineTo(x+s*0.1,y-s*0.42);cx.stroke();
+ cx.strokeStyle='#2b2440';cx.lineWidth=Math.max(3,s*0.11);cx.beginPath();cx.moveTo(x+s*0.1,y-s*0.42);cx.lineTo(x-s*0.06,y-s*0.52);cx.stroke();
+ const g=cx.createLinearGradient(0,y-s*0.1,0,y+s*0.1);g.addColorStop(0,'#ffe27a');g.addColorStop(0.55,PAINT);g.addColorStop(1,PAINT_D);cx.fillStyle=g;rr(x-s*0.4,y-s*0.1,s*0.8,s*0.2,s*0.07);cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.max(1.5,s*0.035);cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=Math.max(1,s*0.025);cx.beginPath();cx.moveTo(x-s*0.34,y-s*0.05);cx.lineTo(x+s*0.34,y-s*0.05);cx.stroke();cx.restore()}
+function paintLane(x0,y0,cw_,h,a,t,wetK){// fresh glossy yellow paint over one lane, with white edge lines and a slow shine
+ cx.save();cx.beginPath();cx.rect(x0,y0,cw_,h);cx.clip();cx.globalAlpha=a;cx.fillStyle=PAINT;cx.fillRect(x0,y0,cw_,h);
+ cx.fillStyle='rgba(201,144,15,.35)';for(let k=0;k<h;k+=cw_*0.5){cx.fillRect(x0+cw_*0.08,y0+k,cw_*0.06,cw_*0.22);cx.fillRect(x0+cw_*0.86,y0+k+cw_*0.25,cw_*0.06,cw_*0.22)}
+ if(wetK>0){const sy=y0+((t*0.35)%1.4-0.2)*h,g=cx.createLinearGradient(0,sy-cw_,0,sy+cw_);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,'+(0.45*wetK)+')');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(x0,sy-cw_,cw_,cw_*2)}
+ cx.globalAlpha=1;cx.fillStyle='#ffffff';cx.fillRect(x0,y0,Math.max(2,cw_*0.05),h);cx.fillRect(x0+cw_-Math.max(2,cw_*0.05),y0,Math.max(2,cw_*0.05),h);cx.restore()}
+function drawPaint(t){const P=L.paint;if(!P)return;const left=P.a-S.dep;if(S.dep>=P.b){paintOn0=null;return}const x0=lotX+P.x*cell,on=left<=0,H=L.h*cell,lx=x0+cell/2,ly=lotY-cell*0.32;cx.save();
+ if(on){if(paintOn0==null)paintOn0=t;const rp=Math.min(1,(t-paintOn0)/1.3),f=(S.dep-P.a)/(P.b-P.a),wet=1-f*0.6;
+  paintLane(x0,lotY,cell,H*rp,0.78*wet,t,wet);if(rp<1)drawRoller(lx,lotY+H*rp,cell*0.9);
+  const n=P.b-S.dep;scrDraw(lx,ly,(x,y)=>drawPill(x,y,'Dries in '+n,PAINT_SIGN))}
+ else{paintOn0=null;const pulse=left<=2?0.5+0.5*Math.sin(t*6):0;cx.fillStyle='rgba(242,194,48,'+(0.1+0.12*pulse)+')';cx.fillRect(x0,lotY,cell,H);cx.strokeStyle='rgba(217,116,26,.75)';cx.lineWidth=Math.max(2,cell*0.05);cx.setLineDash([cell*0.15,cell*0.1]);cx.strokeRect(x0+2,lotY+2,cell-4,H-4);cx.setLineDash([]);
+  scrDraw(lx,ly,(x,y)=>drawPill(x,y,'Paint in '+left,PAINT_SIGN))}
  cx.restore()}
+function drawPaintIcon(x,y,s){const w=s*0.43;paintLane(x-w/2,y-s*0.5,w,s*0.66,0.85,0.3,1);cx.save();cx.strokeStyle='rgba(217,116,26,.75)';cx.lineWidth=2;cx.setLineDash([6,4]);cx.strokeRect(x-w/2,y+s*0.16,w,s*0.34);cx.setLineDash([]);cx.restore();drawRoller(x,y+s*0.16,w*1.05)}
 // in 3D the riders stand on the 2D ground, so labels drawn on the ground get hidden: draw them on the overlay in screen space instead
 let barBot=-1;const SHOW_RING_COUNTS=false;// Jonathan asked to drop the count bubbles among the riders (the color bar shows the counts)
 function scrDraw(x,y,fn){if(!V3.on){fn(x,y,1);return}late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P=V3.toScreen(x,y),Q=V3.toScreen(x+cell,y),k=Math.max(0.5,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell);fn(P[0],P[1],k);cx.restore()})}
@@ -3898,7 +3911,7 @@ function drawIntroIcon(k){
  else if(k==='cgate')drawCGate(96,96,130,2);
  else if(k==='crack')drawCrack(96,96,140,false);
  else if(k==='plow'){drawCone(140,96,70);drawCar(Object.assign({},fake,{color:1}),[[44,96],[100,96]],{th:46,col:COL[1],dir:[1,0]});drawPill(72,58,'PLOW','#2c66e0')}
- else if(k==='parade'){g.fillStyle='rgba(255,210,63,.4)';g.fillRect(66,24,60,144);for(let j=0;j<3;j++)drawPerson(96,62+j*44,70,j+1,j,false,j)}
+ else if(k==='paint')drawPaintIcon(96,96,150);
  else if(k==='drawbridge')drawDrawbridge(96,96,130,3);
  else if(k==='buslane')drawBusLane(96,96,130);
  else if(k==='ramp')drawRamp(96,96,130);
@@ -4132,7 +4145,7 @@ function takePerk(k){const o=perkOffer;perkOffer=null;hideOv('ovPick');if(!o||o.
 function rollLoot(n){const lv=mode.type==='level'?mode.n:save.unlocked;const pool=PWR.filter(p=>(p.min||0)<=lv);const out=[];for(let i=0;i<n;i++){const P=pool[Math.floor(Math.random()*pool.length)];save.inv[P.k]=(save.inv[P.k]||0)+1;out.push(P.k)}return out}
 
 // ---------- endless mode ----------
-const MECHS=[['bus','Buses'],['cones','Cones'],['frozen','Frozen cars'],['fog','Fog'],['arrows','Arrows'],['locks','Locks'],['gates','Gates'],['taxi','Taxis'],['rainbow','Rainbow riders'],['ferry','Ferries'],['vip','VIP riders'],['towzone','Tow zone'],['wash','Car wash'],['rush','Rush hour'],['tunnel','Tunnels'],['lift','Lifts'],['train','Trains'],['turntable','Turntables'],['meter','Meters'],['sleepy','Sleepy drivers'],['mystery','Mystery riders'],['bendy','Bendy buses'],['round','Roundabouts'],['noentry','No-entry signs'],['lowbridge','Low bridges'],['works','Road works'],['lights','Traffic lights'],['oil','Oil slicks'],['cgate','Color gates'],['crack','Cracked road'],['plow','Snowplows'],['parade','Parades'],['drawbridge','Drawbridges'],['buslane','Bus lanes'],['ramp','Jump ramps'],['tarp','Covered cars'],['reverse','Reversing cars']];
+const MECHS=[['bus','Buses'],['cones','Cones'],['frozen','Frozen cars'],['fog','Fog'],['arrows','Arrows'],['locks','Locks'],['gates','Gates'],['taxi','Taxis'],['rainbow','Rainbow riders'],['ferry','Ferries'],['vip','VIP riders'],['towzone','Tow zone'],['wash','Car wash'],['rush','Rush hour'],['tunnel','Tunnels'],['lift','Lifts'],['train','Trains'],['turntable','Turntables'],['meter','Meters'],['sleepy','Sleepy drivers'],['mystery','Mystery riders'],['bendy','Bendy buses'],['round','Roundabouts'],['noentry','No-entry signs'],['lowbridge','Low bridges'],['works','Road works'],['lights','Traffic lights'],['oil','Oil slicks'],['cgate','Color gates'],['crack','Cracked road'],['plow','Snowplows'],['paint','Wet paint'],['drawbridge','Drawbridges'],['buslane','Bus lanes'],['ramp','Jump ramps'],['tarp','Covered cars'],['reverse','Reversing cars']];
 if(!save.endless)save.endless={size:1,diff:1,colors:5,stops:5,feats:['bus','cones'],start:1};
 if(!save.best)save.best={};
 function endlessKey(o){return[o.size,o.diff,o.colors,o.stops,o.feats.slice().sort().join('+')].join('|')}
