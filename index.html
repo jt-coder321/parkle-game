@@ -2450,6 +2450,14 @@ function pickTurbo(){let n=0;for(const k in S.tb)if(!S.gone[k])n++;if(n>=TURBO_M
  let best=-1,bs=-1;for(const c of L.cars){if(S.gone[c.id]||S.tb[c.id])continue;const w=why(L,S,occ,c).k;if(w==='ok'||w==='lifted'||w==='gone')continue;const sc=(want[colorOf(L,S,c.id)]||0)*10+(c.cap||0);if(sc>bs){bs=sc;best=c.id}}return best}
 function turboPop(){let fx_=null;for(const k in S.tb){const id=+k;if(S.gone[id])continue;const c=L.cars[id],m=L.cells[id][Math.floor(c.len/2)],X=gx(m[0]),Y=gy(m[1]);ring(X,Y,'#ffd23f',cell*1.8);sparks(X,Y,14,'#ffe28a');flash[id]=now()+0.5;fx_=[X,Y]}
  if(fx_)floaters.push({x:Math.min(cw-cell*2.5,Math.max(cell*2.5,fx_[0])),y:fx_[1]-cell*0.9,t0:now()+0.3,txt:'Turbo car!',col:'#ffd23f',big:1.2,dur:1.4});sfx('star',3);buzz([15,25,15])}
+// hint marker: a pulsing gold ring and a bouncing pointer over the hinted car, easy to spot in 2D and 3D
+function drawHintMark(pts,t){const a=pts[0],b=pts[pts.length-1],X=(a[0]+b[0])/2,Y=(a[1]+b[1])/2,half=Math.hypot(b[0]-a[0],b[1]-a[1])/2;const mo=fxOn('motion');
+ scrDraw(X,Y,(x,y,k)=>{const c_=cell*k,r=Math.max(c_*0.62,half*k+c_*0.42),pul=mo?1+0.06*Math.sin(t*6):1;cx.save();cx.lineCap='round';cx.lineJoin='round';
+  cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=Math.max(4,c_*0.16);cx.beginPath();cx.arc(x,y,r*pul,0,7);cx.stroke();
+  cx.strokeStyle='#ffb800';cx.lineWidth=Math.max(2.5,c_*0.09);cx.beginPath();cx.arc(x,y,r*pul,0,7);cx.stroke();
+  const by=y-r*pul-c_*(0.12+(mo?0.14*(0.5+0.5*Math.sin(t*6)):0)),w=Math.max(10,c_*0.32),h=Math.max(12,c_*0.4);
+  cx.beginPath();cx.moveTo(x,by);cx.lineTo(x-w,by-h);cx.lineTo(x-w*0.38,by-h);cx.lineTo(x-w*0.38,by-h*1.75);cx.lineTo(x+w*0.38,by-h*1.75);cx.lineTo(x+w*0.38,by-h);cx.lineTo(x+w,by-h);cx.closePath();
+  cx.fillStyle='#ffb800';cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.max(2,c_*0.06);cx.stroke();cx.restore()})}
 function drawTurboMark(c,pts,t){if(!S.tb||!S.tb[c.id]||S.gone[c.id])return;const m=pts[Math.floor(pts.length/2)]||pts[0];let X=(pts[0][0]+pts[pts.length-1][0])/2,Y=(pts[0][1]+pts[pts.length-1][1])/2;
  late(()=>{cx.save();let r=Math.max(9,cell*0.26);if(V3.on){const P=V3.toScreen(X,Y),Q=V3.toScreen(X+cell,Y),k=Math.max(0.4,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell),od=Math.min(2,window.devicePixelRatio||1);cx.setTransform(od,0,0,od,0,0);r=Math.max(9,cell*k*0.24);X=P[0]+cell*k*0.42;Y=P[1]-cell*k*0.2}else{r=Math.max(9,cell*0.24);X+=cell*0.42;Y+=cell*0.1}
   const pul=1+0.12*Math.sin(t*7);cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.arc(X,Y,r*1.7*pul,0,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(X,Y,r*pul,0,7);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2.5;cx.stroke();
@@ -2509,23 +2517,51 @@ function doUndo(){dangerOn=false;dangerTok++;if(L.chal==='noundo'&&mode.type==='
 function doRestart(){dangerOn=false;dangerTok++;timeUp=false;redo=[];timeBuys=0;overParSaid=false;wasteSaid=false;rushLeft=Math.round(L.cars.length*6+20);S=initState(L);applyHot();hist=[];undos=0;hints=0;target=null;perkOffer=null;layout();ended=false;endToken++;resetView();reveal(L,S);updateHUD();hideAll();introT0=now();stamp=null;sfx('drop')}
 function hintWords(sol){const id=sol[0],c=L.cars[id],cc=ccol(c),f=S.q[S.qi];const nm=k=>COL[k]?COL[k].n:'rainbow';
  let run=0;for(let j=S.qi;j<S.q.length&&run<40;j++){if(S.q[j]===cc)run++;else if(run)break;else if(j-S.qi>8)break}
- if(f===cc){let n=0;for(let j=S.qi;j<S.q.length&&S.q[j]===cc;j++)n++;return'Tap the glowing '+nm(cc)+' car. The next '+n+' rider'+(n>1?'s are ':' is ')+nm(cc)+'.'}
- const S2=cloneS(S);applyTap(L,S2,id,null,null);const occ2=occOf(L,S2),occ1=occOf(L,S);
- const freed=L.cars.find(o=>!S.gone[o.id]&&o.id!==id&&why(L,S,occ1,o).k!=='ok'&&why(L,S2,occ2,o).k==='ok'&&ccol(o)===f);
- if(freed&&f>=0)return'Tap the glowing car. It clears the road for a '+nm(f)+' car, and '+nm(f)+' riders are next.';
- if(run)return'Tap the glowing '+nm(cc)+' car now. '+nm(cc)[0].toUpperCase()+nm(cc).slice(1)+' riders are coming up soon.';
- return'Tap the glowing car. Moving it now keeps a stop free for what\u2019s coming.'}
+ if(f===cc){let n=0;for(let j=S.qi;j<S.q.length&&S.q[j]===cc;j++)n++;return'Tap the marked '+nm(cc)+' car. Next '+(n>1?n+' riders are ':'rider is ')+nm(cc)+'.'}
+ const S2=hintSim(id)||cloneS(S),occ2=occOf(L,S2),occ1=occOf(L,S);
+ const freed=f>=0&&L.cars.find(o=>!S.gone[o.id]&&o.id!==id&&why(L,S,occ1,o).k!=='ok'&&!S2.gone[o.id]&&why(L,S2,occ2,o).k==='ok'&&ccol(o)===f);
+ if(freed)return'Tap the marked car. It frees a '+nm(f)+' car.';
+ if(run)return'Tap the marked '+nm(cc)+' car. '+nm(cc)[0].toUpperCase()+nm(cc).slice(1)+' riders come soon.';
+ return'Tap the marked car. It keeps a stop free.'}
+// ---------- hints: always a move the real game accepts, from which the lot can still be won ----------
+// a hint is only charged when a new hint is shown. Pressing again on the same board shows the same hint for free.
+let hintS=null,hintSig='',hintMsg='',hintShort='';
+function hintKey(){try{return serS(S)+'|'+(rushTaps|0)}catch(e){return''}}
+let hintChk=0;function hintLive(){if(hintCar<0||hintS!==S||ended)return false;const t=performance.now();if(t-hintChk>300){hintChk=t;if(hintKey()!==hintSig){hintCar=-1;return false}}return true}
+// play car id on a copy of the board exactly as a real tap would (turbo cars, Rush filling from the whole line)
+function hintSim(id){const S2=cloneS(S),c=L.cars[id],w=why(L,S2,occOf(L,S2),c);let tr=null;
+ if(w.k==='ok')tr=w.tr;
+ else if(S2.tb&&S2.tb[id]&&w.k!=='lifted'&&w.k!=='gone'){const ec=effCar(L,S2,c);let x=ec.x,y=ec.y;const path=[];for(;;){x+=DX[ec.d];y+=DY[ec.d];if(x<0||y<0||x>=L.w||y>=L.h)break;path.push([x,y])}tr={ok:true,path,d:ec.d};delete S2.tb[id]}
+ else return null;
+ if(!canPark(L,S2,id))return null;
+ const go=()=>applyTap(L,S2,id,null,tr);if((rushTaps|0)>0)rushBig(go);else go();return S2}
+// {id,sol} for a winnable next move, or {id:-1,stuck} (stuck: no winning move exists) / {id:-1} (too tangled to read in time)
+function findHint(){
+ const ri_=[];L.sol.forEach((id,k)=>ri_[id]=k);const pA=(s,id)=>ri_[id]==null?1e6+id:ri_[id],pB=needPrio(L);
+ let tangled=false;const t0=performance.now();
+ const rest=S2=>{const st=status(L,S2);if(st==='win')return[];if(st==='lose')return null;let v=solve(L,S2,{budget:5000,prio:pA});if(!v.sol&&v.timedOut)v=solve(L,S2,{budget:15000,prio:pB});if(!v.sol&&v.timedOut)tangled=true;return v.sol};
+ let r=solve(L,S,{budget:6000,prio:pA});if(!r.sol&&r.timedOut)r=solve(L,S,{budget:20000,prio:pB});
+ const plain=!((rushTaps|0)>0);
+ // without Rush the solver plays exactly like a tap, so its first move is good as is
+ if(r.sol&&r.sol.length&&plain)return{id:r.sol[0],sol:r.sol};
+ if(!r.sol&&!r.timedOut&&plain&&!L.cars.some(c=>!S.gone[c.id]&&S.tb&&S.tb[c.id]))return{id:-1,stuck:true};
+ if(r.timedOut)tangled=true;
+ const cands=[];if(r.sol&&r.sol.length)cands.push(r.sol[0]);
+ L.cars.filter(c=>!S.gone[c.id]&&!cands.includes(c.id)).sort((a,b)=>pB(S,a.id)-pB(S,b.id)).forEach(c=>cands.push(c.id));
+ for(const id of cands){if(performance.now()-t0>2500){tangled=true;break}const S2=hintSim(id);if(!S2)continue;const s2=rest(S2);if(s2)return{id,sol:[id].concat(s2)}}
+ return tangled?{id:-1}:{id:-1,stuck:true}}
+// returns true when a hint is showing (new or the same one again), false when none could be shown (never charged then)
 function doHint(free){
- if(L.chal==='noundo'&&mode.type==='level'){toast('Hints are off on this challenge level.');return}
- if(ended){toast('Undo first, then ask for a hint.');return}
+ if(L.chal==='noundo'&&mode.type==='level'){toast('Hints are off on this challenge level.');return false}
+ if(ended){toast('Undo first, then ask for a hint.');return false}
+ if(hintLive()&&hintSig===hintKey()&&hintMsg){hintUntil=Infinity;sfx('hint');toast('Same hint, free: '+hintShort[0].toLowerCase()+hintShort.slice(1),6000);return'same'}
+ if(!free&&(save.coins||0)<HINT_COST){toast('A hint costs '+HINT_COST+' coins. Win a level to earn more coins.');sfx('bump');return false}
+ const h=findHint();
+ if(h.id<0){hintCar=-1;toast(h.stuck?'No winning move from here. Undo a move. No charge.':'No hint found yet. Undo a move. No charge.',4500);sfx('bump');return false}
  // a hint costs HINT_COST coins and never costs stars
- if(!free){if((save.coins||0)<HINT_COST){toast('A hint costs '+HINT_COST+' coins. Win a level to earn more coins.');sfx('bump');return}save.coins-=HINT_COST;persist();updateHintBtn();toast('Hint used: '+HINT_COST+' coins. '+save.coins+' left.')}
- const ri_=[];L.sol.forEach((id,k)=>ri_[id]=k);
- let r=solve(L,S,{budget:6000,prio:(s,id)=>ri_[id]});
- if(!r.sol&&r.timedOut)r=solve(L,S,{budget:20000,prio:needPrio(L)});
- if(r.sol&&r.sol.length){hintCar=r.sol[0];hintUntil=now()+4;sfx('hint');toast(hintWords(r.sol))}
- else if(!r.timedOut){toast('No way out from here. Undo a move or two.');sfx('bump')}
- else{toast('This one is tricky. Undo a move and try a different car.')}
+ if(!free){save.coins-=HINT_COST;persist();updateHintBtn()}
+ hints++;hintCar=h.id;hintS=S;hintSig=hintKey();hintUntil=Infinity;hintMsg=hintWords(h.sol);hintShort=hintMsg.split('. ')[0]+'.';sfx('hint');
+ toast(hintMsg,6000);return true
 }
 
 // ---------- overlays ----------
@@ -2533,7 +2569,7 @@ function anyOverlay(){return[...document.querySelectorAll('.ov')].some(o=>!o.hid
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
 function hideOv(id){$(id).hidden=true}
 function showOv(id){hideAll();$(id).hidden=false}
-let toastT=0;function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;document.body.classList.add('toasting');const gp=document.getElementById('goalPop');if(gp)gp.classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;document.body.classList.remove('toasting')},2200)}
+let toastT=0;function toast(m,ms){const el=$('toast');el.textContent=m;el.hidden=false;document.body.classList.add('toasting');const gp=document.getElementById('goalPop');if(gp)gp.classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;document.body.classList.remove('toasting')},ms||2200)}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3 6.2 20.4l1.2-6.5L2.6 9.4l6.5-.8z" fill="FILL" stroke="STROKE" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function starSvg(on,i){return STAR.replace('FILL',on?'#f5b82e':'rgba(127,127,127,.18)').replace('STROKE',on?'#c98a10':'rgba(127,127,127,.35)').replace('<svg','<svg class="'+(on?'on':'')+'" style="animation-delay:'+(0.15+i*0.18)+'s"')}
 function showWin(){
@@ -2830,7 +2866,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060607';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060815';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -3520,7 +3556,7 @@ function frameInner(){
  drawBonusCoins(t);
  // cars in lot
  finOn=save.equip.finish;
- const hintOn=hintCar>=0&&t<hintUntil,rdy=NO_READY;
+ const hintOn=hintLive()&&t<hintUntil,rdy=NO_READY;let hintMk=null;
  const top=[];
  for(const c of L.cars){
   const a=anims[c.id];
@@ -3544,7 +3580,9 @@ function frameInner(){
   const tbo=S.tb&&S.tb[c.id];
   drawCar(c,pts,{glow:(hintOn&&hintCar===c.id),flash:flash[c.id]>t&&(!fxOn('glow')||Math.sin(t*30)>0),dir:bk?[-DX[effD(c)],-DY[effD(c)]]:[DX[effD(c)],DY[effD(c)]],sq,alpha:al,mood:md,back:bk});
   if(tbo&&di>=1)drawTurboMark(c,pts,t);
+  if(hintOn&&hintCar===c.id&&!a)hintMk=pts;
  }
+ if(hintMk)drawHintMark(hintMk,t);
  if(trailP.length)drawTrails(t);
  for(const c of top){const a=anims[c.id];const dur=a.driveEnd-a.t0,el=t-a.t0,ant=Math.min(0.11,dur*0.35);let s,sq;
   if(el<ant){s=a.s0;const k=Math.sin(el/ant*Math.PI/2);sq=[1-0.16*k,1+0.14*k]}
@@ -3962,9 +4000,9 @@ function doPwr(k,arg){
   case'gate':if(!hasGateStuff()||S.gatesOpen){toast('There are no gates, lights or trains here.');return}S.gatesOpen=1;break;
   case'cone':if(!L.wall.some(w_=>w_)||S.noCones){toast('There are no cones on this lot.');return}S.noCones=1;for(let i=0;i<L.w*L.h;i++)if(L.wall[i])puff(gx(i%L.w),gy((i/L.w)|0),cell*0.4,'255,170,90');break;
   case'arrow':if(!hasArrowStuff()||S.noArrows){toast('There are no arrows or signs on this lot.');return}S.noArrows=1;break;
-  case'hint':if(ended){toast('Undo first, then use a hint.');return}save.inv.hint--;persist();pwFx(k);doHint(true);return;
+  case'hint':{if(ended){toast('Undo first, then use a hint.');return}if(doHint(true)===true){save.inv.hint--;persist();pwFx(k)}return}
   case'rewind':{if(!hist.length){toast('There’s nothing to rewind yet.');return}let n=0;while(hist.length&&n<5){S=hist.pop();n++}ended=false;endToken++;resetView();reveal(L,S);layout();hideOv('ovLose');save.inv.rewind--;persist();pwFx(k);updateHUD();return}
-  case'valet':case'chauffeur':{if(ended){toast('Undo first, then call the valet.');return}save.inv[k]--;persist();pwFx(k);let n=k==='valet'?1:3;const go=()=>{if(n--<=0||ended)return;const ri_=[];L.sol.forEach((id,q)=>ri_[id]=q);let r=solve(L,S,{budget:6000,prio:(s_,id)=>ri_[id]});if(!r.sol)r=solve(L,S,{budget:20000,prio:needPrio(L)});if(r.sol&&r.sol.length){tapCar(r.sol[0]);setTimeout(go,650)}else toast('No safe move found from here. Try undo.')};setTimeout(go,350);return}
+  case'valet':case'chauffeur':{if(ended){toast('Undo first, then call the valet.');return}save.inv[k]--;persist();pwFx(k);let n=k==='valet'?1:3;const go=()=>{if(n--<=0||ended)return;const h=findHint();if(h.id>=0){tapCar(h.id);setTimeout(go,650)}else toast('No safe move found from here. Try undo.')};setTimeout(go,350);return}
   case'shield':shield+=3;save.inv.shield--;persist();pwFx(k);toast('Star Shield is on for your next 3 undos.');return;
  }
  if(k==='tow'||k==='sweep')for(let i=ev.length-1;i>=0;i--)if(ev[i].t==='home')ev.splice(i,1);
@@ -4379,7 +4417,7 @@ function saveResume(){try{if(!L||L.isNight||ended||mode.type==='endless'||!S||S.
 function tryResume(){const r=save.resume;if(!r||!r.mode)return false;try{const m=r.mode;if(m.type==='level')startLevel(m.n);else if(m.type==='daily')startDaily(m.date);else if(m.type==='pack')startPack(m.pk,m.i);else return false;
   if(r.sig!==lotSig()){save.resume=null;persist();return true}
   S=deserS(r.S);if(!S.brk)S.brk={};if(!S.tb)S.tb={};if(!S.gg)S.gg={};if(!S.gm)S.gm={};if(!S.wGone)S.wGone={};undos=r.undos||0;hints=r.hints||0;hist=[];resetView();reveal(L,S);updateHUD();hideAll();toast('Welcome back! Picking up where you left off.');return true}catch(e){save.resume=null;return false}}
-window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
+window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,findHint,hint:()=>({car:hintLive()?hintCar:-1,msg:hintMsg}),startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
 
 // ---- boarding circle: riders walk around it, and any of them can hop into a matching car ----
 function drawRingQueue(t,dt,started,T){const qEnd=visEnd(),W=Math.min(L.ring,Math.max(0,qEnd-started)),R=ringR,[cx0,cy0]=ringC,walkC=T.night?'#2c3462':mixHex(T.walk,'#000000',0.06),rs=ps*0.74;
