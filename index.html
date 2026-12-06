@@ -2791,19 +2791,42 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060410';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060450';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
-async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
- try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
- try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}
- try{await fetch('./?t='+Date.now(),{cache:'reload'})}catch(e){}location.reload()}
+// update banner: stays on screen until the new version has downloaded and the page reloads onto it
+function updBanner(msg,pct,canClose){let el=document.getElementById('updBan');
+ if(!el){el=document.createElement('div');el.id='updBan';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:99999;width:min(340px,88vw);background:#fff;color:#2b2b2b;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;text-align:center';
+  el.innerHTML='<div id="updMsg"></div><div style="margin-top:8px;height:8px;border-radius:5px;background:#e6e6e6;overflow:hidden"><div id="updBar" style="height:100%;width:0;background:#4caf50;transition:width .2s"></div></div><button id="updX" hidden style="margin-top:8px;border:0;border-radius:10px;padding:6px 16px;background:#eee;font:600 14px system-ui,sans-serif">Close</button>';
+  document.body.appendChild(el);el.querySelector('#updX').onclick=()=>el.remove()}
+ el.querySelector('#updMsg').textContent=msg;if(pct!=null)el.querySelector('#updBar').style.width=Math.max(0,Math.min(100,pct))+'%';el.querySelector('#updX').hidden=!canClose}
+async function clearCaches(){try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}}
+async function fetchPage(onPct){const r=await fetch('./',{cache:'reload'});if(!r.ok)throw new Error('page '+r.status);
+ const tot=+r.headers.get('content-length')||0;let txt='';
+ if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let got=0;for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});onPct(Math.min(95,got/Math.max(tot>got?tot:0,1200000)*95))}txt+=dec.decode()}else txt=await r.text();
+ const m=txt.match(/PARKLE_VER='(\d+)'/);return m?m[1]:''}
+let updating=false;
+async function applyUpdate(v,manual){if(updating)return;updating=true;try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
+ try{persist()}catch(e){}
+ updBanner('Downloading the new version... Please keep the game open.',2,false);
+ let got='';for(let i=0;i<6;i++){await clearCaches();try{got=await fetchPage(p=>updBanner('Downloading the new version... '+Math.round(p)+'%',p,false))}catch(e){got=''}
+  if(got&&got>PARKLE_VER)break;updBanner(got?'The new version is still being published. Trying again...':'Could not download. Trying again...',5,false);await new Promise(r=>setTimeout(r,4000+i*2000))}
+ if(!(got&&got>PARKLE_VER)){updating=false;try{sessionStorage.removeItem('parkle.upd')}catch(e){}
+  if(got===PARKLE_VER){try{localStorage.setItem('parkle.updSkip',v)}catch(e){}updBanner('You have the newest version.',100,true);setTimeout(()=>{const b=document.getElementById('updBan');if(b)b.remove()},2500)}
+  else updBanner('The update could not download. Check your connection and tap Check for updates again.',0,true);return}
+ updBanner('Installing the new version...',97,false);
+ try{try{await fetch('index.html',{cache:'reload'})}catch(e){}await clearCaches();
+  if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}
+ try{persist()}catch(e){}
+ updBanner('Update ready. Restarting...',100,false);setTimeout(()=>location.reload(),400)}
 async function checkUpdate(manual){if(!canUpd){if(manual)toast('This copy updates by itself when a new version is published.');return}
- let v;try{v=await remoteVer()}catch(e){if(manual)toast('Could not check for updates. Are you online?');return}
+ if(updating)return;let v;try{v=await remoteVer()}catch(e){if(manual)toast('Could not check for updates. Are you online?');return}
  if(v&&v>PARKLE_VER){let tried=null;try{tried=sessionStorage.getItem('parkle.upd')}catch(e){}
-  if(tried===v&&!manual){toast('A new version is downloading. Close and reopen the game in a few minutes.');return}
-  toast('Updating to the newest version...');setTimeout(()=>applyUpdate(v),manual?300:900)}
+  if(tried===v&&!manual)return;
+  if(!manual){let sk=null;try{sk=localStorage.getItem('parkle.updSkip')}catch(e){}if(sk===v)return}
+  applyUpdate(v,manual)}
  else if(manual)toast('You have the newest version.')}
+{let done=null;try{done=sessionStorage.getItem('parkle.upd')}catch(e){}if(done&&done<=PARKLE_VER){try{sessionStorage.removeItem('parkle.upd')}catch(e){}setTimeout(()=>toast('Updated to version '+verLabel(PARKLE_VER)+'.'),1200)}}
 $('sVer').textContent='Version '+verLabel(PARKLE_VER);
 $('sUpd').onclick=()=>{sfx('ui');checkUpdate(true)};
 if(canUpd)setTimeout(()=>checkUpdate(false),2500);
@@ -4592,4 +4615,4 @@ if(V3.want())V3.init();
 })();
 
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});</script>
