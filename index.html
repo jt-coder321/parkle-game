@@ -2113,7 +2113,8 @@ function layout(){
  let qRows=Math.min(rowsNeed,maxRows,6);if((L.ring||1)>1)qRows=Math.min(Math.max(qRows,wide?3:4),Math.max(1,maxRows));
  let qH=qRows*laneW+ps*0.6;
  let used=qH+bayBlock+lotBlock;if(bayH>bayH0&&used>ch-8){bayH=Math.max(bayH0,bayH-(used-(ch-8-chipPad)));bayBlock=bayH+cell*0.75;used=qH+bayBlock+lotBlock}topY=Math.max(4,chipPad,(ch-used)/2);
- qTop=topY+ps*0.55;qBot=topY+qH;walkY=qBot+cell*0.3;bayY=qBot+cell*0.6;
+ qTop=topY+ps*0.55+(V3.on?ps*0.85:0);qBot=topY+qH;// 3D riders stand tall, so the top of their lanes starts lower to clear the color bar
+walkY=qBot+cell*0.3;bayY=qBot+cell*0.6;
  bayX0=(cw-(bayW*nS+bayGap*(nS-1)))/2;
  lotX=(cw-L.w*cell)/2;lotY=bayY+bayH+cell*0.15+cell*0.55;
  const zw=wide?cw-32:Math.min(cw-32,Math.max(L.w*cell+cell*1.1,bayW*nS+bayGap*(nS-1)));const x0=(cw-zw)/2+laneW/2,x1=cw-x0;
@@ -2693,7 +2694,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060327';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060335';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
