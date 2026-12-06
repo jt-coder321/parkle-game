@@ -619,6 +619,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
   <details class="sgroup smore" id="sMore">
    <summary class="stitle">More options</summary>
    <div class="set"><span>Faster animations<small class="sver">Cars and riders move quicker</small></span><button class="sw" id="sFast" role="switch" aria-checked="false" aria-label="Faster animations"></button></div>
+   <div class="set"><span>Blocker name tags<small class="sver">Labels on blocked road squares, like TOO LOW or RED LIGHT</small></span><button class="sw" id="sBvTags" role="switch" aria-checked="false" aria-label="Blocker name tags"></button></div>
    <div class="set"><span>Weather and seasons<small class="sver">Rain, snow, wind and storms</small></span><button class="sw" id="sWx" role="switch" aria-checked="true" aria-label="Weather and seasons"></button></div>
    <div class="set"><span>Sparkles and confetti<small class="sver">Bursts when cars fill up and you win</small></span><button class="sw" id="sSpark" role="switch" aria-checked="true" aria-label="Sparkles and confetti"></button></div>
    <div class="set"><span>Glow and flashing<small class="sver">Pulsing glows and screen flashes</small></span><button class="sw" id="sGlow" role="switch" aria-checked="true" aria-label="Glow and flashing"></button></div>
@@ -2267,6 +2268,7 @@ function tapCar(id){
  if(w.k==='blocked'){
   const poly=buildPoly(c,w.tr.path,0);
   anims[id]={type:'bump',t0:t,dur:0.22+0.05*w.tr.path.length,poly,s0:c.len-1,peak:c.len-1+w.tr.path.length+0.3};
+  {const b=w.tr.block;bvTap=(b.k in BV_ROAD&&b.i!=null)?{id,i:b.i,k:b.k,d:w.tr.d,path:w.tr.path,t0:t}:null}
   const b=w.tr.block;if(b.k==='train')toast('A train is crossing. It passes after the next car leaves.');
   else{const BT={hole:'A planter is in the way. Cars can\u2019t drive through gardens.',low:'Too tall! Buses can’t fit under a low bridge.',works:'Road works closed that square for good.',light:'Red light. It changes each time a car leaves.',noentry:'No entry from this side. Follow the sign’s arrow.',parade:'The parade is marching through and will be here a while. Cars on the other side have to wait.',crack:'That cracked road already broke. Nothing can cross it now.',cgate:'This color gate only opens for cars of its own color.',bridge:'The drawbridge is still up. More cars need to leave first.',buslane:'Bus lane! Only buses and bendy buses may drive here.'};if(BT[b.k])toast(BT[b.k])}if(b.i!=null)blockMark={x:gx(b.i%L.w),y:gy((b.i/L.w)|0),t0:t+anims[id].dur*0.5};else if(b.k==='car')blockMark=null;else if(b.k==='loop')toast('That car would drive in circles. Clear a different path first.');
   if(b.k==='car'){flash[b.id]=t+0.6;setTimeout(()=>{if(!anims[b.id])wiggle(b.id);shake(2.5,0.12)},(anims[id].dur*500)|0)}
@@ -2690,7 +2692,7 @@ $('lvGrid').addEventListener('click',e=>{
  const b=e.target.closest('.node');if(!b||b.disabled)return;sfx('ui');goLevel(+b.dataset.n)});
 $('lvZoom').onclick=()=>{sfx('ui');mapWorld=!mapWorld;showLevels()};
 function showSettings(){
- if($('sFails'))$('sFails').innerHTML=failLogHTML();const s=save.settings;$('sMusic').setAttribute('aria-checked',s.music);$('sSfx').setAttribute('aria-checked',s.sfx);$('sVib').setAttribute('aria-checked',s.vib);
+ if($('sFails'))$('sFails').innerHTML=failLogHTML();const s=save.settings;$('sMusic').setAttribute('aria-checked',s.music);$('sSfx').setAttribute('aria-checked',s.sfx);$('sVib').setAttribute('aria-checked',s.vib);$('sBvTags').setAttribute('aria-checked',!!s.bvTags);
  $('thList').innerHTML='<button class="th" data-k="auto" aria-pressed="'+(!s.easy&&s.theme==='auto')+'"><i style="background:linear-gradient(90deg,#a7d49c 0 20%,#eef5fc 20% 40%,#1d2650 40% 60%,#f2dca9 60% 80%,#f4b99a 80%)"></i>Auto<small>Matches each district</small></button>'+'<button class="th" data-k="easy" aria-pressed="'+!!s.easy+'"><i style="background:linear-gradient(90deg,#ffb52e 0 30%,#cdd4df 30% 70%,#3f8cff 70%)"></i>Easy<small>Big bright buses, plain board</small></button>'+Object.entries(THEMES).filter(([k])=>k!=='easy').map(([k,v])=>{const lock=save.unlocked<v.unlock;return'<button class="th" data-k="'+k+'" aria-pressed="'+(!s.easy&&s.theme===k)+'"'+(lock?' disabled':'')+'><i style="background:linear-gradient(90deg,'+v.grass+' 0 30%,'+v.lot+' 30% 70%,'+v.walk+' 70%)"></i>'+v.name+'<small>'+(lock?'Clear level '+(v.unlock-1):'Unlocked')+'</small></button>'}).join('');
  $('sReset').textContent='Reset progress';$('sReset').dataset.arm='';$('sCode').hidden=true;$('sApplyCode').hidden=true;musicChips();$('sFast').setAttribute('aria-checked',!!s.fast);$('sBig').setAttribute('aria-checked',!!s.big);syncLookUI();
  setTab(save.seen.setTab||'sound');showOv('ovSettings');
@@ -2704,6 +2706,7 @@ toggle('sSfx','sfx',on=>{if(sfxG)sfxG.gain.value=on?0.75:0});
 toggle('sVib','vib',on=>{if(on)buzz(30)});
 toggle('sFast','fast',on=>toast(on?'Animations sped up.':'Normal speed.'));
 toggle('sBig','big',applyUiPrefs);
+$('sBvTags').addEventListener('click',()=>{save.settings.bvTags=!save.settings.bvTags;persist();$('sBvTags').setAttribute('aria-checked',!!save.settings.bvTags);bvC=null;ensureAudio();sfx('ui');toast(save.settings.bvTags?'Blocker name tags on.':'Blocker name tags off.')});
 // Look tab: a few plain choices (Board, Effects, Color help) that map onto the same saved flags as before, so old saves keep working
 const FX_ROWS=[['sWx','noWx','wx','Weather'],['sSpark','noSpark','spark','Sparkles'],['sGlow','noGlow','glow','Glow'],['sScene','noScene','scene','Animals'],['sCalm','calm','motion','Bounce']];
 const FX_PRESETS={full:{calm:0,noWx:0,noSpark:0,noGlow:0,noScene:0},calm:{calm:1,noWx:1,noSpark:0,noGlow:1,noScene:0}};
@@ -2777,7 +2780,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612060357';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612060410';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 async function applyUpdate(v){try{sessionStorage.setItem('parkle.upd',v)}catch(e){}
@@ -3319,6 +3322,49 @@ function tutTarget(){if(!tut)return null;
 function drawTut(t){const p=tutTarget();if(!p)return;const bob=Math.sin(t*5)*cell*0.12;
  cx.save();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],cell*(0.55+0.12*Math.sin(t*5)),0,7);cx.stroke();
  const sz=Math.max(34,cell*0.9);cx.font=sz+'px "Noto Color Emoji", system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='top';cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=6;cx.fillText('\u{1F446}',p[0]+cell*0.1,p[1]+cell*0.25+bob);cx.restore()}
+// ---------- blocker visuals: a road square that is stopping a car glows red; tap a stuck car for a spotlight. Optional name tags (Settings > Look) ----------
+let bvTap=null,bvC=null;
+const bvTags=()=>!!save.settings.bvTags;
+const BV_ROAD={hole:'PLANTER',bridge:'BRIDGE UP',buslane:'BUSES ONLY',wall:'CONES',low:'TOO LOW',works:'CLOSED',light:'RED LIGHT',noentry:'NO ENTRY',parade:'PARADE',crack:'BROKEN',cgate:'',water:'WATER',train:'TRAIN',gate:'GATE SHUT'};
+const bvLabel=(k,i)=>k==='cgate'?(COL[L.cgate[i]]?COL[L.cgate[i]].n.toUpperCase()+' ONLY':'COLOR ONLY'):BV_ROAD[k];
+// every road square that is stopping a car right now: index -> {k,d (direction the car drives in),ids}
+function bvBlocked(){if(!L||!S)return new Map();const key=S.dep+'|'+S.gone.join('')+'|'+(hist?hist.length:0)+'|'+Object.keys(S.brk||{}).length+'|'+(S.gatesOpen?1:0)+(S.noCones?1:0)+(S.noArrows?1:0);
+ if(bvC&&bvC.key===key&&bvC.L===L)return bvC.m;const m=new Map(),occ=occOf(L,S);
+ for(const c of L.cars){if(S.gone[c.id])continue;let w;try{w=why(L,S,occ,c)}catch(e){continue}
+  if(w.k!=='blocked'||!w.tr||!w.tr.block||!(w.tr.block.k in BV_ROAD)||w.tr.block.i==null)continue;const b=w.tr.block;
+  const e=m.get(b.i)||{k:b.k,d:w.tr.d,ids:[]};e.ids.push(c.id);m.set(b.i,e)}
+ bvC={key,L,m};return m}
+const bvXY=i=>[i%L.w,(i/L.w)|0];
+const bvEdge=(i,d)=>{const[x,y]=bvXY(i);return[gx(x)-DX[d]*cell*0.5,gy(y)-DY[d]*cell*0.5]};
+const bvTP=t=>bvTap&&t-bvTap.t0<1.6?bvTap:null,bvU=t=>(t-bvTap.t0)/1.6;
+function bvRoute(id,path,d,i,col,u){ // dotted line from the car's nose to the edge of the blocker, drawn on the ground
+ const pts=tailHead(id),h=pts[pts.length-1],P=[[gx(h[0]),gy(h[1])]];for(const p of path)if(p[2]!==1)P.push([gx(p[0]),gy(p[1])]);
+ P.push(bvEdge(i,d));cx.save();cx.lineCap='round';cx.lineJoin='round';cx.globalAlpha=Math.min(1,u*4);
+ cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=cell*0.2;cx.beginPath();P.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+ cx.strokeStyle=col;cx.lineWidth=cell*0.12;cx.setLineDash([cell*0.08,cell*0.2]);cx.lineDashOffset=-u*cell*2;cx.beginPath();P.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.setLineDash([]);cx.restore()}
+// ground pass: runs inside the 2D frame, so in 3D it lands on the ground texture under the cars
+function bvGround(t){if(!L||!S||ended)return;const m=bvBlocked(),pul=fxOn('glow')?0.5+0.5*Math.sin(t*5):0.6,tp=bvTP(t),u=tp?bvU(t):0;
+ for(const[i]of m){const[x,y]=bvXY(i),X=gx(x),Y=gy(y);cx.save();const g=cx.createRadialGradient(X,Y,cell*0.1,X,Y,cell*0.75);g.addColorStop(0,'rgba(232,72,75,'+(0.25+0.3*pul)+')');g.addColorStop(1,'rgba(232,72,75,0)');cx.fillStyle=g;cx.fillRect(X-cell*0.8,Y-cell*0.8,cell*1.6,cell*1.6);
+  cx.strokeStyle='rgba(232,72,75,'+(0.55+0.45*pul)+')';cx.lineWidth=Math.max(2.5,cell*0.07);rr(X-cell*0.47,Y-cell*0.47,cell*0.94,cell*0.94,cell*0.18);cx.stroke();cx.restore()}
+ if(tp)bvRoute(tp.id,tp.path,tp.d,tp.i,'#ffffff',u)}
+// screen-space pass: spotlight, arrow and name tags, drawn above the cars in both 2D and 3D
+function bvTop(t){if(!L||!S||ended)return;const m=bvBlocked(),tp=bvTP(t),u=tp?bvU(t):0,tags=bvTags();if(!tp&&!(tags&&m.size))return;
+ const od=V3.on?Math.min(2,window.devicePixelRatio||1):dpr,scr=(x,y)=>V3.on?V3.toScreen(x,y):[x,y];
+ const ksz=(x,y)=>{if(!V3.on)return cell;const a=V3.toScreen(x-cell/2,y),b=V3.toScreen(x+cell/2,y);return Math.hypot(b[0]-a[0],b[1]-a[1])};
+ cx.save();cx.setTransform(od,0,0,od,0,0);
+ if(tp){const a=Math.min(1,u*6)*Math.min(1,(1-u)*4);const pts=tailHead(tp.id),h=pts[pts.length-1],H=scr(gx(h[0]),gy(h[1])),[bx,by]=bvXY(tp.i),B=scr(gx(bx),gy(by)),k=ksz(gx(bx),gy(by));
+  cx.fillStyle='rgba(10,14,28,'+(0.55*a)+')';cx.beginPath();cx.rect(0,0,cw,ch);cx.moveTo(H[0]+k*0.9,H[1]);cx.arc(H[0],H[1],k*0.9,0,7,true);cx.moveTo(B[0]+k*1.0,B[1]);cx.arc(B[0],B[1],k*1.0,0,7,true);cx.fill('evenodd');
+  cx.strokeStyle='rgba(255,90,90,'+a+')';cx.lineWidth=4;cx.beginPath();cx.arc(B[0],B[1],k*(0.75+0.25*Math.sin(u*Math.PI*6)),0,7);cx.stroke();
+  const E=scr(...bvEdge(tp.i,tp.d));cx.lineWidth=Math.max(4,k*0.12);cx.lineCap='round';cx.strokeStyle='rgba(255,90,90,'+a+')';cx.beginPath();cx.moveTo(H[0],H[1]);cx.lineTo(E[0],E[1]);cx.stroke();
+  const ang=Math.atan2(E[1]-H[1],E[0]-H[0]);cx.fillStyle='rgba(255,90,90,'+a+')';cx.beginPath();cx.moveTo(E[0]+Math.cos(ang)*k*0.1,E[1]+Math.sin(ang)*k*0.1);cx.lineTo(E[0]-Math.cos(ang-0.6)*k*0.3,E[1]-Math.sin(ang-0.6)*k*0.3);cx.lineTo(E[0]-Math.cos(ang+0.6)*k*0.3,E[1]-Math.sin(ang+0.6)*k*0.3);cx.closePath();cx.fill();
+  if(!tags)bvPill(B[0],B[1]-k*0.95,bvLabel(tp.k,tp.i),Math.max(13,k*0.3),a,'#e8484b')}
+ if(tags){for(const[i,e]of m){const[x,y]=bvXY(i),G=scr(gx(x),gy(y)),k=ksz(gx(x),gy(y)),hit=tp&&tp.i===i,f=hit?Math.max(13,k*0.3)*(1+0.25*Math.sin(Math.min(1,u*3)*Math.PI)):Math.max(9,k*0.2);
+   bvPill(G[0],G[1]-(V3.on?k*0.62:k*0.5),bvLabel(e.k,i),f,1,hit?'#e8484b':'#c8343a',true)}}
+ cx.restore()}
+function bvPill(x,y,txt,f,a,bg,tail){if(!txt||a<=0)return;cx.save();cx.globalAlpha=a;cx.font='900 '+f+'px Nunito, system-ui, sans-serif';const w=cx.measureText(txt).width+f*0.9,h=f*1.45;x=Math.max(w/2+3,Math.min(cw-w/2-3,x));
+ cx.fillStyle='rgba(0,0,0,.25)';rr(x-w/2+1,y-h/2+2,w,h,h/2);cx.fill();cx.fillStyle=bg;rr(x-w/2,y-h/2,w,h,h/2);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=Math.max(1.5,f*0.12);cx.stroke();
+ if(tail){cx.fillStyle=bg;cx.beginPath();cx.moveTo(x-f*0.3,y+h/2-1);cx.lineTo(x+f*0.3,y+h/2-1);cx.lineTo(x,y+h/2+f*0.4);cx.closePath();cx.fill()}
+ cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y+f*0.06);cx.restore()}
 function frameInner(){
  if(!L||!cw)return;
  if(L._style==null)L._style=hashStr('rs'+mode.type+(mode.n??'')+(mode.date??'')+(mode.pk??'')+(mode.i??''))%6;riderStyle=L._style;
@@ -3376,6 +3422,7 @@ function frameInner(){
   if(L.turn&&L.turn[i]>=0)drawTurntable(x,y,cell,(L.turn[i]+(S.noArrows?0:S.dep))%4,t,S.noArrows);}
  if(L.rail>=0)drawRail(t);
  if(L.parade)drawParade(t);
+ bvGround(t);
  // bays
  const shk=shakeBays>t?Math.sin(t*60)*4:0;
  // walkway from the line to the stops
@@ -3510,6 +3557,7 @@ function frameInner(){
  finOn=null;carMood=null;
  if(V3.on)V3.fxLayer();else V3.rec=false;
  {const fs_=LATE.splice(0);for(const f of fs_)f()}
+ bvTop(t);
  // weather
  if(fxOn('wx')&&(T.snow||wxK==='snow'||L.feats.includes('frozen'))){cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();for(let i=0;i<flakes.length;i+=lowQ?2:1){const f=flakes[i];f.y+=f.v*dt*(lowQ?1:1);if(f.y>1.02)f.y=-0.02;const x=(f.x+Math.sin(t*0.6+f.w)*0.01)*cw;cx.moveTo(x+f.s,f.y*ch);cx.arc(x,f.y*ch,f.s,0,7)}cx.fill()}
  if(fxOn('wx'))drawWeather(t,dt);
