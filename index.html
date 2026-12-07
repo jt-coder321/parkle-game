@@ -1611,9 +1611,19 @@ const CALM=[
  {n:'Starlight Drive',bpm:70,root:55,prog:[[0,4,7,11],[-1,2,7,11],[-3,0,4,9],[-5,-1,2,7]],scale:[0,2,4,7,11],lead:'sine',arp:1},
  {n:'Ocean Hammock',bpm:58,root:60,prog:[[0,4,7,14],[-5,-1,2,9],[-3,0,4,11],[-7,-3,0,7]],scale:[0,2,4,7,9],lead:'triangle',rain:1},
  {n:'Cozy Fireplace',bpm:64,root:57,prog:[[0,3,7,12],[-2,2,5,10],[-4,0,3,8],[-5,-1,2,7]],scale:[0,3,5,7,10],lead:'triangle',rain:1},
- {n:'Cloud Nap',bpm:54,root:64,prog:[[0,7,11,16],[-3,4,7,12],[-8,-1,4,7],[-5,2,7,11]],scale:[0,2,4,7,9],lead:'sine'}];
+ {n:'Cloud Nap',bpm:54,root:64,prog:[[0,7,11,16],[-3,4,7,12],[-8,-1,4,7],[-5,2,7,11]],scale:[0,2,4,7,9],lead:'sine'},
+ {n:'Library Hush',bpm:60,root:62,prog:[[0,4,7,11],[-5,-1,2,7],[-3,0,4,9],[2,5,9,12]],scale:[0,2,4,7,9],lead:'sine',bell:1},
+ {n:'Garden Swing',bpm:76,root:60,prog:[[0,4,7,12],[5,9,12,16],[2,5,9,12],[-5,-1,2,7]],scale:[0,2,4,7,9],lead:'triangle',arp:1},
+ {n:'Fog Harbor',bpm:56,root:55,prog:[[0,3,7,10],[-2,2,5,9],[-4,0,3,7],[-5,-2,2,7]],scale:[0,3,5,7,10],lead:'sine',rain:1,hum:1},
+ {n:'Kite Hill',bpm:84,root:64,prog:[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,7]],scale:[0,2,4,7,9],lead:'triangle',arp:1,bell:1},
+ {n:'Firefly Field',bpm:66,root:59,prog:[[0,4,7,14],[-5,-1,2,9],[-7,-3,0,7],[-5,0,2,7]],scale:[0,2,4,7,9],lead:'sine',bell:1},
+ {n:'Slow Snowfall',bpm:52,root:60,prog:[[0,7,12,16],[-4,3,8,12],[-7,0,5,9],[-5,2,7,11]],scale:[0,2,4,7,9],lead:'sine',hum:1},
+ {n:'Window Seat',bpm:72,root:57,prog:[[0,3,7,10],[5,8,12,15],[-2,2,5,9],[-4,0,3,7]],scale:[0,3,5,7,10],lead:'triangle',arp:1},
+ {n:'Pillow Fort',bpm:62,root:65,prog:[[0,4,9,12],[-3,0,4,9],[-5,0,2,7],[-7,-3,0,5]],scale:[0,2,4,7,9],lead:'triangle',bell:1},
+ {n:'Meadow Walk',bpm:80,root:62,prog:[[0,4,7,9],[5,9,12,14],[7,11,14,16],[-3,0,4,7]],scale:[0,2,4,7,9],lead:'triangle',arp:1},
+ {n:'Last Light',bpm:58,root:56,prog:[[0,4,7,11],[-4,0,3,7],[-7,-3,0,4],[-2,2,5,9]],scale:[0,2,4,7,9],lead:'sine',hum:1,rain:1}];
 const CALM_THEME={city:0,snow:1,night:2,beach:3,sunset:4};
-function calmIdx(){const k=save.settings.calmTrack;if(k!=null&&k>=0&&k<CALM.length)return k;return CALM_THEME[theme().song]!=null?CALM_THEME[theme().song]:0}
+function calmIdx(){const k=save.settings.calmTrack;if(k!=null&&k>=0&&k<CALM.length)return k;return songCur.calm%CALM.length}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function ensureAudio(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
@@ -1636,8 +1646,10 @@ const DRUMS=[
  {k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.'},
  {k:'x...x...x...x...',s:'...x..x....x..x.',h:'x.xxx.xxx.xxx.xx'},
  {k:'x.........x.....',s:'........x.......',h:'x.x.x.x.x.x.x.x.'},
- {k:'x..x..x.x..x..x.',s:'....x.......x...',h:'xxxxxxxxxxxxxxxx'}];
-const BASS=['x.x.x.x.x.x.x.x.','x..x..x...x..x..','x.xxx.x.x.xxx.x.','x.......x...x...'];
+ {k:'x..x..x.x..x..x.',s:'....x.......x...',h:'xxxxxxxxxxxxxxxx'},
+ {k:'x.x...x...x.x...',s:'....x..x....x...',h:'x.xxx.x.x.xxx.x.'},
+ {k:'x...x...x...x...',s:'....x.......x.x.',h:'x..xx..xx..xx..x'}];
+const BASS=['x.x.x.x.x.x.x.x.','x..x..x...x..x..','x.xxx.x.x.xxx.x.','x.......x...x...','x.x...x.x.x...x.','xx..x.x.xx..x.x.'];
 const POP=[
  {k:'sunny',n:'Sunny Lot',bpm:112,root:60,sc:'maj',prog:[0,4,5,3],d:0,b:0,lead:'square'},
  {k:'snowball',n:'Snowball Bounce',bpm:104,root:62,sc:'maj',prog:[0,5,3,4],d:1,b:2,lead:'triangle'},
@@ -1646,7 +1658,17 @@ const POP=[
  {k:'golden',n:'Golden Hour',bpm:100,root:63,sc:'maj',prog:[5,3,0,4],d:0,b:1,lead:'triangle'},
  {k:'rumble',n:'Rush Hour Rumble',bpm:128,root:64,sc:'min',prog:[0,5,6,4],d:4,b:2,lead:'sawtooth'},
  {k:'groove',n:'Puzzle Groove',bpm:94,root:67,sc:'maj',prog:[1,4,0,5],d:3,b:3,lead:'triangle'},
- {k:'victory',n:'Victory Lap',bpm:124,root:58,sc:'maj',prog:[0,4,5,3],d:4,b:0,lead:'square'}];
+ {k:'victory',n:'Victory Lap',bpm:124,root:58,sc:'maj',prog:[0,4,5,3],d:4,b:0,lead:'square'},
+ {k:'rooftop',n:'Rooftop Jump',bpm:116,root:62,sc:'maj',prog:[0,5,3,4],d:5,b:4,lead:'square'},
+ {k:'taxi',n:'Turbo Taxi',bpm:126,root:59,sc:'min',prog:[0,6,5,4],d:2,b:2,lead:'sawtooth'},
+ {k:'candy',n:'Candy Cones',bpm:108,root:67,sc:'maj',prog:[0,3,0,4],d:1,b:1,lead:'triangle'},
+ {k:'greenlight',n:'Green Light Go',bpm:122,root:64,sc:'maj',prog:[0,4,5,3],d:6,b:0,lead:'square'},
+ {k:'party',n:'Parking Party',bpm:120,root:60,sc:'maj',prog:[5,3,0,4],d:4,b:5,lead:'square'},
+ {k:'zigzag',n:'Zigzag Lane',bpm:110,root:57,sc:'min',prog:[0,2,5,4],d:0,b:3,lead:'sawtooth'},
+ {k:'icecream',n:'Ice Cream Truck',bpm:98,root:65,sc:'maj',prog:[0,1,3,4],d:3,b:1,lead:'triangle'},
+ {k:'bumper',n:'Bumper Cars',bpm:130,root:62,sc:'min',prog:[0,5,6,4],d:2,b:5,lead:'square'},
+ {k:'lucky',n:'Lucky Lane',bpm:106,root:63,sc:'maj',prog:[0,2,3,4],d:6,b:4,lead:'triangle'},
+ {k:'skyline',n:'Skyline Sprint',bpm:124,root:61,sc:'min',prog:[5,6,0,4],d:5,b:2,lead:'sawtooth'}];
 const THEME_POP={city:0,snow:1,night:2,beach:3,sunset:4};
 // build a catchy 4-bar hook per track: A, A', A, cadence
 function makeHook(T){if(T.hook)return T.hook;const r=mulberry32(hashStr('hook:'+T.k)),S=SCALES[T.sc];
@@ -1660,10 +1682,7 @@ function makeHook(T){if(T.hook)return T.hook;const r=mulberry32(hashStr('hook:'+
  T.hook=[A,B,A2,C].map(n=>n.map(d=>d==null?null:T.root+12+S[((d%7)+7)%7]+12*Math.floor(d/7)-12));return T.hook}
 let popIdx=0,popStep=0,popWant=0;
 const POP_DAY=[0,1,2,3,4,7];
-function popTrackFor(){const o=save.settings.track;if(o!=null&&o>=0&&o<POP.length)return o;
- if(!L)return 0;if(mode.type==='pack')return 6;if(mode.type==='endless')return mode.weekly?7:5;if(mode.type==='daily')return 7;
- if(L.boss||rushOn)return 5;
- const base=THEME_POP[themeKey()]||0;return POP_DAY[(POP_DAY.indexOf(base)+Math.floor(((mode.n||1)-1)/5))%POP_DAY.length]}
+function popTrackFor(){const o=save.settings.track;if(o!=null&&o>=0&&o<POP.length)return o;return songCur.pop%POP.length}
 function drum(kind,t){const g=AC.createGain();g.connect(musicG);
  if(kind==='k'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.16);env(g,t,0.002,0.42,0.26);o.connect(g);o.start(t);o.stop(t+0.32)}
  else{const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();
@@ -1698,8 +1717,99 @@ function schedPop(){
   nextT+=e16;popStep++;
  }
 }
+// ---------- lo-fi music: original synthesized chill beats (swung drums, warm keys, vinyl crackle) ----------
+const LOFI_PROG=[
+ {m:0,c:[[2,5,9,12],[-5,-1,2,5],[0,4,7,11],[-3,0,4,7]]},
+ {m:0,c:[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,0,2,5]]},
+ {m:1,c:[[0,3,7,10],[5,8,12,15],[0,3,7,10],[-2,2,5,9]]},
+ {m:0,c:[[5,9,12,16],[4,7,11,14],[2,5,9,12],[0,4,7,11]]},
+ {m:1,c:[[0,3,7,14],[-4,0,3,7],[-7,-4,0,3],[-5,-2,2,5]]},
+ {m:0,c:[[0,4,11,14],[5,9,12,16],[0,4,11,14],[-5,-1,2,9]]},
+ {m:0,c:[[-3,0,4,7],[-7,-3,0,4],[0,4,7,11],[-5,-1,2,5]]},
+ {m:1,c:[[2,5,8,12],[-5,-1,2,5],[0,3,7,10],[-4,0,3,7]]}];
+const LDRUMS=[
+ {k:'x.........x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},
+ {k:'x......x..x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.xx'},
+ {k:'x.....x...x..x..',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.'},
+ {k:'x...x.....x.....',s:'....x.......x...',h:'..x...x...x...x.'},
+ {k:'x.......x.x.....',s:'....x.......x...',h:'x.xxx.x.x.xxx.x.'}];
+const LOFI=[
+ {n:'Rainy Bus Stop',bpm:72,root:60,p:0,d:0,sw:0.22,keys:'sine',mel:'triangle',rain:1},
+ {n:'Coffee Corner',bpm:80,root:62,p:1,d:1,sw:0.18,keys:'triangle',mel:'sine'},
+ {n:'Midnight Meter',bpm:70,root:57,p:2,d:2,sw:0.25,keys:'sine',mel:'triangle'},
+ {n:'Sleepy Garage',bpm:66,root:58,p:3,d:3,sw:0.2,keys:'sine',mel:'sine'},
+ {n:'Late Bus Home',bpm:74,root:55,p:4,d:0,sw:0.24,keys:'triangle',mel:'triangle',rain:1},
+ {n:'Vinyl Valet',bpm:84,root:63,p:5,d:4,sw:0.16,keys:'sine',mel:'square'},
+ {n:'Cozy Taillights',bpm:76,root:59,p:6,d:1,sw:0.22,keys:'sine',mel:'triangle'},
+ {n:'Notebook Doodles',bpm:82,root:64,p:0,d:2,sw:0.2,keys:'triangle',mel:'sine'},
+ {n:'Warm Radiator',bpm:68,root:56,p:7,d:3,sw:0.26,keys:'sine',mel:'triangle'},
+ {n:'Neon Puddles',bpm:78,root:61,p:2,d:4,sw:0.2,keys:'triangle',mel:'square',rain:1},
+ {n:'Quiet Crosswalk',bpm:70,root:65,p:1,d:0,sw:0.24,keys:'sine',mel:'sine'},
+ {n:'Slow Elevator',bpm:64,root:60,p:3,d:3,sw:0.18,keys:'sine',mel:'triangle'},
+ {n:'Backseat Dreams',bpm:72,root:57,p:4,d:1,sw:0.22,keys:'triangle',mel:'sine'},
+ {n:'Corner Bakery',bpm:86,root:62,p:5,d:2,sw:0.16,keys:'sine',mel:'triangle'},
+ {n:'Polaroid Park',bpm:76,root:64,p:6,d:0,sw:0.2,keys:'triangle',mel:'square'},
+ {n:'Moonlight Laundromat',bpm:68,root:58,p:7,d:4,sw:0.25,keys:'sine',mel:'sine',rain:1},
+ {n:'Soft Headlights',bpm:74,root:63,p:0,d:3,sw:0.22,keys:'sine',mel:'triangle'},
+ {n:'Sunday Pages',bpm:80,root:60,p:1,d:2,sw:0.18,keys:'triangle',mel:'sine'},
+ {n:'Night Owl Lot',bpm:66,root:55,p:2,d:1,sw:0.26,keys:'sine',mel:'triangle'},
+ {n:'Tea and Traffic',bpm:78,root:65,p:3,d:0,sw:0.2,keys:'triangle',mel:'square'},
+ {n:'Rooftop Clouds',bpm:70,root:62,p:5,d:3,sw:0.22,keys:'sine',mel:'sine',rain:1},
+ {n:'Dim Streetlamp',bpm:64,root:56,p:4,d:4,sw:0.24,keys:'sine',mel:'triangle'},
+ {n:'Homework Break',bpm:84,root:61,p:6,d:2,sw:0.18,keys:'triangle',mel:'sine'}];
+// a short, catchy melody per song (4 bars of 16ths, scale degrees), made once from the song name
+function lofiMel(T){if(T.mel_)return T.mel_;const r=mulberry32(hashStr('lofi:'+T.n)),out=new Array(64).fill(null);
+ const RH=[[0,3,6,10],[0,4,6,8,12],[2,6,8,12,14],[0,3,8,11],[0,6,10,12],[4,6,10,14]];
+ const r1=RH[Math.floor(r()*RH.length)],r2=RH[Math.floor(r()*RH.length)];let d=4+Math.floor(r()*3);
+ for(let b=0;b<4;b++){const rh=b%2?r2:r1;rh.forEach((st,i)=>{d+=[-2,-1,-1,1,1,2,0][Math.floor(r()*7)];d=Math.max(2,Math.min(9,d));
+   if(b===3&&i===rh.length-1)d=5;out[b*16+st]=d})}
+ return T.mel_=out}
+let lofiIdx=0,lofiStep=0,lofiOut=null;
+function lofiTrackFor(){const o=save.settings.lofiTrack;if(o!=null&&o>=0&&o<LOFI.length)return o;return songCur.lofi%LOFI.length}
+function lofiNoise(t,dur,type,f,q,peak,dest,a){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=dur>0.45;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();env(g,t,a||0.002,peak,dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t,Math.random()*0.4);s.stop(t+dur+0.05)}
+function schedLofi(){
+ if(!lofiOut){lofiOut=AC.createBiquadFilter();lofiOut.type='lowpass';lofiOut.frequency.value=3200;lofiOut.Q.value=0.4;const lg=AC.createGain();lg.gain.value=1.9;lofiOut.connect(lg);lg.connect(musicG)}
+ const want=lofiTrackFor();let T=LOFI[lofiIdx],e16=60/T.bpm/4;
+ if(nextT<AC.currentTime-0.5)nextT=AC.currentTime+0.05;
+ while(nextT<AC.currentTime+0.3){
+  if(lofiStep%16===0&&want!==lofiIdx){lofiIdx=want;lofiStep=0;T=LOFI[lofiIdx];e16=60/T.bpm/4}
+  const st=lofiStep%16,bar=Math.floor(lofiStep/16),t=nextT+(st%2?T.sw*e16:0),P=LOFI_PROG[T.p],ch=P.c[bar%4],R=T.root,D=LDRUMS[T.d];
+  const intro=bar<2,brk=bar%16>=14,sc=P.m?[0,3,5,7,10]:[0,2,4,7,9];
+  // warm keys: the chord on the downbeat, a softer push on the "and" of 2 every other bar
+  if(st===0||(st===7&&bar%2===1)){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=st?1200:1700;lp.connect(lofiOut);const pk=st?0.014:0.024,dur=st?e16*9:e16*15;
+   for(const iv of ch){const f=mtof(R+iv-12);voice(T.keys,f,t,0.01,pk,dur,lp,Math.random()*10-5);voice('sine',f*2,t,0.004,pk*0.22,dur*0.35,lp)}}
+  // round sine bass
+  if(st===0||(!intro&&(st===10||(st===14&&bar%2===0)))){const n=R+ch[0]-24+(st===14?7:0);voice('sine',mtof(n),t,0.012,st?0.11:0.14,e16*(st?3:6),lofiOut)}
+  // dusty drums
+  if(!intro&&!brk){if(D.k[st]==='x')drumLofi('k',t);if(D.s[st]==='x')drumLofi('s',t);if(D.h[st]==='x'&&Math.random()>0.12)drumLofi('h',t)}
+  else if(brk&&st%4===2)drumLofi('h',t);
+  // melody in every other 4-bar section
+  if(!intro&&Math.floor(bar/4)%2===1){const dg=lofiMel(T)[(bar%4)*16+st];if(dg!=null){const n=R+12+sc[dg%5]+12*Math.floor(dg/5);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=T.mel==='square'?1300:2200;lp.connect(musicBus);voice(T.mel,mtof(n),t,0.01,T.mel==='square'?0.03:0.06,e16*4,lp,Math.random()*14-7)}}
+  // vinyl: a soft hiss bed and little crackles
+  if(st===0)lofiNoise(t,e16*16,'highpass',4500,0.5,0.0045,musicG,0.2);
+  if(Math.random()<0.28)lofiNoise(t+Math.random()*e16,0.006,'bandpass',2000+Math.random()*3000,1.5,0.012+Math.random()*0.02,musicG);
+  if(T.rain&&st%2===0)lofiNoise(t,e16*2.4,'bandpass',2500+Math.random()*3000,0.7,0.005,musicG,0.02);
+  nextT+=e16;lofiStep++;
+ }
+}
+function drumLofi(kind,t){const g=AC.createGain();g.connect(lofiOut);
+ if(kind==='k'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(44,t+0.14);env(g,t,0.003,0.36,0.3);o.connect(g);o.start(t);o.stop(t+0.36)}
+ else if(kind==='s'){g.disconnect();g.connect(musicBus);lofiNoise(t,0.14,'bandpass',1500,0.9,0.07,lofiOut);const o=AC.createOscillator();o.type='triangle';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(130,t+0.06);env(g,t,0.002,0.03,0.08);o.connect(g);o.start(t);o.stop(t+0.12)}
+ else{g.disconnect();lofiNoise(t,0.03,'highpass',6500,0.6,0.03,lofiOut,0.001)}}
+// which song each genre plays now: a fresh random pick for every level, from a shuffled deck so all songs come up before any repeats
+const GENRES={pop:POP,calm:CALM,lofi:LOFI};
+const songCur={pop:0,calm:0,lofi:0},songBag={};let songKey=null;
+function drawSong(g){const n=GENRES[g].length;let b=songBag[g];
+ if(!b||!b.length){b=songBag[g]=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  if(n>1&&b[b.length-1]===songCur[g])[b[0],b[b.length-1]]=[b[b.length-1],b[0]]}
+ return b.pop()}
+function shuffleSongs(key){if(key!=null&&key===songKey)return;songKey=key;for(const g in GENRES)songCur[g]=drawSong(g)}
+shuffleSongs(null);
+const genreOf=()=>save.settings.style==='calm'||save.settings.style==='lofi'?save.settings.style:'pop';
+function nowPlaying(){const g=genreOf();return g==='calm'?CALM[calmIdx()].n:g==='lofi'?LOFI[lofiTrackFor()].n:POP[popTrackFor()].n}
 function schedMusic(){
  if(!AC||!save.settings.music)return;
+ if(save.settings.style==='lofi'){schedLofi();return}
  if(save.settings.style!=='calm'){schedPop();return}
  const song=CALM[calmIdx()];const e8=60/song.bpm/2;
  if(nextT<AC.currentTime-0.5)nextT=AC.currentTime+0.05;
@@ -1713,6 +1823,8 @@ function schedMusic(){
   if(b%2===1&&Math.random()<0.5){const s=AC.createBufferSource();s.buffer=noiseBuf;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;const g=AC.createGain();env(g,t,0.003,0.018,0.05);s.connect(hp);hp.connect(g);g.connect(musicBus);s.start(t);s.stop(t+0.1)}
   if(Math.random()<0.03)voice('sine',mtof(R+24+song.scale[Math.floor(Math.random()*5)]),t,0.01,0.025,1.4,musicBus);
   if(song.arp&&b%2===0){const n_=ch[(b>>1)%ch.length];voice('sine',mtof(R+n_+12),t,0.005,0.014,e8*2.5,musicBus)}
+  if(song.bell&&b===6&&bar%2===1){const n_=R+24+song.scale[(bar*3)%5];voice('sine',mtof(n_),t,0.004,0.02,1.6,musicBus);voice('sine',mtof(n_)*2.76,t,0.002,0.004,0.5,musicBus)}
+  if(song.hum&&b===0&&bar%2===0){const lp_=AC.createBiquadFilter();lp_.type='lowpass';lp_.frequency.value=420;lp_.connect(musicG);voice('sawtooth',mtof(R-24),t,1.4,0.02,e8*15,lp_,-6);voice('sawtooth',mtof(R-17),t,1.6,0.01,e8*15,lp_,5)}
   if(song.rain&&noiseBuf){const s_=AC.createBufferSource();s_.buffer=noiseBuf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2500+Math.random()*3000;bp.Q.value=0.7;const g_=AC.createGain();env(g_,t,0.02,0.006,e8*1.2);s_.connect(bp);bp.connect(g_);g_.connect(musicBus);s_.start(t);s_.stop(t+e8*1.4)}
   nextT+=e8;step++;
  }
@@ -2267,6 +2379,7 @@ const hardKind=n=>(n<11||FEATURES.some(f=>f.at===n)||n%10===0)?0:n%10===9?2:(n%1
 function startPack(pk,i){mode={type:'pack',pk,i};L=genPack(pk,i);beginPlay()}
 function startDaily(k){k=k||todayKey();mode={type:'daily',date:k};L=genLevel(0,k);beginPlay()}
 function beginPlay(){
+ shuffleSongs(mode.type+':'+(mode.n??'')+':'+(mode.date??'')+':'+(mode.pk??'')+':'+(mode.i??'')+':'+(mode.weekly?1:0)+':'+(mode.type==='endless'?Date.now():''));
  dangerOn=false;dangerTok++;applyTheme();rushOn=L.feats.includes('rush');rushLeft=Math.round(L.cars.length*6+20);timeUp=false;
  hotNew=mode.type==='level'&&!save.stars[mode.n];hotT=hotNew?hotTier(save.hot.n):0;hotLost=0;perkOffer=null;S=initState(L);applyHot();hist=[];redo=[];undos=0;hints=0;shield=0;timeBuys=0;overParSaid=false;wasteSaid=false;tpUsed=false;pwUsedLevel=0;pwCapped=0;target=null;ended=false;endToken++;resetView();reveal(L,S);makeDecor();layout();updateHUD();hideAll();introT0=now()+0.15;stamp=null;setupBonus();setTimeout(()=>sfx('drop'),250);
  const intro=mode.type==='level'&&L.p&&L.p.intro?FEATURES.find(f=>f.k===L.p.intro):null;
@@ -2957,11 +3070,12 @@ $('sColor').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if
 // people whose phone asks for less motion start in Simple mode
 if(save.settings.simple==null){save.settings.simple=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);persist()}
 function applyUiPrefs(){document.body.classList.toggle('big',!!save.settings.big);document.body.classList.toggle('calmui',!fxOn('motion'));document.body.classList.toggle('noglow',!fxOn('glow'))}
-function musicChips(){const s=save.settings,st=s.style==='calm'?'calm':'pop';$('sStyle').innerHTML=[['pop','Upbeat pop'],['calm','Calm']].map(([k,l])=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(st===k)+'">'+l+'</button>').join('');
- $('sTrack').innerHTML=st==='calm'?[[-1,'Auto']].concat(CALM.map((p,i)=>[i,p.n])).map(([k,l])=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(String(s.calmTrack==null?-1:s.calmTrack)===String(k))+'">'+l+'</button>').join(''):[[-1,'Auto']].concat(POP.map((p,i)=>[i,p.n])).map(([k,l])=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(String(s.track==null?-1:s.track)===String(k))+'">'+l+'</button>').join('');
- $('sNow').textContent='\u266A Now playing: '+(st==='pop'?POP[popIdx].n:CALM[calmIdx()].n)}
-$('sStyle').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.settings.style=b.dataset.v;persist();ensureAudio();sfx('ui');popStep=0;musicChips()});
-$('sTrack').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(save.settings.style==='calm'){save.settings.calmTrack=+b.dataset.v;persist();ensureAudio();if(!save.settings.music)setMusic(true);step=0;sfx('ui');musicChips();return}save.settings.track=+b.dataset.v;persist();ensureAudio();if(!save.settings.music)setMusic(true);popWant=popTrackFor();popIdx=popWant;popStep=0;sfx('ui');musicChips()});
+function musicChips(){const s=save.settings,st=genreOf(),key=st==='calm'?'calmTrack':st==='lofi'?'lofiTrack':'track',list=GENRES[st];$('sStyle').innerHTML=[['pop','Upbeat pop'],['calm','Calm'],['lofi','Lo-fi chill']].map(([k,l])=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(st===k)+'">'+l+'</button>').join('');
+ $('sTrack').innerHTML=[[-1,'Shuffle']].concat(list.map((p,i)=>[i,p.n])).map(([k,l])=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(String(s[key]==null?-1:s[key])===String(k))+'">'+l+'</button>').join('');
+ $('sNow').textContent='\u266A Now playing: '+nowPlaying()+(s[key]==null||s[key]<0?' (a new random song each level)':'')}
+$('sStyle').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.settings.style=b.dataset.v;persist();ensureAudio();sfx('ui');popStep=0;popIdx=popWant=popTrackFor();lofiStep=0;lofiIdx=lofiTrackFor();musicChips()});
+$('sTrack').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const g=genreOf(),v=+b.dataset.v;save.settings[g==='calm'?'calmTrack':g==='lofi'?'lofiTrack':'track']=v;persist();ensureAudio();if(!save.settings.music)setMusic(true);
+ if(g==='calm')step=0;else if(g==='lofi'){lofiIdx=lofiTrackFor();lofiStep=0}else{popWant=popTrackFor();popIdx=popWant;popStep=0}sfx('ui');musicChips()});
 $('sMusic').addEventListener('click',()=>{ensureAudio();setMusic(!save.settings.music)});
 $('bMusic').addEventListener('click',()=>{ensureAudio();setMusic(!save.settings.music)});
 $('sReset').addEventListener('click',()=>{const b=$('sReset');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to erase all progress';return}
@@ -3000,7 +3114,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612070130';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612070140';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -4565,7 +4679,7 @@ function saveResume(){try{if(!L||L.isNight||ended||mode.type==='endless'||!S||S.
 function tryResume(){const r=save.resume;if(!r||!r.mode)return false;try{const m=r.mode;if(m.type==='level')startLevel(m.n);else if(m.type==='daily')startDaily(m.date);else if(m.type==='pack')startPack(m.pk,m.i);else return false;
   if(r.sig!==lotSig()){save.resume=null;persist();return true}
   S=deserS(r.S);if(!S.brk)S.brk={};if(!S.tb)S.tb={};if(!S.gg)S.gg={};if(!S.gm)S.gm={};if(!S.wGone)S.wGone={};undos=r.undos||0;hints=r.hints||0;hist=[];resetView();reveal(L,S);updateHUD();hideAll();toast('Welcome back! Picking up where you left off.');return true}catch(e){save.resume=null;return false}}
-window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,findHint,hint:()=>({car:hintLive()?hintCar:-1,msg:hintMsg}),startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
+window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},musicLab:{ensureAudio,GENRES,restart:(k)=>{k=k||0;popStep=k*16;lofiStep=k*16;step=k*8;nextT=AC.currentTime+0.05},shuffleSongs},get music(){return{POP,CALM,LOFI,songCur,genre:genreOf(),now:nowPlaying(),lofiIdx,popIdx,calm:calmIdx()}},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,findHint,hint:()=>({car:hintLive()?hintCar:-1,msg:hintMsg}),startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
 
 // ---- boarding circle: riders walk around it, and any of them can hop into a matching car ----
 function drawRingQueue(t,dt,started,T){const qEnd=visEnd(),W=Math.min(L.ring,Math.max(0,qEnd-started)),R=ringR,[cx0,cy0]=ringC,walkC=T.night?'#2c3462':mixHex(T.walk,'#000000',0.06),rs=ps*0.74;
