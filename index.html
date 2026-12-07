@@ -1436,7 +1436,7 @@ function solve(L,S0,opt){
   for(const c of L.cars){if(S.gone[c.id])continue;const w=why(L,S,occ,c);if(w.k==='ok'&&canPark(L,S,c.id))moves.push(c.id)}
   if(!moves.length)return null;
   const pr=moves.map(m=>[m,prio(S,m)]);pr.sort((a,b)=>a[1]-b[1]);
-  for(const[m]of pr){const S2=cloneS(S);applyTap(L,S2,m,null,null);if(opt.clean&&S2.waste)continue;const res=rec(S2);if(res){res.unshift(m);return res}if(timedOut)return null}
+  for(const[m]of pr){const S2=cloneS(S);applyTap(L,S2,m,null,null);if(opt.clean&&S2.waste)continue;if(opt.par&&(S2.peak||0)>opt.par)continue;const res=rec(S2);if(res){res.unshift(m);return res}if(timedOut)return null}
   return null;
  }
  const sol=rec(cloneS(S0));
@@ -2805,21 +2805,45 @@ function hintSim(id){const S2=cloneS(S),c=L.cars[id],w=why(L,S2,occOf(L,S2),c);l
  else return null;
  if(!canPark(L,S2,id))return null;
  const go=()=>applyTap(L,S2,id,null,tr);if((rushTaps|0)>0)rushBig(go);else go();return S2}
-// {id,sol} for a winnable next move, or {id:-1,stuck} (stuck: no winning move exists) / {id:-1} (too tangled to read in time)
+// star goals still open from board X, best first: 3 = full cars + max stops, 2 = full cars, 1 = just win.
+// each goal is a solver limit (clean: no rider sent home or car leaving half full; par: never more stops in use than L.par)
+function hintGoals(X){if(!parMode())return[{st:0}];
+ if(L.cleanOk&&X.waste>0)return[{st:1}];
+ const c=L.cleanOk?1:0,g=[];if(L.par>0&&(X.peak||0)<=L.par&&!timeBuys)g.push({st:3,clean:c,par:L.par});
+ g.push({st:L.par>0||timeBuys?2:3,clean:c});if(c)g.push({st:1});return g}
+const goalOk=(g,X)=>!(g.clean&&X.waste>0)&&!(g.par&&(X.peak||0)>g.par);
+// {id,sol,st} for the next move of a solution that keeps the most stars still possible,
+// or {id:-1,stuck} (no winning move exists) / {id:-1} (too tangled to read in time)
 function findHint(){
  const ri_=[];L.sol.forEach((id,k)=>ri_[id]=k);const pA=(s,id)=>ri_[id]==null?1e6+id:ri_[id],pB=needPrio(L);
- let tangled=false;const t0=performance.now();
- const rest=S2=>{const st=status(L,S2);if(st==='win')return[];if(st==='lose')return null;let v=solve(L,S2,{budget:5000,prio:pA});if(!v.sol&&v.timedOut)v=solve(L,S2,{budget:15000,prio:pB});if(!v.sol&&v.timedOut)tangled=true;return v.sol};
- let r=solve(L,S,{budget:6000,prio:pA});if(!r.sol&&r.timedOut)r=solve(L,S,{budget:20000,prio:pB});
- const plain=!((rushTaps|0)>0);
- // without Rush the solver plays exactly like a tap, so its first move is good as is
- if(r.sol&&r.sol.length&&plain)return{id:r.sol[0],sol:r.sol};
- if(!r.sol&&!r.timedOut&&plain&&!L.cars.some(c=>!S.gone[c.id]&&S.tb&&S.tb[c.id]))return{id:-1,stuck:true};
- if(r.timedOut)tangled=true;
- const cands=[];if(r.sol&&r.sol.length)cands.push(r.sol[0]);
- L.cars.filter(c=>!S.gone[c.id]&&!cands.includes(c.id)).sort((a,b)=>pB(S,a.id)-pB(S,b.id)).forEach(c=>cands.push(c.id));
- for(const id of cands){if(performance.now()-t0>2500){tangled=true;break}const S2=hintSim(id);if(!S2)continue;const s2=rest(S2);if(s2)return{id,sol:[id].concat(s2)}}
+ let tangled=false;const t0=performance.now();const plain=!((rushTaps|0)>0);
+ const run=(X,g,big)=>{const o={clean:g.clean,par:g.par};let v=solve(L,X,Object.assign({budget:big?6000:4000,prio:pB},o));if(!v.sol&&v.timedOut)v=solve(L,X,Object.assign({budget:big?20000:12000,prio:pA},o));if(!v.sol&&v.timedOut)tangled=true;return v.sol};
+ const rest=(S2,g)=>{const st=status(L,S2);if(st==='win')return goalOk(g,S2)?[]:null;if(st==='lose')return null;return run(S2,g,false)};
+ const goals=hintGoals(S);
+ for(const g of goals){
+  if(performance.now()-t0>3000){tangled=true;break}
+  const r=run(S,g,true);
+  // without Rush the solver plays exactly like a tap, so its first move is good as is
+  if(r&&r.length&&plain)return{id:r[0],sol:r,st:g.st};
+  if(plain)continue;
+  const cands=[];if(r&&r.length)cands.push(r[0]);
+  L.cars.filter(c=>!S.gone[c.id]&&!cands.includes(c.id)).sort((a,b)=>pB(S,a.id)-pB(S,b.id)).forEach(c=>cands.push(c.id));
+  for(const id of cands){if(performance.now()-t0>3000){tangled=true;break}const S2=hintSim(id);if(!S2||!goalOk(g,S2))continue;const s2=rest(S2,g);if(s2)return{id,sol:[id].concat(s2),st:g.st}}
+ }
+ if(plain&&!tangled&&!L.cars.some(c=>!S.gone[c.id]&&S.tb&&S.tb[c.id]))return{id:-1,stuck:true};
  return tangled?{id:-1}:{id:-1,stuck:true}}
+// when the best from here is fewer stars than a few moves ago, how many undos bring the better result back (0 = none found)
+function hintUndoFor(st){if(!parMode()||!(st<3)||!hist.length)return null;const t0=performance.now();
+ for(let k=1;k<=Math.min(8,hist.length);k++){if(performance.now()-t0>1500)break;const X=hist[hist.length-k],g=hintGoals(X)[0];if(!g||!(g.st>st))continue;
+  const v=solve(L,cloneS(X),{budget:4000,prio:needPrio(L),clean:g.clean,par:g.par});if(v.sol)return{k,st:g.st}}
+ return null}
+// the hint text, kept short (the hint bubble fits about 55 letters on a folded phone)
+function hintText(h,words){const first=words.split('. ')[0]+'.';if(!parMode()||!h.st)return words;
+ const mk=first.replace('Tap the marked','the marked');
+ if(h.st>=3)return'Best move: '+mk+' Keeps 3 stars.';
+ const u=hintUndoFor(h.st),sx=n=>n+' star'+(n>1?'s':'');
+ if(u)return'Undo '+u.k+' move'+(u.k>1?'s':'')+' for '+sx(u.st)+'. Marked car: '+sx(h.st)+' max.';
+ return'Best move: '+mk+' '+sx(h.st)+' max from here.'}
 // returns true when a hint is showing (new or the same one again), false when none could be shown (never charged then)
 function doHint(free){
  if(L.chal==='noundo'&&mode.type==='level'){toast('Hints are off on this challenge level.');return false}
@@ -2830,7 +2854,7 @@ function doHint(free){
  if(h.id<0){hintCar=-1;toast(h.stuck?'No winning move from here. Undo a move. No charge.':'No hint found yet. Undo a move. No charge.',4500);sfx('bump');return false}
  // a hint costs HINT_COST coins and never costs stars
  if(!free){save.coins-=HINT_COST;persist();updateHintBtn()}
- hints++;hintCar=h.id;hintS=S;hintSig=hintKey();hintUntil=Infinity;hintMsg=hintWords(h.sol);hintShort=hintMsg.split('. ')[0]+'.';sfx('hint');
+ hints++;hintCar=h.id;hintS=S;hintSig=hintKey();hintUntil=Infinity;{const w=hintWords(h.sol);hintShort=w.split('. ')[0]+'.';hintMsg=hintText(h,w)}sfx('hint');
  toast(hintMsg,6000);return true
 }
 
@@ -3137,7 +3161,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612070150';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612070700';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
