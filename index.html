@@ -570,6 +570,28 @@ body.big #picBar #lvlPic{font-size:clamp(24px,6.2vw,34px)}
 #picView .pvFact i,#wPic .wFact i{font-style:normal;font-weight:900;color:#ffd23f;margin-right:4px}
 #wPic .wFact{display:block;margin-top:6px;font-size:12.5px;font-weight:700;line-height:1.3;opacity:.85}
 #wPic .wFact i{color:#c2611c}
+
+.surB{position:absolute;top:100%;width:44px;height:68px;padding:0;border:0;background:none;z-index:6;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:surUp var(--dur,8s) linear forwards;filter:drop-shadow(0 4px 3px rgba(43,36,64,.28))}
+.surB::before{content:'';position:absolute;inset:-16px}
+.surB .swy{display:block;animation:surSway 2s ease-in-out infinite alternate;transform-origin:50% 100%}
+.surB.calm .sw,.surBug.calm span{animation:none}
+@keyframes surUp{from{transform:translateY(0)}to{transform:translateY(calc(-1 * var(--h,700px) - 100px))}}
+@keyframes surSway{from{transform:translateX(-9px) rotate(-6deg)}to{transform:translateX(9px) rotate(6deg)}}
+.surBug{position:absolute;width:28px;height:28px;padding:0;border:0;background:none;z-index:5;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;opacity:.92}
+.surBug::before{content:'';position:absolute;inset:-12px}
+.surBug span{display:block;animation:surWig 6s ease-in-out infinite}
+.surBug.help span{animation:surWigH 2.2s ease-in-out infinite}
+.surBug.found{animation:surHop .8s ease-in forwards;pointer-events:none}
+@keyframes surWig{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-16deg)}92%{transform:rotate(14deg)}95%{transform:rotate(-8deg)}}
+@keyframes surWigH{0%,60%,100%{transform:rotate(0) scale(1)}68%{transform:rotate(-22deg) scale(1.2)}76%{transform:rotate(20deg) scale(1.2)}84%{transform:rotate(-12deg) scale(1.1)}}
+@keyframes surHop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.5)}100%{transform:translateY(-60px) scale(.4);opacity:0}}
+.surBit{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:2px;z-index:7;pointer-events:none;animation:surFly .85s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes surFly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) rotate(var(--r)) scale(.2);opacity:0}}
+.surRing{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #ffe58a;z-index:7;pointer-events:none;animation:surRing .55s ease-out forwards}
+@keyframes surRing{from{transform:scale(.4);opacity:1}to{transform:scale(5);opacity:0;border-width:1px}}
+.surTxt{position:absolute;z-index:8;pointer-events:none;transform:translateX(-50%);font:700 24px var(--display,system-ui);color:#ffd23f;-webkit-text-stroke:5px #2b2440;paint-order:stroke fill;text-shadow:0 3px 0 rgba(43,36,64,.35);white-space:nowrap;animation:surTxt 1.4s ease-out forwards}
+@keyframes surTxt{0%{transform:translate(-50%,6px) scale(.4);opacity:0}15%{transform:translate(-50%,-6px) scale(1.25);opacity:1}30%{transform:translate(-50%,-10px) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-48px) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.surB .swy,.surBug span{animation:none}}
 </style>
 
 <div id="app">
@@ -769,6 +791,7 @@ body.big #picBar #lvlPic{font-size:clamp(24px,6.2vw,34px)}
    <div class="set"><span>Faster animations<small class="sver">Cars and riders move quicker</small></span><button class="sw" id="sFast" role="switch" aria-checked="false" aria-label="Faster animations"></button></div>
    <div class="set"><span>Blocker name tags<small class="sver">Labels on blocked road squares, like TOO LOW or RED LIGHT</small></span><button class="sw" id="sBvTags" role="switch" aria-checked="false" aria-label="Blocker name tags"></button></div>
    <div class="set"><span>Pictures under the lot<small class="sver">A pixel picture on the ground that shows as cars leave</small></span><button class="sw" id="sPics" role="switch" aria-checked="true" aria-label="Pictures under the lot"></button></div>
+   <div class="set"><span>Surprises<small class="sver">A gold balloon now and then, and a ladybug hiding in each lot</small></span><button class="sw" id="sSur" role="switch" aria-checked="true" aria-label="Surprises"></button></div>
    <div class="set"><span>Weather and seasons<small class="sver">Rain, snow, wind and storms</small></span><button class="sw" id="sWx" role="switch" aria-checked="true" aria-label="Weather and seasons"></button></div>
    <div class="set"><span>Sparkles and confetti<small class="sver">Bursts when cars fill up and you win</small></span><button class="sw" id="sSpark" role="switch" aria-checked="true" aria-label="Sparkles and confetti"></button></div>
    <div class="set"><span>Glow and flashing<small class="sver">Pulsing glows and screen flashes</small></span><button class="sw" id="sGlow" role="switch" aria-checked="true" aria-label="Glow and flashing"></button></div>
@@ -3114,7 +3137,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612070140';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612070150';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -5552,6 +5575,59 @@ if(window.__parkle)Object.assign(window.__parkle,{sfx:(k,x)=>{ensureAudio();sfx(
  sfxRender:async(k,x,dur)=>{ensureAudio();const sr=AC.sampleRate,off=new OfflineAudioContext(1,Math.ceil(sr*(dur||2)),sr),live=AC,lg=sfxG;for(const q in sfxAt)delete sfxAt[q];AC=off;sfxG=off.destination;
   try{k==='crack'?crackSfx(x||0):k==='shatter'?playShatterTo(x||0,sfxG):sfx(k,x)}finally{AC=live;sfxG=lg}const buf=await off.startRendering(),d=buf.getChannelData(0);let pk=0,ss=0,last=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a;ss+=a*a;if(a>0.003)last=i}return{peak:+pk.toFixed(3),rms:+Math.sqrt(ss/d.length).toFixed(4),len:+(last/sr).toFixed(2)}},
  shBake:()=>({next:shNext,baked:[...shBaked.keys()]}),sfxAt:()=>Object.assign({},sfxAt),tap:id=>tapCar(id),shPrep:()=>{ensureAudio();shPrep()}});
+// ---------- Surprises: gold balloon (random) and a hidden ladybug in every lot ----------
+const SUR_INK='#2b2440';
+let surTok=0,surBal=null,surBalT=0,surBug=null;
+function surOn(){return mode.type==='level'&&!save.settings.noSur}
+function surCalm(){return !fxOn('motion')}
+function surStage(){return $('stage')}
+function surMargins(){const st=surStage(),W=st.clientWidth,pad=cell*0.55,lw=L.w*cell;return{W,H:st.clientHeight,left:Math.max(0,lotX-pad),right:Math.max(0,W-(lotX+lw+pad))}}
+const BAL_SVG='<svg viewBox="0 0 44 68" width="44" height="68" aria-hidden="true"><defs><radialGradient id="gbG" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#e08e0c"/></radialGradient></defs><path d="M22 51 C17 57 27 60 21 67" fill="none" stroke="'+SUR_INK+'" stroke-width="2" stroke-linecap="round"/><path d="M22 47 L17.5 54 H26.5 Z" fill="#d98a10" stroke="'+SUR_INK+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 2 C35 2 42 13 42 24 C42 36 31 46 22 50 C13 46 2 36 2 24 C2 13 9 2 22 2 Z" fill="url(#gbG)" stroke="'+SUR_INK+'" stroke-width="3" stroke-linejoin="round"/><ellipse cx="13.5" cy="14" rx="4.6" ry="8" fill="#fff" opacity=".65" transform="rotate(24 13.5 14)"/><path d="M22 14 L24.6 20.4 L31.4 20.8 L26.1 25.2 L27.9 31.8 L22 28 L16.1 31.8 L17.9 25.2 L12.6 20.8 L19.4 20.4 Z" fill="#fff8d8" stroke="#c9810a" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/></svg>';
+const BUG_SVG='<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M10 6 L7 2 M18 6 L21 2" stroke="'+SUR_INK+'" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="7" r="5" fill="#2b2440"/><circle cx="14" cy="17" r="10.5" fill="#e8433a" stroke="'+SUR_INK+'" stroke-width="2.4"/><path d="M14 8.2 V27" stroke="'+SUR_INK+'" stroke-width="1.8"/><circle cx="9.5" cy="14" r="2.1" fill="'+SUR_INK+'"/><circle cx="18.5" cy="14" r="2.1" fill="'+SUR_INK+'"/><circle cx="9.5" cy="21" r="1.8" fill="'+SUR_INK+'"/><circle cx="18.5" cy="21" r="1.8" fill="'+SUR_INK+'"/><ellipse cx="9.3" cy="11.2" rx="2.6" ry="1.5" fill="#fff" opacity=".55" transform="rotate(-30 9.3 11.2)"/></svg>';
+function surBurst(x,y,cols,n){const st=surStage();const calm=surCalm();n=calm?Math.min(n,6):n;
+ const ring=document.createElement('i');ring.className='surRing';ring.style.left=x+'px';ring.style.top=y+'px';st.appendChild(ring);setTimeout(()=>ring.remove(),700);
+ for(let i=0;i<n;i++){const s=document.createElement('i');s.className='surBit';const a=(i/n)*Math.PI*2+Math.random()*0.5,d=34+Math.random()*58;s.style.cssText='left:'+x+'px;top:'+y+'px;background:'+cols[i%cols.length]+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d-14)+'px;--r:'+(Math.random()*540-270)+'deg;animation-delay:'+(Math.random()*0.06)+'s';st.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function surLabel(x,y,txt){const l=document.createElement('b');l.className='surTxt';l.textContent=txt;l.style.left=x+'px';l.style.top=y+'px';surStage().appendChild(l);setTimeout(()=>l.remove(),1500)}
+function surGive(){const r=Math.random();if(r<0.15){save.inv=save.inv||{};save.inv.hint=(save.inv.hint||0)+1;persist();updateHUD();return{txt:'+1 Hint',toast:'Gold balloon! A free hint.'}}
+ const c=r<0.45?8:4;save.coins+=c;persist();updateHUD();return{txt:'+'+c,toast:'Gold balloon! +'+c+' coins.'}}
+function surClearBal(){if(surBal){surBal.remove();surBal=null}clearTimeout(surBalT)}
+function surSpawnBalloon(){if(!L||!surOn()||ended)return;if(anyOverlay()||appPaused){const tk=surTok;surBalT=setTimeout(()=>{if(tk===surTok)surSpawnBalloon()},1500);return}
+ surClearBal();const st=surStage(),m=surMargins(),bw=44,side=m.left>=m.right?0:1,room=side?m.right:m.left;
+ let x=side?m.W-room/2-bw/2:room/2-bw/2;x=Math.max(2,Math.min(m.W-bw-2,x));
+ const el=document.createElement('button');el.type='button';el.className='surB'+(surCalm()?' calm':'');el.setAttribute('aria-label','Gold balloon, tap to pop');
+ el.style.cssText='left:'+x+'px;--h:'+m.H+'px;--dur:'+(8+Math.random()*1.5).toFixed(1)+'s';el.innerHTML='<span class="swy">'+BAL_SVG+'</span>';
+ const tk=surTok;let done=false;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(done||tk!==surTok)return;done=true;const r=el.getBoundingClientRect(),sr=st.getBoundingClientRect(),bx=r.left-sr.left+r.width/2,by=r.top-sr.top+r.height*0.38;
+  el.remove();surBal=null;const g=surGive();ensureAudio();sfx('pop',3);setTimeout(()=>sfx('combo',3),70);buzz([14,30,22]);
+  surBurst(bx,by,['#ffd23f','#fff3b0','#ff8a3d','#ffffff','#e08e0c'],26);surLabel(bx,by-14,g.txt);toast(g.toast,1800);if(fxOn('spark'))sparks(bx,by,10,'#ffe58a')});
+ el.addEventListener('animationend',e=>{if(e.target===el){done=true;el.remove();if(surBal===el)surBal=null}});
+ st.appendChild(el);surBal=el;
+ if(!save.seen.balloon){save.seen.balloon=1;persist();toast('A gold balloon! Tap it to pop it.',2400)}}
+function surBugSpot(){const m=surMargins(),r=mulberry32(mode.n*2749+31),side=r()<0.5?0:1,a=side?m.right:m.left,bw=28;
+ const roomOk=a>=bw+10;let x,y;
+ if(roomOk){x=side?m.W-a+(a-bw)*(0.2+r()*0.6):(a-bw)*(0.2+r()*0.6);y=m.H*(0.3+r()*0.55)}
+ else{x=m.W*(0.08+r()*0.84);y=m.H-bw-4-r()*6}
+ return{x:Math.round(x),y:Math.round(y)}}
+function surClearBug(){if(surBug){surBug.el.remove();clearTimeout(surBug.t);surBug=null}}
+function surPlaceBug(){surClearBug();if(!L||!surOn()||mode.n<3||ended)return;const st=surStage(),sp=surBugSpot();
+ const el=document.createElement('button');el.type='button';el.className='surBug'+(surCalm()?' calm':'');el.setAttribute('aria-label','Hidden ladybug');el.style.cssText='left:'+sp.x+'px;top:'+sp.y+'px';el.innerHTML='<span>'+BUG_SVG+'</span>';
+ const tk=surTok,n=mode.n;let done=false;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(done||tk!==surTok)return;done=true;clearTimeout(surBug&&surBug.t);const r=el.getBoundingClientRect(),sr=st.getBoundingClientRect(),bx=r.left-sr.left+r.width/2,by=r.top-sr.top+r.height/2;
+  save.bug=save.bug||{};const first=!save.bug[n];let txt='Found again!';if(first){save.bug[n]=1;save.coins+=1;txt='+1';persist();updateHUD()}
+  ensureAudio();sfx('pop',2);setTimeout(()=>sfx('combo',1),60);buzz(18);el.classList.add('found');surBurst(bx,by,['#e8433a','#ffffff','#ffd23f','#2b2440'],14);surLabel(bx,by-12,txt);
+  toast(first?'You found the ladybug! +1 coin':'You found the ladybug again!',1800);setTimeout(()=>{el.remove();if(surBug&&surBug.el===el)surBug=null},900)});
+ st.appendChild(el);surBug={el,t:setTimeout(()=>{if(tk===surTok&&el.isConnected)el.classList.add('help')},20000),n}}
+function surNewLevel(){surTok++;surClearBal();surClearBug();if(!L||!surOn())return;surPlaceBug();
+ if(mode.n>=4&&Math.random()<0.17){const tk=surTok;surBalT=setTimeout(()=>{if(tk===surTok)surSpawnBalloon()},(7+Math.random()*16)*1000)}}
+beginPlay=(f=>function(){f();try{surNewLevel()}catch(e){console.error(e)}})(beginPlay);
+checkEnd=(f=>function(){const was=ended;f();if(!was&&ended)try{surClearBal()}catch(e){}})(checkEnd);
+doUndo=(f=>function(){const e=ended;f();if(e&&!ended)try{surNewLevelKeep()}catch(x){}})(doUndo);
+function surNewLevelKeep(){/* after undo from an ended lot: bring the ladybug back only */if(!surBug&&surOn())surPlaceBug()}
+let surRsT=0;window.addEventListener('resize',()=>{clearTimeout(surRsT);surRsT=setTimeout(()=>{if(surBug&&L){const sp=surBugSpot();surBug.el.style.left=sp.x+'px';surBug.el.style.top=sp.y+'px'}},250)});
+showSettings=(f=>function(){f();const b=$('sSur');if(b)b.setAttribute('aria-checked',!save.settings.noSur)})(showSettings);
+if($('sSur'))$('sSur').addEventListener('click',()=>{save.settings.noSur=!save.settings.noSur;persist();$('sSur').setAttribute('aria-checked',!save.settings.noSur);if(save.settings.noSur){surTok++;surClearBal();surClearBug()}else if(L&&S&&!ended)surPlaceBug();ensureAudio();sfx('ui');toast(save.settings.noSur?'Surprises off.':'Surprises on.')});
+try{if(window.__parkle)window.__parkle.sur={balloon:()=>{clearTimeout(surBalT);surSpawnBalloon()},bug:()=>surPlaceBug(),get state(){return{bal:!!surBal,bug:surBug&&surBug.n}},coins:()=>save.coins}}catch(e){}
+
 // ---------- boot ----------
 applyTheme();setMusic(save.settings.music);
 applyUiPrefs();
