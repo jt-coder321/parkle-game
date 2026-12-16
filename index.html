@@ -412,7 +412,7 @@ body.easyvis .coinchip{background:#ffffff;box-shadow:0 3px 0 rgba(23,50,92,.15)}
 #goalPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);z-index:30;pointer-events:none;opacity:0;background:rgba(255,255,255,.96);border-radius:28px;padding:12px 26px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;font:900 34px Nunito,system-ui,sans-serif;color:#2b2440}
 #goalPop i{font-style:normal;font-size:58px;line-height:1}
 #goalPop.on{animation:goalpop 1.6s ease both}
-body.toasting #chipStack{visibility:hidden}#toast{max-height:3.9em;overflow:hidden}
+#toast{max-height:3.9em;overflow:hidden}
 @keyframes goalpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}28%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(.35)}}
 #bonusChip{pointer-events:auto;cursor:pointer;font-size:17px!important}
 #bonusChip.pop{animation:pop .5s}
@@ -592,6 +592,26 @@ body.big #picBar #lvlPic{font-size:clamp(24px,6.2vw,34px)}
 .surTxt{position:absolute;z-index:8;pointer-events:none;transform:translateX(-50%);font:700 24px var(--display,system-ui);color:#ffd23f;-webkit-text-stroke:5px #2b2440;paint-order:stroke fill;text-shadow:0 3px 0 rgba(43,36,64,.35);white-space:nowrap;animation:surTxt 1.4s ease-out forwards}
 @keyframes surTxt{0%{transform:translate(-50%,6px) scale(.4);opacity:0}15%{transform:translate(-50%,-6px) scale(1.25);opacity:1}30%{transform:translate(-50%,-10px) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-48px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.surB .swy,.surBug span{animation:none}}
+
+/* Message dock: hints, toasts and callouts sit over the bottom of the top bar, never over the board, riders or stops */
+:root{--dockY:120px}
+#dock{position:fixed;left:50%;top:calc(var(--dockY) - 4px);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;width:max-content;max-width:min(94vw,460px)}
+#dock #toast{position:static;left:auto;top:auto;transform:none;max-width:100%;animation:toastpop2 .35s cubic-bezier(.2,1.8,.4,1);line-height:1.3}
+@keyframes toastpop2{0%{transform:scale(.6)}}
+#lateChip{white-space:nowrap;background:#2c66e0;color:#fff;font:900 12.5px Nunito,system-ui,sans-serif;padding:3px 12px;border-radius:99px;border:2px solid #fff;box-shadow:0 2px 0 rgba(23,50,92,.18);pointer-events:none}
+#chipStack{flex-direction:row;flex-wrap:wrap;justify-content:center;width:max-content}
+#calls{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;max-width:min(94vw,460px)}
+#calls:empty{display:none}
+.call{font:700 21px var(--display);letter-spacing:.01em;line-height:1.1;padding:3px 14px 4px;border-radius:99px;background:#ffd02b;border:3px solid var(--ink,#2b2440);box-shadow:0 3px 0 var(--ink,#2b2440);color:#fff;-webkit-text-stroke:5px #2b2440;paint-order:stroke fill;white-space:nowrap;max-width:min(94vw,460px);overflow:hidden;text-overflow:ellipsis;animation:callIn .3s cubic-bezier(.2,1.8,.4,1) both,callOut .35s ease-in var(--co,1s) forwards}
+.call.pow{background:#fff}.call.sm{font-size:17px}.call.xl{font-size:25px}
+.call.rain{background:#ffd02b}
+@keyframes callIn{0%{transform:scale(.4) rotate(-4deg);opacity:0}}
+@keyframes callOut{to{transform:translateY(-6px) scale(.9);opacity:0}}
+body.calm .call{animation:callOut .35s ease-in var(--co,1s) forwards}
+#goalPop{top:calc(var(--dockY) - 4px)!important;transform:translate(-50%,-100%) scale(.3);font-size:26px!important;padding:6px 20px!important;z-index:7!important}
+#goalPop i{font-size:36px!important}
+#goalPop.on{animation:goalpop2 1.6s ease both}
+@keyframes goalpop2{0%{opacity:0;transform:translate(-50%,-100%) scale(.3)}18%{opacity:1;transform:translate(-50%,-100%) scale(1.08)}28%{transform:translate(-50%,-100%) scale(1)}75%{opacity:1;transform:translate(-50%,-100%) scale(1)}100%{opacity:0;transform:translate(-50%,-100%) scale(.9)}}
 </style>
 
 <div id="app">
@@ -602,7 +622,8 @@ body.big #picBar #lvlPic{font-size:clamp(24px,6.2vw,34px)}
   <div class="coinchip" id="coinChip" aria-label="Your coins">🪙<b id="hudCoins">0</b></div>
   <button class="icon" id="bMusic" aria-label="Music on or off" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
  </header>
- <div id="stage"><canvas id="cv"></canvas><div id="toast" hidden></div><div id="tut" hidden></div></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="tut" hidden></div></div>
+ <div id="dock" aria-live="polite"><div id="calls"></div><div id="toast" hidden></div></div>
  <div id="rushRow" hidden><button id="bRush" aria-label="Rush meter"><i id="rushFill"></i><span id="rushTxt">Rush</span></button></div>
  <footer id="bar">
   <button class="act" id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
@@ -2360,7 +2381,7 @@ function updateBonusChip(){const el=$('bonusChip');if(!el)return;if(!bonus||!S){
  const pr=bonus.k==='clock'?mmss(Math.max(0,bonus.lim-playT)):bonus.k==='expert'?(S.bays.filter(x=>x).length)+' / '+bonus.K:bonus.k==='noundo'||bonus.k==='solo'?'':st.prog;
  const txt=esc_(goalName(bonus))+(pr?': '+pr:'')+(st.fail?' (missed)':done?' (done)':'');if(el._t!==txt){el._t=txt;el.innerHTML=txt;if(done){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}el.className=st.fail?'fail':done?'ok pop':'';el.hidden=false;
  placeChips()}
-function placeChips(){const h=$('hud'),st=$('chipStack');if(h&&st){const r=h.getBoundingClientRect();st.style.top=(r.bottom+6)+'px'}}
+function placeChips(){const h=$('hud'),st=$('chipStack');if(h){const r=h.getBoundingClientRect();document.documentElement.style.setProperty('--dockY',Math.round(r.bottom)+'px');fitDock();if(st)st.style.top=(r.bottom+6-(st._up||0))+'px'}}
 function drawBonusCoins(t){if(!bonus||bonus.k!=='coins'||!S.bc)return;bonus.cells.forEach((i,k)=>{if(S.bc[k])return;const x=gx(i%L.w),y=gy((i/L.w)|0),r=cell*0.24,b=fxOn('motion')?Math.sin(t*3+k)*cell*0.04:0;
  cx.save();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+r*0.9,r*0.8,r*0.3,0,0,7);cx.fill();cx.fillStyle='#f5b82e';cx.beginPath();cx.arc(x,y+b,r,0,7);cx.fill();cx.strokeStyle='#c98a10';cx.lineWidth=Math.max(2,r*0.18);cx.stroke();cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(x-r*0.25,y+b-r*0.25,r*0.32,0,7);cx.fill();cx.fillStyle='#c98a10';cx.font='900 '+(r*1.1)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('$',x+r*0.05,y+b+r*0.08);cx.restore()})}
 function grabCoins(tr){if(!bonus||bonus.k!=='coins'||!S.bc||!tr||!tr.path)return;const t=now();for(const p of tr.path){const i=p[1]*L.w+p[0],k=bonus.cells.indexOf(i);if(k>=0&&!S.bc[k]){S.bc[k]=1;const x=gx(p[0]),y=gy(p[1]);fx.push({at:t+0.25,fn:()=>{sparks(x,y,10,'#ffd23f');floaters.push({x,y:y-cell*0.3,t0:now(),txt:'+coin',col:'#c98a10',small:true});sfx('pop',3);buzz(10)}})}}
@@ -2770,7 +2791,7 @@ function recordWin(){bumpStreak();hotWin();townWinCard.prev=mode.type==='level'?
 }
 function checkEnd(){
  const st=status(L,S);if(st==='play')return;ended=true;const tok=++endToken;
- if(st==='win'&&mode.type==='endless'){const at=animsDone()+0.15;fx.push({at,fn:()=>{if(tok!==endToken)return;shake(6,0.3);sfx('win');stamp={t0:now(),txt:'WAVE '+mode.wave+' CLEARED!'};for(let i=0;i<5;i++)setTimeout(()=>{const x=lotX+Math.random()*L.w*cell,y=lotY+Math.random()*L.h*cell*0.8;burst(x,y,COL[i].c,30);ring(x,y,COL[i].c,cell*2)},i*140)}});fx.push({at:at+1.8,fn:()=>{if(tok!==endToken)return;nextWave()}});return}
+ if(st==='win'&&mode.type==='endless'){const at=animsDone()+0.15;fx.push({at,fn:()=>{if(tok!==endToken)return;shake(6,0.3);sfx('win');callout('WAVE '+mode.wave+' CLEARED!','#ffd02b',1.7,{size:1.6});for(let i=0;i<5;i++)setTimeout(()=>{const x=lotX+Math.random()*L.w*cell,y=lotY+Math.random()*L.h*cell*0.8;burst(x,y,COL[i].c,30);ring(x,y,COL[i].c,cell*2)},i*140)}});fx.push({at:at+1.8,fn:()=>{if(tok!==endToken)return;nextWave()}});return}
  if(st==='win')recordWin();
  const at=animsDone()+(st==='win'?0.15:0.35);
  if(st==='win'){fx.push({at,fn:()=>{if(tok!==endToken)return;celebrate()}});fx.push({at:at+1.05,fn:()=>{if(tok!==endToken)return;showWin()}})}
@@ -2863,7 +2884,10 @@ function anyOverlay(){return[...document.querySelectorAll('.ov')].some(o=>!o.hid
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
 function hideOv(id){$(id).hidden=true}
 function showOv(id){hideAll();$(id).hidden=false}
-let toastT=0;function toast(m,ms){const el=$('toast');el.textContent=m;el.hidden=false;document.body.classList.add('toasting');const gp=document.getElementById('goalPop');if(gp)gp.classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;document.body.classList.remove('toasting')},ms||2200)}
+function callout(txt,col,dur,o){o=o||{};const box=$('calls');if(!box)return;const d=document.createElement('div');d.className='call'+(o.pow?' pow':'')+(o.size>1.45?' xl':o.size&&o.size<1.1?' sm':'');d.textContent=txt;if(col&&o.pow)d.style.color=col;else if(col&&col!=='#ffffff')d.style.background=o.pow?'#fff':col;d.style.setProperty('--co',Math.max(0.5,(dur||1.1)-0.35)+'s');box.appendChild(d);while(box.children.length>2)box.firstChild.remove();fitDock();setTimeout(()=>{d.remove();fitDock()},(dur||1.1)*1000+50)}
+// keep the dock inside the top bar: drop the oldest callouts if they do not fit, then sit its bottom on the bar's bottom edge
+function fitDock(){const d=$('dock'),hu=$('hud');if(!d||!hu)return;const h=hu.getBoundingClientRect(),c=$('calls');let g=4;while(g--&&c.children.length&&(d.offsetHeight>h.height-6||c.scrollWidth>c.clientWidth+1))c.firstChild.remove();d.style.top=Math.round(Math.max(h.top+3,h.bottom-4-d.offsetHeight))+'px'}
+let toastT=0;function toast(m,ms){const el=$('toast');el.textContent=m;el.hidden=false;fitDock();document.body.classList.add('toasting');const gp=document.getElementById('goalPop');if(gp)gp.classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;document.body.classList.remove('toasting');fitDock()},ms||2200)}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3 6.2 20.4l1.2-6.5L2.6 9.4l6.5-.8z" fill="FILL" stroke="STROKE" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function starSvg(on,i){return STAR.replace('FILL',on?'#f5b82e':'rgba(127,127,127,.18)').replace('STROKE',on?'#c98a10':'rgba(127,127,127,.35)').replace('<svg','<svg class="'+(on?'on':'')+'" style="animation-delay:'+(0.15+i*0.18)+'s"')}
 function showWin(){
@@ -3161,7 +3185,7 @@ async function redeemGift(txt){txt=cleanCode(txt);const m=/(GIFT-[A-Za-z0-9_-]+-
  if(!got.length)return'That gift code is empty.';save.redeemed[g.id]=1;persist();try{syncCoins()}catch(e){}try{updateHUD()}catch(e){}sfx('win');return'Gift redeemed: '+got.join(', ')+'!'}
 $('sRedeem').onclick=async()=>{const el=$('sGift');const msg=await redeemGift(el.value);toast(msg);if(/^Gift redeemed/.test(msg))el.value=''};
 // ---------- updates: the GitHub site and the Android app check version.json and reload onto the newest build ----------
-const PARKLE_VER='202612070700';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
+const PARKLE_VER='202612161230';const canUpd=!window.claude&&/^https?:$/.test(location.protocol);
 function verLabel(v){return v.length>=12?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12):v}
 async function remoteVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('ver '+r.status);const j=await r.json();return String(j.v||'')}
 // update banner: stays on screen until the new version has downloaded and the page reloads onto it
@@ -3717,7 +3741,7 @@ function frame(){
 let tut=null;
 const TUT=['Tap this car. It drives out the way its big arrow points.','Riders get into the car that matches their shirt color.','Tap the next car. A car leaves once every seat is full.','Plan ahead! If all 5 stops fill with cars nobody is waiting for, you get stuck.'];
 function tutStart(){tut={step:0,t0:now()};tutShow()}
-function tutShow(){const el=$('tut');if(!tut){el.hidden=true;return}el.textContent=TUT[tut.step];el.hidden=false;el.style.top=Math.max(8,lotY+L.h*cell+cell*0.25)+'px';if(lotY+L.h*cell+cell*0.25+64>ch)el.style.top='56px'}
+function tutShow(){const el=$('tut');if(!tut){el.hidden=true;return}el.textContent=TUT[tut.step];el.hidden=false;el.style.top=Math.max(8,lotY+L.h*cell+cell*0.25)+'px';if(lotY+L.h*cell+cell*0.25+el.offsetHeight+6>ch){const hb=$('hud').getBoundingClientRect().bottom,st=$('stage').getBoundingClientRect().top;el.style.top=Math.round(hb-st-el.offsetHeight-4)+'px'}}// no room under the lot: sit over the bottom of the top bar, never over the riders
 function tutNext(){if(!tut)return;tut.step++;tut.t0=now();if(tut.step>=TUT.length){tut=null;save.seen.tut=1;persist()}tutShow();
  if(tut&&tut.step===1){const my=tut;setTimeout(()=>{if(tut===my&&tut.step===1)tutNext()},3200)}
  if(tut&&tut.step===3){const my=tut;setTimeout(()=>{if(tut===my)tutNext()},6000)}}
@@ -3939,7 +3963,7 @@ function frameInner(){
   cx.save();rr(bx0,by0,bx1-bx0,bh,bh/2);cx.clip();cx.fillStyle='rgba(30,40,60,.15)';cx.fillRect(bx0,by0,bx1-bx0,bh);
   for(const c_ of keys){const w_=(bx1-bx0)*cnt[c_]/tot;cx.fillStyle=c_<0?'#ffffff':COL[c_].c;cx.fillRect(xx,by0,w_+0.5,bh);cx.font='900 '+Math.max(8,bh*0.82)+'px Nunito, system-ui, sans-serif';cx.textAlign='center';cx.textBaseline='middle';const lbl=String(cnt[c_]);if(cx.measureText(lbl).width<w_-3)colText(lbl,xx+w_/2,by0+bh/2+0.5,c_);xx+=w_}
   cx.restore();cx.strokeStyle='rgba(43,36,64,.35)';cx.lineWidth=1.5;rr(bx0,by0,bx1-bx0,bh,bh/2);cx.stroke()};
-  {const bx0=Math.max(10,bayX0-cell*0.1),bx1=cw-bx0,bh=Math.max(8,ps*0.32),by0=topY+Math.max(2,ps*0.06);if(!V3.on)drawBar(bx0,bx1,bh,by0);else late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P0=V3.toScreen(bx0,by0),P1=V3.toScreen(bx1,by0),h=Math.max(18,bh*1.4);drawBar(Math.max(6,P0[0]),Math.min(cw-6,P1[0]),h,P0[1]-h*0.9);barBot=P0[1]+h*0.1;cx.restore()})}}
+  {const bx0=Math.max(10,bayX0-cell*0.1),bx1=cw-bx0,bh=Math.max(8,ps*0.32),by0=topY+Math.max(2,ps*0.06);if(!V3.on){drawBar(bx0,bx1,bh,by0);barTopY=by0}else late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P0=V3.toScreen(bx0,by0),P1=V3.toScreen(bx1,by0),h=Math.max(18,bh*1.4);barTopY=P0[1]-h*0.9;drawBar(Math.max(6,P0[0]),Math.min(cw-6,P1[0]),h,P0[1]-h*0.9);barBot=P0[1]+h*0.1;cx.restore()})}}
  qOff+=(started-qOff)*Math.min(1,dt*10);
  if(ringC){drawRingQueue(t,dt,started,T);drawLateSign()}else{drawLateSign();
  cx.lineCap='round';cx.lineJoin='round';strokePoly(qPath,laneW+7,T.curb);strokePoly(qPath,laneW,T.night?'#2c3462':mixHex(T.walk,'#000000',0.06));
@@ -3988,6 +4012,7 @@ function frameInner(){
  if(preview)drawPreview(t);
  if(blockMark&&t>=blockMark.t0){const u=(t-blockMark.t0)/0.9;if(u>=1)blockMark=null;else{cx.save();cx.globalAlpha=1-u*u;drawBlockX(blockMark.x,blockMark.y);cx.restore()}}
  for(let i=0;i<floaters.length;i++){const f=floaters[i],D=f.dur||1.1,u=(t-f.t0)/D;if(u>=1){floaters.splice(i--,1);continue}if(u<0)continue;
+  if(!f.small&&f.txt!=='\u21B6'){floaters.splice(i--,1);callout(f.txt,f.col,D,{pow:f.pow,size:f.big||1});continue}// big words go to the dock over the top bar, so they never hide riders, stops or cars
   const base=f.small?Math.max(14,cell*0.3):Math.max(20,Math.min(cell*0.5,34))*(f.big||1);cx.save();cx.font='700 '+base+'px Fredoka, Nunito, system-ui, sans-serif';
   const pop=1+0.35*Math.sin(Math.min(1,u*3)*Math.PI);const w=cx.measureText(f.txt).width+12;const maxW=cw-24;const sc=Math.min(pop,maxW/w);
   const hw=w*sc/2,hh=base*sc*0.7;const X=Math.min(cw-12-hw,Math.max(12+hw,f.x)),Y=Math.min(ch-8-hh,Math.max(8+hh,f.y-u*cell*0.9));
@@ -4070,8 +4095,12 @@ function drawPaintIcon(x,y,s){const w=s*0.43;paintLane(x-w/2,y-s*0.5,w,s*0.66,0.
 let barBot=-1;const SHOW_RING_COUNTS=false;// Jonathan asked to drop the count bubbles among the riders (the color bar shows the counts)
 function scrDraw(x,y,fn){if(!V3.on){fn(x,y,1);return}late(()=>{const od=Math.min(2,window.devicePixelRatio||1);cx.save();cx.setTransform(od,0,0,od,0,0);const P=V3.toScreen(x,y),Q=V3.toScreen(x+cell,y),k=Math.max(0.5,Math.hypot(Q[0]-P[0],Q[1]-P[1])/cell);fn(P[0],P[1],k);cx.restore()})}
 function visEnd(){if(!(L.lateFrom>=0)||S.dep>=L.lateAt)return S.q.length;for(let j=S.qi;j<S.q.length;j++)if(isHidden(L,S,j))return j;return S.q.length}
-function drawLateSign(){if(!(L.lateFrom>=0)||S.dep>=L.lateAt||ended)return;let n=0;for(let j=S.qi;j<S.q.length;j++)if(isHidden(L,S,j))n++;if(!n)return;const k=L.lateAt-S.dep;
- late(()=>{const txt='+'+n+' riders come after '+k+' more car'+(k>1?'s':'')+' park';cx.save();const fs=Math.max(11,ps*0.4);cx.font='900 '+fs+'px Nunito, system-ui, sans-serif';const w=cx.measureText(txt).width+fs*1.2,h=fs*1.6,x=cw/2;let y=topY+Math.max(2,ps*0.06)+Math.max(8,ps*0.32)+h*0.75;if(V3.on){const od=Math.min(2,window.devicePixelRatio||1);cx.setTransform(od,0,0,od,0,0);const P=V3.toScreen(cw/2,topY);y=Math.max(h*0.6+60,P[1]+h)}cx.fillStyle='#2c66e0';rr(x-w/2,y-h/2,w,h,h/2);cx.fill();cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y+1);cx.restore()})}
+let lateTxt='',barTopY=0;function chipsClearBar(){const st=$('chipStack'),h=$('hud');if(!st||!h)return;const hb=h.getBoundingClientRect().bottom,nat=hb+6;if(!barTopY||!st.offsetHeight){if(st._up){st._up=0;st.style.top=nat+'px'}return}
+ // goal and rider chips sit under the top bar; if they would touch the color bar, lift them up over the bar's bottom edge instead
+ const over=nat+st.offsetHeight+3-(cv.getBoundingClientRect().top+barTopY),up=Math.max(0,Math.min(st.offsetHeight*0.9,over));if(Math.abs(up-(st._up||0))>0.5){st._up=up;st.style.top=Math.round(nat-up)+'px'}}
+function drawLateSign(){chipsClearBar();let txt='';if(L&&S&&L.lateFrom>=0&&S.dep<L.lateAt&&!ended){let n=0;for(let j=S.qi;j<S.q.length;j++)if(isHidden(L,S,j))n++;const k=L.lateAt-S.dep;if(n)txt='+'+n+' riders come after '+k+' more car'+(k>1?'s':'')+' park'}
+ // shown as a chip under the top bar (with the goal chip), not drawn over the riders
+ if(txt===lateTxt)return;lateTxt=txt;let el=$('lateChip');if(!el){el=document.createElement('div');el.id='lateChip';$('chipStack').appendChild(el)}el.textContent=txt;el.hidden=!txt}
 function riderBadge(x,y,s,q){const rid=S.qid[q];if(rid==null)return;let kind=null,txt='',bg='';
  const fg=L.famG?L.famG[rid]:-1;
  if(fg>=0){const tour=L.tourG&&L.tourG.includes(fg);kind=tour?'tour':'fam';txt=String(L.famN[fg]);bg=tour?'#f08a24':'#e0508a'}
@@ -4394,8 +4423,8 @@ $('enBody').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c
 function startEndless(){const o=JSON.parse(JSON.stringify(save.endless));const seed0=(Date.now()^0x5bd1e995)>>>0;
  mode={type:'endless',o,wave:1,cars:0,seed0,key:endlessKey(o)};
  if(o.start){const pack=o.start===2?['stop','stop','tow','magnet','valet','sweep']:['stop','tow','magnet'];for(const k of pack)save.inv[k]=(save.inv[k]||0)+1;persist();setTimeout(()=>toast('Starter power-ups added to your stash.'),900)}
- L=genCustom(o,1,seed0);beginPlay();setTimeout(()=>{stamp={t0:now(),txt:'WAVE 1'}},300)}
-function nextWave(){mode.wave++;L=genCustom(mode.o,mode.wave,(mode.seed0+mode.wave*7919)>>>0);beginPlay();stamp={t0:now(),txt:'WAVE '+mode.wave};sfx('drop')}
+ L=genCustom(o,1,seed0);beginPlay();setTimeout(()=>{callout('WAVE 1','#ffd02b',1.7,{size:1.6})},300)}
+function nextWave(){mode.wave++;L=genCustom(mode.o,mode.wave,(mode.seed0+mode.wave*7919)>>>0);beginPlay();callout('WAVE '+mode.wave,'#ffd02b',1.7,{size:1.6});sfx('drop')}
 function endlessCar(){mode.cars++;statMax('endless',mode.cars);goalBump('cars');if(mode.weekly)submitWeekly(false);const b=save.best[mode.key]||{cars:0,wave:0};if(mode.cars>b.cars||mode.wave>b.wave){save.best[mode.key]={cars:Math.max(b.cars,mode.cars),wave:Math.max(b.wave,mode.wave)};persist()}
  updateHUD();if(mode.cars%10===0)fx.push({at:now()+0.9,fn:showPick})}
 function showPick(){if(mode.type!=='endless')return;const pool=PWR.slice();const pick=[];while(pick.length<3){const P=pool.splice(Math.floor(Math.random()*pool.length),1)[0];pick.push(P)}
@@ -4473,7 +4502,7 @@ const WEEKLY_O={size:1,diff:2,colors:6,stops:5,feats:['bus','cones','frozen','ar
 let DB=null,USR=null,subT=0;
 (async()=>{try{if(window.claude&&window.claude.use){DB=await window.claude.use('db');USR=await window.claude.use('user');cloudPull()}}catch(e){DB=null}})();
 function startWeekly(){const wk=weekKey(),o=JSON.parse(JSON.stringify(WEEKLY_O)),seed0=hashStr('weekly:'+wk);
- mode={type:'endless',o,wave:1,cars:0,seed0,key:'weekly:'+wk,weekly:wk};L=genCustom(o,1,seed0);beginPlay();setTimeout(()=>{stamp={t0:now(),txt:'WEEKLY RACE'}},300)}
+ mode={type:'endless',o,wave:1,cars:0,seed0,key:'weekly:'+wk,weekly:wk};L=genCustom(o,1,seed0);beginPlay();setTimeout(()=>{callout('WEEKLY RACE','#ffd02b',1.7,{size:1.6})},300)}
 function submitWeekly(now_){clearTimeout(subT);const go=async()=>{if(!DB||!USR)return;try{const id=await USR.id();if(!id)return;const ref=DB.doc('scores/'+id);const cur=await ref.get();const d=cur.exists?cur.data():null;if(d&&d.week===mode.weekly&&(d.cars||0)>=mode.cars)return;await ref.set({week:mode.weekly,cars:mode.cars,wave:mode.wave,at:Date.now()})}catch(e){}};if(now_)go();else subT=setTimeout(go,2500)}
 async function showBoard(){const wk=weekKey(),mine=save.best['weekly:'+wk];{const mc=mine?mine.cars:0,t=tierOf(mc),nx=TIERS[TIERS.indexOf(t)+1];$('bdWeek').innerHTML='Week '+wk.split('-W')[1]+'. Everyone plays the same lots. Your best: '+(mine?mc+' cars':'none yet')+' '+tierChip(mc)+(nx?'<br><small>'+(nx.min-mc)+' more cars for '+nx.n+' league</small>':'<br><small>Top league!</small>')}
  $('bdList').innerHTML='<div class="bdrow muted">Loading scores\u2026</div>';showOv('ovBoard');
@@ -4726,7 +4755,7 @@ function saveResume(){try{if(!L||L.isNight||ended||mode.type==='endless'||!S||S.
 function tryResume(){const r=save.resume;if(!r||!r.mode)return false;try{const m=r.mode;if(m.type==='level')startLevel(m.n);else if(m.type==='daily')startDaily(m.date);else if(m.type==='pack')startPack(m.pk,m.i);else return false;
   if(r.sig!==lotSig()){save.resume=null;persist();return true}
   S=deserS(r.S);if(!S.brk)S.brk={};if(!S.tb)S.tb={};if(!S.gg)S.gg={};if(!S.gm)S.gm={};if(!S.wGone)S.wGone={};undos=r.undos||0;hints=r.hints||0;hist=[];resetView();reveal(L,S);updateHUD();hideAll();toast('Welcome back! Picking up where you left off.');return true}catch(e){save.resume=null;return false}}
-window.__parkle={get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},musicLab:{ensureAudio,GENRES,restart:(k)=>{k=k||0;popStep=k*16;lofiStep=k*16;step=k*8;nextT=AC.currentTime+0.05},shuffleSongs},get music(){return{POP,CALM,LOFI,songCur,genre:genreOf(),now:nowPlaying(),lofiIdx,popIdx,calm:calmIdx()}},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,findHint,hint:()=>({car:hintLive()?hintCar:-1,msg:hintMsg}),startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
+window.__parkle={callout,toast,get barTopY(){return barTopY},get lateSignBox(){const e=document.getElementById('lateChip');return e&&!e.hidden?e.getBoundingClientRect().toJSON():null},get topY(){return topY},get gen(){return{genOff,hasW:!!genW,lvAsk,goLevel,size:lvCache.size}},openWheel,get appPaused(){return appPaused},get appFreeze(){return appFreeze},now,get V3(){return V3},get dpr(){return dpr},applyTheme,get econ(){return{lastCoins,lastStars,lastLoot}},setShopTab:t=>{shopTab=t},showLose,PWR,pwBlock,ccol,audio:()=>({AC,master}),showGift,showGuide,tryResume,saveResume,get popIdx(){return popIdx},musicLab:{ensureAudio,GENRES,restart:(k)=>{k=k||0;popStep=k*16;lofiStep=k*16;step=k*8;nextT=AC.currentTime+0.05},shuffleSongs},get music(){return{POP,CALM,LOFI,songCur,genre:genreOf(),now:nowPlaying(),lofiIdx,popIdx,calm:calmIdx()}},showShop,showPacks,startPack,openChest,showGoals,goalBump,get tut(){return tut},showWin,showLose,showMenu,showLevels,showSettings,showEndless,showPick,hideAll,save:()=>save,doPwr:(k,a)=>doPwr(k,a),startEndless:()=>startEndless(),get mode(){return mode},inv:()=>save.inv,showBoosts:()=>showBoosts(),dbg:()=>({fx:fx.map(f=>f.at),now:now(),done:animsDone(),tok:endToken}),get L(){return L},get S(){return S},tapCar,doUndo,doHint,findHint,hint:()=>({car:hintLive()?hintCar:-1,msg:hintMsg}),startLevel,get ended(){return ended},layout,get cell(){return cell},get lot(){return[lotX,lotY]}};
 
 // ---- boarding circle: riders walk around it, and any of them can hop into a matching car ----
 function drawRingQueue(t,dt,started,T){const qEnd=visEnd(),W=Math.min(L.ring,Math.max(0,qEnd-started)),R=ringR,[cx0,cy0]=ringC,walkC=T.night?'#2c3462':mixHex(T.walk,'#000000',0.06),rs=ps*0.74;
